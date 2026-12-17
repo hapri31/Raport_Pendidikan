@@ -259,6 +259,16 @@ const ingatSaya = () => bacaLokal(KINGAT) !== '0';
 const simpanSesi = (k, v) => { try { const [pakai, lain] = ingatSaya() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; lain.removeItem(k); v ? pakai.setItem(k, v) : pakai.removeItem(k); } catch {} };
 const bacaSesi = k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } };
 const PENYIMPAN_SESI = { getItem: k => bacaSesi(k) || null, setItem: (k, v) => simpanSesi(k, v), removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
+// Teks yang tersimpan dari versi lama di Blogger bisa berisi kode entitas (mis. "&#8230;" untuk "\u2026").
+// Dikembalikan ke karakter aslinya saat data dimuat, sehingga tampilan dan simpanan berikutnya bersih.
+const dekodeEntitas = v => typeof v === 'string' && v.includes('&#') ? v.replace(/&#(\d{2,7});/g, (m, n) => { const c = Number(n); return c >= 32 && c <= 0x10FFFF ? String.fromCodePoint(c) : m; }) : v;
+const rapikanBaris = r => {
+  for (const k in r) {
+    if (typeof r[k] === 'string') r[k] = dekodeEntitas(r[k]);
+    else if (k === 'dok' && r[k] && typeof r[k] === 'object') for (const j in r[k]) if (typeof r[k][j] === 'string') r[k][j] = dekodeEntitas(r[k][j]);
+  }
+  return r;
+};
 const potongan = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
 
 const I = {
@@ -408,6 +418,7 @@ async function muatSekolah(id) {
     }));
     D = hasil;
   }
+  TABLES.forEach(t => D[t].forEach(rapikanBaris));
   if (!D.sekolah.length) { SID = null; D = kosongkan(); throw Object.assign(new Error('Data sekolah tidak ditemukan atau sesi sudah berakhir.'), { sesi: true }); }
   D.sekolah[0].dok ||= {};
   SID = id;
@@ -483,6 +494,7 @@ function bersihkan(data) {
   const out = Object.fromEntries(TABLES.map(t => [t, (data[t] || []).filter(r => r && typeof r === 'object').map(r => ({ ...r }))]));
   const aman = v => v == null || v === '' || /^[\w-]{1,64}$/.test(v);
   TABLES.forEach(t => out[t].forEach(r => {
+    rapikanBaris(r);
     if (!aman(r.id) || !aman(r.rkt_id) || !aman(r.rapor_id) || !aman(r.rekomendasi_id)) throw new Error('File cadangan rusak');
     ['tahun','awal','urut'].forEach(k => { if (k in r) r[k] = Number(r[k]) || 0; });
     if ('berbiaya' in r) r.berbiaya = r.berbiaya === 'Tidak' ? 'Tidak' : 'Ya';
@@ -1096,7 +1108,7 @@ function pageDokumen() {
   const kurang = belumDiisi();
   const cek = [['Benahi', benahis().length], ['RKJM (target)', D.rkjm.filter(r => r.awal === tahunRKT()).length], ['RKT', rkts().length], ['RKAS', arkasRows().length]].filter(x => !x[1]).map(x => x[0]);
   return `<div class="stack">${kurang.length || cek.length ? `<div class="warn noprint">${kurang.length ? `Profil belum lengkap (${kurang.length} isian). ${act('go','Lengkapi profil','sekolah')}` : ''}${cek.length ? `<p>Belum ada data: ${cek.join(', ')}.</p>` : ''}</div>` : ''}
-  <div class="tools noprint">${act('print','Cetak / Simpan PDF','','')}${canEdit() ? `<label class="btn alt" for="fPlan" style="margin:0">Impor data perencanaan (.json)</label><input type="file" id="fPlan" accept=".json" style="display:none">` : ''}<small id="info">Menyusun halaman...</small></div>
+  <div class="tools noprint">${act('print','Cetak / Simpan PDF','','')}${act('word','Simpan Word (.docx)','','alt')}${canEdit() ? `<label class="btn alt" for="fPlan" style="margin:0">Impor data perencanaan (.json)</label><input type="file" id="fPlan" accept=".json" style="display:none">` : ''}<small id="info">Menyusun halaman...</small></div>
   <div class="pbdwrap"><div id="pbd" class="pbd"></div></div></div>`;
 }
 function cetakDokumen() {
@@ -1107,6 +1119,209 @@ function cetakDokumen() {
   const judulLama = document.title; document.title = `PBD ${sekolah().nama} ${ta(tahunRKT()).replace('/','-')}`;
   window.addEventListener('afterprint', () => { box.remove(); document.body.classList.remove('printdoc'); document.title = judulLama; }, { once:true });
   window.print();
+}
+
+
+/* ===== SIMPAN WORD (.docx) DOKUMEN PBD ===== */
+// Dokumen PBD yang sama dengan versi cetak, disusun ulang sebagai file Word yang bisa diedit
+// (Microsoft Word, WPS, Google Docs, LibreOffice). Pustaka docx dimuat dari CDN saat dibutuhkan.
+const DOCX_CDN = ['https://cdn.jsdelivr.net/npm/docx@9.17.0/dist/index.iife.js', 'https://unpkg.com/docx@9.17.0/dist/index.iife.js'];
+let janjiDocx = null;
+function muatDocx() {
+  if (window.docx?.Packer) return Promise.resolve(window.docx);
+  return janjiDocx ||= (async () => {
+    for (const src of DOCX_CDN) { try { await muatSkrip(src); if (window.docx?.Packer) return window.docx; } catch {} }
+    janjiDocx = null;
+    throw new Error('Pustaka Word tidak bisa dimuat. Periksa koneksi internet.');
+  })();
+}
+
+async function simpanWord() {
+  const pbd = $('#pbd');
+  if (!pbd?.children.length) return toast('Dokumen belum selesai disusun');
+  toast('Menyiapkan file Word...');
+  const X = await muatDocx(), s = sekolah();
+  const FONT = 'Bookman Old Style', TENGAH = X.AlignmentType.CENTER, RATA = X.AlignmentType.JUSTIFIED, KIRI = X.AlignmentType.LEFT, KANAN = X.AlignmentType.RIGHT;
+  const mm = v => Math.round(v * 56.6929);
+  const LEBAR_POTRET = mm(175), LEBAR_LANSKAP = mm(273);
+  const UKURAN_TABEL = { besar: 22, kecil: 17, mini: 14 };
+  const garis = { style: X.BorderStyle.SINGLE, size: 4, color: '000000' };
+  const tanpa = { style: X.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+
+  // Logo sekolah selalu diubah ke PNG agar bisa dibaca semua aplikasi pengolah kata.
+  let logo = null;
+  if (validLogo(s.logo)) {
+    const img = new Image(); img.src = s.logo;
+    try {
+      await img.decode();
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      const bin = atob(c.toDataURL('image/png').split(',')[1]), k = 170 / Math.max(c.width, c.height);
+      logo = { data: Uint8Array.from(bin, ch => ch.charCodeAt(0)), w: Math.round(c.width * k), h: Math.round(c.height * k) };
+    } catch {}
+  }
+
+  // Potongan teks sebaris (tebal, miring, garis bawah, ganti baris) dari HTML dokumen.
+  const potongan = (node, f = {}) => {
+    const out = [];
+    const jalan = (n, f) => n.childNodes.forEach(c => {
+      if (c.nodeType === 3) { const t = c.textContent.replace(/\s+/g, ' '); if (t) out.push({ text: t, ...f }); }
+      else if (c.nodeType === 1) {
+        if (c.tagName === 'BR') out.push({ br: 1, ...f });
+        else if (c.tagName === 'IMG') out.push({ img: 1 });
+        else jalan(c, { ...f, b: f.b || /^(B|STRONG)$/.test(c.tagName), i: f.i || /^(I|EM)$/.test(c.tagName), u: f.u || c.tagName === 'U' });
+      }
+    });
+    jalan(node, f);
+    const teks = out.filter(p => p.text != null);
+    if (teks.length) { teks[0].text = teks[0].text.replace(/^\s+/, ''); teks[teks.length - 1].text = teks[teks.length - 1].text.replace(/\s+$/, ''); }
+    return out;
+  };
+  const keRun = (p, size) => p.img ? (logo ? new X.ImageRun({ type: 'png', data: logo.data, transformation: { width: logo.w, height: logo.h } }) : new X.TextRun(''))
+    : p.tab ? new X.TextRun({ children: [new X.Tab()], size })
+    : new X.TextRun({ text: p.text || '', break: p.br ? 1 : undefined, bold: p.b || undefined, italics: p.i || undefined, underline: p.u ? {} : undefined, size });
+  const para = (isi, o = {}) => new X.Paragraph({
+    children: isi.map(p => keRun(p, o.size)), alignment: o.align ?? RATA, heading: o.heading, keepNext: o.keepNext, keepLines: o.keepLines, indent: o.indent,
+    spacing: { before: o.before ?? 0, after: o.after ?? 90, line: isi.some(p => p.img) ? 240 : o.line ?? 348, lineRule: X.LineRuleType.AUTO }
+  });
+  const teksSaja = t => [{ text: t }];
+  // Paragraf wajib setelah tabel (aturan Word), dibuat sangat tipis agar tidak memunculkan halaman kosong.
+  const pemisah = after => new X.Paragraph({ spacing: { before: 0, after, line: 20, lineRule: X.LineRuleType.EXACT }, children: [new X.TextRun({ text: '', size: 2 })] });
+
+  // Daftar isi: isi awal diambil dari nomor halaman versi cetak; di Word bisa diperbarui (klik kanan > Update Field).
+  const daftarIsi = () => new X.TableOfContents('Daftar Isi', {
+    hyperlink: true, headingStyleRange: '1-2', beginDirty: false,
+    cachedEntries: [...pbd.querySelectorAll('#toc p.toc')].map(p => ({ title: p.firstElementChild?.textContent || '', level: p.classList.contains('l1') ? 2 : 1, page: p.lastElementChild?.textContent || '' }))
+  });
+
+  const sampul = n => {
+    const h1 = n.querySelector('h1'), h2 = n.querySelectorAll('h2'), ps = n.querySelectorAll(':scope > p'), kaki = n.querySelector('.cfoot');
+    const out = [
+      para(potongan(h1, { b: 1 }), { align: TENGAH, size: 40, before: mm(6), after: 240, line: 360 }),
+      para(potongan(h2[0], { b: 1 }), { align: TENGAH, size: 26, after: mm(12) }),
+      logo ? new X.Paragraph({ alignment: TENGAH, spacing: { after: mm(12), line: 240, lineRule: X.LineRuleType.AUTO }, children: [keRun({ img: 1 })] }) : new X.Paragraph({ spacing: { after: mm(50) } })
+    ];
+    if (h2[1]) out.push(para(potongan(h2[1], { b: 1 }), { align: TENGAH, size: 26, after: 120 }));
+    ps.forEach(p => out.push(para(potongan(p), { align: TENGAH, after: 60 })));
+    if (kaki) out.push(para(potongan(kaki, { b: 1 }), { align: TENGAH, before: mm(55), after: 0 }));
+    return out;
+  };
+
+  const tabelTtd = (n, lebar) => new X.Table({
+    width: { size: lebar, type: X.WidthType.DXA }, columnWidths: [Math.round(lebar / 2), lebar - Math.round(lebar / 2)], layout: X.TableLayoutType.FIXED,
+    borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa },
+    rows: [new X.TableRow({ cantSplit: true, children: [...n.children].slice(0, 2).map(d => new X.TableCell({ borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa }, children: [para(potongan(d), { align: TENGAH, before: 200, after: 0 })] })) })]
+  });
+
+  // Elemen HTML blok -> paragraf/tabel Word
+  const elemen = (n, ctx, warisan = {}) => {
+    if (n.nodeType === 3) return n.textContent.trim() ? [para(teksSaja(n.textContent.trim()), { align: warisan.align })] : [];
+    if (n.nodeType !== 1) return [];
+    const tag = n.tagName, cls = n.classList;
+    if (tag === 'H1') return [para(potongan(n, { b: 1 }), { align: TENGAH, size: 40, after: 240 })];
+    if (tag === 'H2') return [para(potongan(n, { b: 1 }), { align: TENGAH, size: 26, after: 120, keepNext: true, heading: ctx.toc ? X.HeadingLevel.HEADING_1 : undefined })];
+    if (tag === 'H3') return [para(potongan(n, { b: 1 }), { align: KIRI, size: 24, before: 60, keepNext: true, heading: ctx.toc ? X.HeadingLevel.HEADING_2 : undefined })];
+    if (tag === 'H4') return [para(potongan(n, { b: 1 }), { align: KIRI, size: 22, before: 60, keepNext: true })];
+    if (tag === 'P') {
+      if (cls.contains('toc')) return [];
+      if (cls.contains('li')) return [para([{ text: '\u2022' }, { tab: 1 }, ...potongan(n)], { indent: { left: 454, hanging: 284 } })];
+      if (cls.contains('no')) {
+        const sp = n.querySelector('span'), nomorTeks = sp?.textContent || ''; sp?.remove();
+        return [para([{ text: nomorTeks }, { tab: 1 }, ...potongan(n)], { indent: { left: 567, hanging: 397 } })];
+      }
+      if (cls.contains('n')) return [para(potongan(n, { b: 1 }), { align: KIRI, keepNext: true })];
+      if (cls.contains('visi')) return [para(potongan(n, { b: 1 }), { align: TENGAH, indent: { left: 400, right: 400 } })];
+      if (cls.contains('ket')) return [para(potongan(n, { i: 1 }), { size: 17, align: KIRI })];
+      if (warisan.kanan) return [para(potongan(n), { align: KIRI, indent: { left: Math.round(ctx.lebar * 0.55) }, after: 0 })];
+      return [para(potongan(n), { align: cls.contains('c') || warisan.align === 'c' ? TENGAH : RATA, after: warisan.align === 'c' ? 120 : 90 })];
+    }
+    if (tag === 'DIV') {
+      if (cls.contains('cover')) return sampul(n);
+      if (cls.contains('ttd')) return [tabelTtd(n, ctx.lebar), pemisah(0)];
+      if (n.id === 'toc') return [daftarIsi()];
+      if (cls.contains('kanan')) return [...n.children].flatMap(c => elemen(c, ctx, { kanan: 1 }));
+      if (cls.contains('c')) return [...n.childNodes].flatMap(c => elemen(c, ctx, { align: 'c' }));
+      return [...n.childNodes].flatMap(c => elemen(c, ctx, warisan));
+    }
+    return [para(potongan(n), { align: warisan.align === 'c' ? TENGAH : RATA })];
+  };
+  const blokHTML = (html, ctx) => {
+    const t = document.createElement('template'); t.innerHTML = html;
+    return [...t.content.childNodes].flatMap(n => elemen(n, ctx));
+  };
+
+  // Tabel data: kepala tabel berulang di setiap halaman, sel satu grup digabung (rowspan) seperti versi cetak.
+  const tabelData = (t, lebar) => {
+    const size = UKURAN_TABEL[t.cls] || 20, jumlah = t.cols.reduce((a, b) => a + b, 0);
+    const lebarKolom = t.cols.map(w => Math.round(lebar * w / jumlah));
+    const isiSel = (node, o) => [para(potongan(node, o.b ? { b: 1 } : {}), { size, align: o.align, after: 0, line: 252 })];
+    const sel = (isi, o = {}) => new X.TableCell({
+      children: isi, rowSpan: o.rs > 1 ? o.rs : undefined, columnSpan: o.cs > 1 ? o.cs : undefined,
+      shading: o.kepala ? { type: X.ShadingType.CLEAR, color: 'auto', fill: 'CEDFD5' } : undefined,
+      verticalAlign: o.kepala ? X.VerticalAlign.CENTER : X.VerticalAlign.TOP,
+      margins: { top: 30, bottom: 30, left: 60, right: 60 }
+    });
+    const tpl = document.createElement('template'); tpl.innerHTML = `<table><thead>${t.head}</thead></table>`;
+    const kepala = [...tpl.content.querySelectorAll('tr')].map(tr => new X.TableRow({ tableHeader: true, cantSplit: true,
+      children: [...tr.children].map(th => sel(isiSel(th, { b: 1, align: TENGAH }), { kepala: 1, rs: th.rowSpan, cs: th.colSpan })) }));
+    const wadah = document.createElement('div');
+    const html = v => { wadah.innerHTML = v; return wadah; };
+    const isi = t.rows.length ? t.rows.map((r, i) => new X.TableRow({ cantSplit: true, children: r.flatMap((c, j) => {
+      if (c.g && i && t.rows[i - 1][j]?.g === c.g) return [];
+      let n = 1; if (c.g) while (t.rows[i + n]?.[j]?.g === c.g) n++;
+      return [sel(isiSel(html(c.v), { align: c.c ? TENGAH : c.r ? KANAN : KIRI }), { rs: n, cs: c.span })];
+    }) }))
+      : [new X.TableRow({ children: [sel([para(teksSaja('Belum ada data'), { size, align: TENGAH, after: 0 })], { cs: t.cols.length })] })];
+    return [new X.Table({ width: { size: lebar, type: X.WidthType.DXA }, columnWidths: lebarKolom, layout: X.TableLayoutType.FIXED,
+      borders: { top: garis, bottom: garis, left: garis, right: garis, insideHorizontal: garis, insideVertical: garis }, rows: [...kepala, ...isi] }),
+      pemisah(60)];
+  };
+
+  const kakiNomor = new X.Footer({ children: [new X.Paragraph({ alignment: TENGAH, children: [new X.TextRun({ children: [X.PageNumber.CURRENT], size: 20 })] })] });
+  const kakiKosong = new X.Footer({ children: [new X.Paragraph('')] });
+  const garisSampul = { style: X.BorderStyle.DOUBLE, size: 18, color: '000000', space: 31 };
+
+  const sections = susunDokumen().map((sec, idx) => {
+    const lanskap = !!sec.land, lebar = lanskap ? LEBAR_LANSKAP : LEBAR_POTRET, sampulBagian = idx === 0;
+    const anak = sec.blocks.flatMap(b => b.table ? tabelData(b.table, lebar) : blokHTML(b.h, { lebar, toc: !!b.toc }));
+    return {
+      properties: {
+        page: {
+          size: { width: mm(210), height: mm(297), orientation: lanskap ? X.PageOrientation.LANDSCAPE : X.PageOrientation.PORTRAIT },
+          margin: sampulBagian ? { top: mm(31), bottom: mm(31), left: mm(31), right: mm(26), footer: mm(8) }
+            : lanskap ? { top: mm(14), bottom: mm(15), left: mm(12), right: mm(12), footer: mm(6) }
+            : { top: mm(20), bottom: mm(20), left: mm(20), right: mm(15), footer: mm(8) },
+          pageNumbers: sampulBagian ? { start: 1, formatType: X.NumberFormat.LOWER_ROMAN }
+            : sec.restart ? { start: 1, formatType: X.NumberFormat.DECIMAL }
+            : { formatType: sec.roman ? X.NumberFormat.LOWER_ROMAN : X.NumberFormat.DECIMAL },
+          ...(sampulBagian ? { borders: { pageBorders: { display: X.PageBorderDisplay.ALL_PAGES, offsetFrom: X.PageBorderOffsetFrom.TEXT },
+            pageBorderTop: garisSampul, pageBorderBottom: garisSampul, pageBorderLeft: garisSampul, pageBorderRight: garisSampul } } : {})
+        }
+      },
+      footers: { default: sec.nonum ? kakiKosong : kakiNomor },
+      children: anak.length ? anak : [new X.Paragraph('')]
+    };
+  });
+
+  const doc = new X.Document({
+    creator: 'SIPBD', title: `Dokumen PBD ${s.nama || ''} ${periode()}`, description: 'Dokumen Perencanaan Berbasis Data Rapor Pendidikan',
+    styles: {
+      default: { document: { run: { font: FONT, size: 23 }, paragraph: { spacing: { line: 348 } } } },
+      paragraphStyles: [
+        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 26, bold: true, color: '000000' }, paragraph: { alignment: TENGAH, spacing: { before: 0, after: 120 }, keepNext: true, outlineLevel: 0 } },
+        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 60, after: 90 }, keepNext: true, outlineLevel: 1 } },
+        { id: 'TOC1', name: 'toc 1', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 23 }, paragraph: { spacing: { after: 40 } } },
+        { id: 'TOC2', name: 'toc 2', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 23 }, paragraph: { indent: { left: 440 }, spacing: { after: 40 } } }
+      ]
+    },
+    sections
+  });
+  const blob = await X.Packer.toBlob(doc);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Dokumen_PBD_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${ta(tahunRKT()).replace('/', '-')}.docx`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast('File Word diunduh. Di Word, klik kanan Daftar Isi lalu pilih Update Field untuk menyesuaikan nomor halaman.');
 }
 
 
@@ -1566,6 +1781,7 @@ root.addEventListener('click', ev => {
   if (a === 'lap') { tabLap = id; return render(); }
   if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(printPage, false);
   if (a === 'excel') return run(exportExcel, false);
+  if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
   if (isAdmin()) {
     if (a === 'sekolah-baru') return formSekolahAdmin();
     if (a === 'sekolah-ubah') return formSekolahAdmin(daftarSekolah.find(s => s.id === id));
@@ -1630,7 +1846,7 @@ function pasangPWA() {
     if (!document.querySelector('link[rel="apple-touch-icon"]')) head.insertAdjacentHTML('beforeend', `<link rel="apple-touch-icon" href="${ikon}">`);
     if ('serviceWorker' in navigator && window.isSecureContext) {
       // Menyimpan pustaka CDN (Supabase, SheetJS) di cache agar aplikasi lebih cepat dibuka ulang.
-      const kode = `const C='sipbd-cdn-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!/^https:\\/\\/(cdn\\.jsdelivr\\.net|cdn\\.sheetjs\\.com)\\//.test(r.url))return;e.respondWith(caches.open(C).then(c=>c.match(r).then(m=>m||fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x;}))));});`;
+      const kode = `const C='sipbd-cdn-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!/^https:\\/\\/(cdn\\.jsdelivr\\.net|cdn\\.sheetjs\\.com|unpkg\\.com)\\//.test(r.url))return;e.respondWith(caches.open(C).then(c=>c.match(r).then(m=>m||fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x;}))));});`;
       const url = URL.createObjectURL(new Blob([kode], { type:'text/javascript' }));
       navigator.serviceWorker.register(url).catch(() => {}); // sebagian browser menolak SW dari Blob; aplikasi tetap berjalan normal
     }
