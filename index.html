@@ -445,6 +445,7 @@ function hapusLokal(S, t, ids) {
 async function save(t, rows) {
   if (!rows.length) return;
   rows = rows.map(r => t === 'sekolah' ? { ...r } : { ...r, sekolah_id: r.sekolah_id || SID });
+  if (t === 'sekolah' && !isAdmin()) rows = rows.map(r => { const lama = D.sekolah.find(x => x.id === r.id) || {}; return { ...r, nama: lama.nama ?? '', npsn: lama.npsn ?? '' }; });
   if (IS_PREVIEW) rows.forEach(r => pasangLokal(MEM, t, { ...r, ...pick(t, r) }));
   else if (t === 'sekolah') {
     for (const r of rows) {
@@ -858,6 +859,7 @@ const PROFIL = [
  ['Anggaran dan monitoring', [['pagu_bos','Pagu BOS setahun (Rp)','number'],['sebelum','Monev tahap 2: kondisi perencanaan sebelum memakai Rapor','area']]]
 ];
 const KOLOM_SEKOLAH = ['nama','npsn','alamat','kepala','nip_kepala','komite','tim','pagu_bos'];
+const IDENTITAS_TERKUNCI = ['nama','npsn'];
 const WAJIB = ['nama','npsn','alamat','kabupaten','pemda','dinas','kepala','nip_kepala','pengawas','nip_pengawas','komite','tim','tempat','tgl_pengesahan','visi','misi','tujuan','pagu_bos'];
 const dok = () => sekolah().dok || {};
 const pv = k => (KOLOM_SEKOLAH.includes(k) ? sekolah()[k] : dok()[k]) ?? '';
@@ -871,7 +873,9 @@ function collectSekolah(form) {
 }
 function formSekolah() {
   const dis = canEdit() ? '' : 'disabled', kurang = belumDiisi();
-  const f = ([k,l,t='text']) => `<div ${t === 'area' ? 'style="grid-column:1/-1"' : ''}><label for="s_${k}">${l}</label>${t === 'area' ? `<textarea id="s_${k}" name="${k}" ${dis}>${esc(pv(k))}</textarea>` : `<input id="s_${k}" name="${k}" type="${t}" value="${esc(pv(k))}" ${dis} ${t === 'number' ? 'min="0"' : ''}>`}</div>`;
+  // Nama sekolah dan NPSN dikunci: hanya admin yang bisa mengubah (juga dijaga trigger database).
+  const kunci = k => IDENTITAS_TERKUNCI.includes(k) && !isAdmin();
+  const f = ([k,l,t='text']) => `<div ${t === 'area' ? 'style="grid-column:1/-1"' : ''}><label for="s_${k}">${l}</label>${t === 'area' ? `<textarea id="s_${k}" name="${k}" ${dis}>${esc(pv(k))}</textarea>` : `<input id="s_${k}" name="${k}" type="${t}" value="${esc(pv(k))}" ${dis || (kunci(k) ? 'disabled' : '')} ${t === 'number' ? 'min="0"' : ''}>`}</div>`;
   const dana = [0,1,2,3].map(i => { const x = dok().dana?.[i] || {}, th = tahunRKT() + i; return `<div><label for="df${i}">Fokus ${ta(th)}</label><input id="df${i}" name="dana_fokus${i}" value="${esc(x.fokus)}" ${dis}></div><div><label for="dn${i}">Estimasi ${ta(th)} (Rp)</label><input id="dn${i}" name="dana_nilai${i}" type="number" min="0" value="${esc(x.nilai)}" ${dis}></div>`; }).join('');
   return `<form class="stack" id="fSekolah">
   <div class="card tools"><div class="logobox">${logoImg() || '<small>Belum ada logo</small>'}</div><div>${canEdit() ? `<label for="fLogo">Logo sekolah (PNG, JPG, WEBP)</label><input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" style="max-width:280px">${sekolah().logo ? `<div style="margin-top:6px">${act('del-logo','Hapus logo','','sm del')}</div>` : ''}` : '<small>Logo sekolah</small>'}</div></div>
@@ -1724,6 +1728,7 @@ function render() {
   const halAdmin = !!MENU.find(m => m[0] === page)[3];
   const nav = ([k,l,i]) => `<button class="nav ${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}<span>${l}</span></button>`;
   const y = root.scrollTop, same = render.last === page; render.last = page;
+  const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
   const pilihSekolah = isAdmin() && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
   const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : page !== 'cadangan' ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
@@ -1735,6 +1740,7 @@ function render() {
   <div class="top"><div><h1>${MENU.find(m => m[0] === page)[1]}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${pilihSekolah}</div></div>${PAGES[page]()}</main>
   <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
   root.scrollTop = same ? y : 0;
+  if (toastAktif) root.appendChild(toastAktif);
   const c = $('#cari'); if (c) c.oninput = ev => { q = ev.target.value; const p = ev.target.selectionStart; render(); const n = $('#cari'); n.focus(); try { n.setSelectionRange(p,p); } catch {} };
   const sel = $('#pilihRapor'); if (sel) sel.onchange = ev => { tahunRapor = ev.target.value; render(); };
   const ps = $('#pilihSekolah'); if (ps) ps.onchange = ev => ev.target.value && run(async () => { tampilMemuat('Memuat data sekolah...'); try { await muatSekolah(ev.target.value); } catch (er) { render(); throw er; } if (halAdmin && page !== 'cadangan') page = 'dashboard'; toast('Sekolah aktif: ' + sekolah().nama); });
@@ -1826,7 +1832,7 @@ root.addEventListener('click', ev => {
       await save('rapor', [r.rapor]); await save('indikator', r.indikator); await save('rekomendasi', r.rekomendasi);
       await remove('rapor', lama.map(x => x.id));
       const nama = parsed.nama_sekolah;
-      if ((!s.nama && nama) || (!s.npsn && npsnFile)) { try { await save('sekolah', [{ ...sekolah(), nama:s.nama || nama || '', npsn:s.npsn || npsnFile || '' }]); } catch (er) { console.warn(er); } }
+      if (isAdmin() && ((!s.nama && nama) || (!s.npsn && npsnFile))) { try { await save('sekolah', [{ ...sekolah(), nama:s.nama || nama || '', npsn:s.npsn || npsnFile || '' }]); } catch (er) { console.warn(er); } }
       tahunRapor = r.rapor.id; parsed = null; page = 'analisis'; toast('Rapor disimpan');
     });
   }
