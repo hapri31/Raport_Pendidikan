@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2D2459">
+<title>SIPBD - Perencanaan Berbasis Data Sekolah</title>
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22SIPBD%20-%20Perencanaan%20Berbasis%20Data%22%2C%22short_name%22%3A%22SIPBD%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FFFFFF%22%2C%22theme_color%22%3A%22%232D2459%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%253D%2522%25232D2459%2522%252F%253E%253Cpath%2520d%253D%2522M144%2520368V256M240%2520368V160M336%2520368V224M112%2520384h288%2522%2520stroke%253D%2522%2523fff%2522%2520stroke-width%253D%252236%2522%2520stroke-linecap%253D%2522round%2522%2520fill%253D%2522none%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%232D2459%22%2F%3E%3Cpath%20d%3D%22M144%20368V256M240%20368V160M336%20368V224M112%20384h288%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2236%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
+</head>
+<body>
+<!-- SIPBD Multi-Sekolah (Supabase) &#183; versi RINGAN (font dokumen: Bookman Old Style bawaan perangkat, cadangan Georgia) -->
+<style>
+#sk{--side:#2D2459;--pri:#5B4BFF;--bg:#FFFFFF;--ink:#1F1B3D;--mut:#6E6C86;--line:#E7E5F3;--glass:rgba(255,255,255,.66);--glass-b:rgba(255,255,255,.85);
+ position:fixed;inset:0;z-index:999999;overflow:auto;color:var(--ink);font:13px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;
+ background:radial-gradient(900px 520px at 8% -6%,rgba(91,75,255,.13),transparent 60%),radial-gradient(760px 520px at 102% 12%,rgba(250,180,190,.20),transparent 60%),radial-gradient(800px 560px at 60% 110%,rgba(120,200,200,.16),transparent 60%),var(--bg);background-attachment:fixed}
+#sk *{box-sizing:border-box;margin:0;padding:0}
+#sk h1{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em}#sk h2{font-size:15px;font-weight:700}#sk h3{font-size:13px;font-weight:700}
+#sk small,#sk .mut{color:var(--mut);font-size:11px}
+#sk a{color:var(--pri)}
+#sk svg{display:block}
+#sk button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#sk .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#6A5BFF,#4B3BEA);color:#fff;font-weight:600;transition:.15s;box-shadow:0 4px 14px rgba(91,75,255,.25)}
+#sk .btn:hover{filter:brightness(1.08)}#sk .btn:disabled{opacity:.5;cursor:default}
+#sk .btn.alt{background:rgba(255,255,255,.75);color:var(--ink);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#sk .btn.sm{padding:5px 9px;font-size:11px;border-radius:8px}
+#sk .btn.del{background:#FDECEC;color:#C62F34;box-shadow:none;border:1px solid #F7D4D5}
+#sk input,#sk select,#sk textarea{font:inherit;color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+#sk input:focus,#sk select:focus,#sk textarea:focus{border-color:#B9B1FF;outline:none;box-shadow:0 0 0 3px rgba(91,75,255,.14)}
+#sk input:disabled,#sk textarea:disabled{background:rgba(245,244,250,.8);color:#4A4766}
+#sk textarea{min-height:76px;resize:vertical}
+#sk :focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+#sk label{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-bottom:4px}
+
+/* Navigasi */
+#sk .side{position:fixed;left:12px;top:12px;bottom:12px;width:214px;background:rgba(45,36,89,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;display:flex;flex-direction:column;padding:18px 10px;gap:2px;overflow:auto;border-radius:20px;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(45,36,89,.25);z-index:10}
+#sk .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:15px;padding:0 8px 16px}
+#sk .brand i{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;overflow:hidden;flex:none}
+#sk .brand small{display:block;color:#C9C5E6;font-weight:500;font-size:10px}
+#sk .nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#D9D6F0;width:100%;text-align:left;font-weight:500}
+#sk .nav:hover,#sk .nav.on{background:rgba(255,255,255,.15);color:#fff}
+#sk .navsep{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#A9A3D6;padding:12px 10px 4px}
+#sk .me{margin-top:auto;background:rgba(255,255,255,.12);border-radius:12px;padding:12px;display:grid;gap:6px}
+#sk .me small{color:#C9C5E6;display:block;word-break:break-word}
+#sk .me .btn{background:rgba(255,255,255,.16);box-shadow:none;font-size:12px;padding:7px 10px}
+#sk .main{margin-left:238px;padding:24px 24px 32px;max-width:1420px}
+#sk .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+#sk .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sk .tools input{width:240px}#sk .tools select{width:auto;max-width:260px}
+#sk .bottom{display:none}
+
+/* Komponen kaca */
+#sk .card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-b);border-radius:16px;padding:16px;box-shadow:0 8px 28px rgba(45,36,89,.07);min-width:0}
+#sk .stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-content:start}
+#sk .cols{display:grid;gap:14px;grid-template-columns:minmax(0,5fr) minmax(0,3fr)}
+#sk .g3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#sk .g2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sk .stat{border-radius:14px;padding:14px;background:rgba(218,226,253,.75);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#sk .stat:nth-child(2){background:rgba(250,223,225,.75)}#sk .stat:nth-child(3){background:rgba(218,234,234,.8)}
+#sk .stat b{font-size:22px;display:block}
+#sk .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#sk .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#EEEDF7;color:var(--mut);white-space:nowrap}
+#sk .ok{background:#E3F6E8;color:#178237}#sk .mid{background:#FFF0E2;color:#B35F0C}#sk .bad{background:#FDE7E8;color:#C62F34}
+#sk .tw{overflow-x:auto}
+#sk table{border-collapse:collapse;width:100%;font-size:12px}
+#sk th{background:rgba(246,245,252,.9);color:var(--mut);font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap}
+#sk td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+#sk tr.aktif td{background:rgba(91,75,255,.06)}
+#sk .num{text-align:right;white-space:nowrap}
+#sk .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:14px}
+#sk .tab{padding:9px 14px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+#sk .tab.on{color:var(--ink);border-color:var(--pri)}
+#sk .drop{border:2px dashed #C9C5F2;border-radius:16px;padding:32px 16px;text-align:center;background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#sk .modal{position:fixed;inset:0;background:rgba(31,27,61,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:30}
+#sk .modal>form{background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #fff;border-radius:20px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(31,27,61,.25)}
+#sk .toast{position:fixed;right:16px;top:16px;background:rgba(45,36,89,.94);backdrop-filter:blur(10px);color:#fff;padding:11px 16px;border-radius:12px;z-index:40;max-width:min(380px,90vw);box-shadow:0 10px 30px rgba(31,27,61,.25)}
+#sk .warn{background:rgba(255,246,232,.85);border:1px solid #F7DDB0;border-radius:12px;padding:12px}
+#sk .info{background:rgba(232,240,255,.85);border:1px solid #CBD8FB;border-radius:12px;padding:12px}
+#sk .pd{display:none}
+#sk .logo{max-width:100%;max-height:100%;object-fit:contain}
+#sk .logobox{width:96px;height:96px;border:1px dashed #C9C5F2;border-radius:14px;display:grid;place-items:center;padding:6px;background:rgba(255,255,255,.8)}
+#sk .pv{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,140,0,.14));border:1px solid rgba(230,150,0,.45);color:#7A4A00;border-radius:12px;padding:8px 12px;font-weight:600;font-size:12px;margin-bottom:14px}
+#sk .pv b{background:#E08A00;color:#fff;border-radius:99px;padding:1px 8px;font-size:10px;letter-spacing:.04em}
+#sk .loading{min-height:100%;display:grid;place-items:center;color:var(--mut)}
+#sk .spin{width:34px;height:34px;border-radius:50%;border:3px solid #E4E1F7;border-top-color:var(--pri);animation:sksp .8s linear infinite;margin:0 auto 10px}
+@keyframes sksp{to{transform:rotate(360deg)}}
+
+/* Halaman login (referensi: kartu putih di latar lavender, ilustrasi isometrik ungu kiri, form kanan) */
+#sk .lgn{--lv:#D9D6F8;--ungu:#5B2DBF;--ungu-tua:#4A12A8;--ink2:#1F1740;--tx:#2E2450;--lmut:#8A82AA;--llink:#6A4BC4;--inp:#F6F5FB;
+ position:relative;min-height:100%;display:grid;place-items:center;padding:40px 24px;overflow:hidden;background:radial-gradient(900px 600px at 50% 0%,#E4E1FB,transparent 70%),var(--lv);font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#sk .lgn .lring{position:absolute;display:block;border-radius:50%;pointer-events:none}
+#sk .lgn .r1{width:120px;height:120px;left:calc(50% - 560px);top:52%;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 18px rgba(255,255,255,.18)}
+#sk .lgn .r2{width:520px;height:520px;right:-180px;bottom:-260px;background:radial-gradient(circle,rgba(167,139,250,.35),transparent 65%)}
+#sk .lcard{position:relative;z-index:1;width:min(1000px,100%);display:grid;grid-template-columns:1.22fr 1fr;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.97) 70%,rgba(243,239,253,.97));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);box-shadow:0 36px 70px -22px rgba(62,38,150,.42),0 2px 6px rgba(62,38,150,.06)}
+#sk .lside{display:flex;flex-direction:column;padding:30px 30px 30px 40px;min-width:0}
+#sk .lart{flex:1;display:grid;place-items:center;min-height:300px}
+#sk .lart svg{width:100%;max-width:520px;height:auto}
+#sk .lcaprow{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:8px}
+#sk .lcap h3{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+#sk .lcap p{font-size:12.5px;line-height:1.6;color:#7A68C9;max-width:360px}
+#sk .lcap.anim{animation:lfade .45s ease}
+@keyframes lfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#sk .ldots{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+#sk .ldots button{width:7px;height:7px;border-radius:50%;background:#CFCBE3;transition:background .2s,transform .2s}
+#sk .ldots button.on{background:var(--tx);transform:scale(1.15)}
+#sk .lform{display:flex;flex-direction:column;justify-content:center;padding:52px 52px 36px 28px;min-width:0}
+#sk .lform .pv{margin-bottom:18px}
+#sk .lform h1{font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ungu)}
+#sk .lsub{font-size:12.5px;line-height:1.55;color:var(--lmut);margin:10px 0 30px}
+#sk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sk .lgn input[type=text],#sk .lgn input[type=password]{background:var(--inp);border:1px solid transparent;border-radius:6px;padding:13px 14px;font-size:13.5px;color:var(--tx);margin-bottom:14px;transition:border-color .2s,box-shadow .2s,background .2s}
+#sk .lgn input::placeholder{color:#A89DCB}
+#sk .lgn input[type=text]:focus,#sk .lgn input[type=password]:focus{background:#fff;border-color:#C4B5FD;box-shadow:0 0 0 3px rgba(124,58,237,.13);outline:none}
+#sk .lpw{position:relative}#sk .lpw input{padding-right:44px!important}
+#sk .leye{position:absolute;right:6px;top:7px;width:34px;height:34px;display:grid;place-items:center;color:#9A8FC4;border-radius:6px}
+#sk .leye:hover{color:var(--ungu);background:rgba(124,58,237,.08)}
+#sk .lopt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px;font-size:12.5px}
+#sk .lcek{display:flex!important;align-items:center;gap:8px;margin:0!important;font-size:12.5px!important;font-weight:500!important;color:var(--llink)!important;cursor:pointer}
+#sk .lcek input{width:15px;height:15px;accent-color:var(--ungu);margin:0;cursor:pointer}
+#sk .llink{color:var(--llink);font-weight:500}#sk .llink:hover{text-decoration:underline}#sk .llink.b{font-weight:700;color:var(--ungu)}
+#sk .lgn .err{min-height:18px;margin:0 0 8px}
+#sk .lbtn{width:100%;height:44px;border-radius:6px;background:var(--ungu-tua);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 12px 22px -8px rgba(74,18,168,.55);transition:background .15s,transform .15s,box-shadow .15s}
+#sk .lbtn:hover{background:#5B21B6;transform:translateY(-1px);box-shadow:0 16px 26px -8px rgba(74,18,168,.6)}
+#sk .lbtn:active{transform:none}#sk .lbtn:disabled{opacity:.65;cursor:progress;transform:none}
+#sk .lakun{margin-top:18px;font-size:12.5px;color:var(--llink)}
+#sk .lfootrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:32px}
+#sk .lfootrow small{color:var(--lmut);font-size:11px}
+#sk .lquick{display:flex;gap:6px;flex-wrap:wrap}
+#sk .btn.lchip{padding:6px 12px;border-radius:6px;background:#1F1740;color:#fff;box-shadow:none;font-size:11px;font-weight:600}
+#sk .btn.lchip:hover{background:var(--ungu-tua)}
+#sk .llogo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:var(--ink2);letter-spacing:-.01em}
+#sk .llogo .lmark{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706)}
+#sk .llogo .lmark svg{width:14px;height:14px}
+#sk .lcred{display:block;margin-top:10px;color:var(--lmut);font-size:10.5px}
+#sk .linfo p{font-size:13px;line-height:1.6;color:var(--tx)}
+@media(max-width:900px){
+#sk .lgn{padding:14px 12px;place-items:start center}
+#sk .lcard{grid-template-columns:1fr}
+#sk .lside{padding:18px 20px 4px}
+#sk .lart{min-height:0;max-height:200px;overflow:hidden}
+#sk .lart svg{max-width:300px}
+#sk .lcap p{font-size:12px}
+#sk .lform{padding:20px 22px 24px}
+#sk .lform h1{font-size:25px}
+#sk .lsub{margin-bottom:22px}
+#sk .lgn .r1{display:none}
+}
+@media(max-width:600px){#sk .lcaprow{display:none}#sk .lart{max-height:180px}}
+@media(max-width:1100px){#sk .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+#sk .side{display:none}#sk .main{margin:0;padding:16px 12px 104px}
+#sk h1{font-size:20px}
+#sk .g3,#sk .g2{grid-template-columns:minmax(0,1fr)}#sk .tools,#sk .tools input,#sk .tools select{width:100%;max-width:none}
+#sk .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:10px;background:rgba(45,36,89,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:6px;z-index:20;box-shadow:0 12px 30px rgba(45,36,89,.3)}
+#sk .bottom button{color:#C9C5E6;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px}
+#sk .bottom button.on{background:rgba(255,255,255,.16);color:#fff}
+}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+html,body{height:auto!important;overflow:visible!important}
+body *{visibility:hidden}
+#sk,#sk *{visibility:visible}
+#sk{position:absolute;inset:0 0 auto 0;overflow:visible;background:#fff;color:#000}
+#sk>*:not(.pd){display:none!important}
+#sk .pd{display:block}
+#sk .pd table{font-size:10px;margin:4px 0 14px}
+#sk .pd th,#sk .pd td{border:1px solid #888;padding:5px 7px;color:#000;white-space:normal;background:none}
+#sk .pd th{background:#F0F0F0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sk .pd tr{break-inside:avoid}#sk .pd h3{margin-top:10px;break-after:avoid}
+#sk .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:12px}
+#sk .kop .side-logo{width:64px;height:64px;display:grid;place-items:center}
+#sk .kop div:nth-child(2){flex:1;text-align:center}
+#sk .ttd{display:flex;justify-content:space-between;margin-top:28px;text-align:center;break-inside:avoid}
+}
+
+/* Dokumen PBD (halaman A4) */
+.pbdwrap{background:rgba(227,227,233,.85);border-radius:16px;padding:12px;overflow:hidden}
+#pdoc{display:none}
+:is(#sk .pbd,#pdoc.pbd){font:11.5pt/1.45 'Bookman Old Style','PBDBonum','TeX Gyre Bonum','URW Bookman','Bookman',Georgia,serif;color:#000;text-align:left;width:max-content;margin:0 auto;letter-spacing:0}
+:is(#sk,#pdoc) .pg{position:relative;width:210mm;height:296.5mm;background:#fff;overflow:hidden;margin:0 auto 12px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+:is(#sk,#pdoc) .pg.land{width:297mm;height:209.5mm}
+:is(#sk,#pdoc) .pg>.bd{position:absolute;left:20mm;right:15mm;top:20mm;bottom:20mm;overflow:hidden}
+:is(#sk,#pdoc) .pg.land>.bd{left:12mm;right:12mm;top:14mm;bottom:15mm}
+:is(#sk,#pdoc) .pg>.no{position:absolute;left:0;right:0;bottom:8mm;text-align:center;font-size:10pt}
+:is(#sk,#pdoc) .pg *{box-sizing:border-box;margin:0;padding:0;color:#000}
+:is(#sk,#pdoc) .pg .blk{display:flow-root;padding-bottom:6px}
+:is(#sk,#pdoc) .pg h1{font-size:20pt;line-height:1.35}
+:is(#sk,#pdoc) .pg h2{font-size:13pt;text-align:center;font-weight:700;line-height:1.5;padding-bottom:6px}
+:is(#sk,#pdoc) .pg h3{font-size:12pt;font-weight:700}
+:is(#sk,#pdoc) .pg h4{font-size:11pt;font-weight:700}
+:is(#sk,#pdoc) .pg p{text-align:justify}
+:is(#sk,#pdoc) .pg p.c,:is(#sk,#pdoc) .pg .c,:is(#sk,#pdoc) .pg .c p{text-align:center}
+:is(#sk,#pdoc) .pg .c p{padding-bottom:8px}
+:is(#sk,#pdoc) .pg .r{text-align:right}
+:is(#sk,#pdoc) .pg td.r{white-space:nowrap;padding-left:2px;padding-right:2px}
+:is(#sk,#pdoc) .pg p.li,:is(#sk,#pdoc) .pg p.no{padding-left:22px;text-indent:-16px}
+:is(#sk,#pdoc) .pg p.li::before{content:'\2022  '}
+:is(#sk,#pdoc) .pg p.no{display:flex;gap:8px;text-indent:0;padding-left:12px}
+:is(#sk,#pdoc) .pg p.no span{min-width:18px}
+:is(#sk,#pdoc) .pg p.n{font-weight:700;text-align:left}
+:is(#sk,#pdoc) .pg p.visi{text-align:center;font-weight:700;padding:4px 20px}
+:is(#sk,#pdoc) .pg p.ket{font-size:8.5pt;font-style:italic}
+:is(#sk,#pdoc) .pg table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt;line-height:1.25;margin-bottom:6px}
+:is(#sk,#pdoc) .pg table.besar{font-size:11pt}
+:is(#sk,#pdoc) .pg table.kecil{font-size:8.5pt}
+:is(#sk,#pdoc) .pg table.mini{font-size:7pt}
+:is(#sk,#pdoc) .pg th,:is(#sk,#pdoc) .pg td{border:1px solid #000;padding:3px 4px;vertical-align:top;overflow-wrap:break-word;hyphens:auto;white-space:normal;background:none}
+:is(#sk,#pdoc) .pg th{background:#CEDFD5;text-align:center;vertical-align:middle;font-weight:700;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:is(#sk,#pdoc) .pg .ttd{display:flex;justify-content:space-between;gap:30px;padding-top:14px}
+:is(#sk,#pdoc) .pg .ttd>div{flex:1;text-align:center}
+:is(#sk,#pdoc) .pg .kanan{display:flex;justify-content:flex-end}
+:is(#sk,#pdoc) .pg .cover{height:255mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border:3px double #000;padding:16mm 8mm}
+:is(#sk,#pdoc) .pg .cover p{text-align:center}
+:is(#sk,#pdoc) .pg .clogo{width:45mm;height:45mm;display:grid;place-items:center}
+:is(#sk,#pdoc) .pg .cfoot{font-weight:700}
+:is(#sk,#pdoc) .pg .toc{display:flex;align-items:baseline;gap:4px;padding:2px 0}
+:is(#sk,#pdoc) .pg .toc i{flex:1;border-bottom:1px dotted #000}
+:is(#sk,#pdoc) .pg .toc.l1{padding-left:22px}
+@page potret{size:A4 portrait;margin:0}
+@page lanskap{size:A4 landscape;margin:0}
+@media print{
+body.printdoc{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;overflow:visible!important}
+body.printdoc>*:not(#pdoc){display:none!important}
+body.printdoc #pdoc,body.printdoc #pdoc *{visibility:visible}
+body.printdoc #pdoc{display:block;width:auto;margin:0}
+body.printdoc #pdoc .pg{margin:0;box-shadow:none;page:potret;break-after:page}
+body.printdoc #pdoc .pg:last-child{break-after:auto}
+body.printdoc #pdoc .pg.land{page:lanskap}
+}
+</style>
+<div id="sk"></div>
+<script type="module">
+/* =====================================================================
+   SIPBD MULTI-SEKOLAH \u00b7 Perencanaan Berbasis Data (Supabase)
+   ===================================================================== */
+
+// KONFIGURASI APLIKASI
+const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
+const SUPABASE_URL = "https://rwdgaucxbbwwjjaxvnlz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable__vD6EYzuMr6C66M3526Mlg_DqBcB-MM";
+// import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const XLSX_CDN = ['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+
+/* ===== UTILITAS ===== */
+const $ = s => document.querySelector('#sk ' + s);
+const $$ = s => [...document.querySelectorAll('#sk ' + s)];
+const root = document.getElementById('sk') || Object.assign(document.createElement('div'), { id: 'sk' });
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const num = v => { const m = String(v ?? '').match(/^-?[\d.]*\d(,\d+)?/); return m ? parseFloat(m[0].replace(/\./g,'').replace(',','.')) : null; };
+const fmt = n => n == null || n === '' ? '-' : Number(n).toLocaleString('id-ID', {maximumFractionDigits:2});
+const simpanLokal = (k, v) => { try { v == null || v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const bacaLokal = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+// "Ingat saya": sesi disimpan di localStorage (tetap login) atau sessionStorage (hilang saat browser ditutup).
+const KINGAT = 'sipbd-ingat';
+const ingatSaya = () => bacaLokal(KINGAT) !== '0';
+const simpanSesi = (k, v) => { try { const [pakai, lain] = ingatSaya() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; lain.removeItem(k); v ? pakai.setItem(k, v) : pakai.removeItem(k); } catch {} };
+const bacaSesi = k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } };
+const PENYIMPAN_SESI = { getItem: k => bacaSesi(k) || null, setItem: (k, v) => simpanSesi(k, v), removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
+const potongan = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
+
+const I = {
+ dash:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ school:'M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6',
+ up:'M12 16V4M7 9l5-5 5 5M4 20h16',
+ chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+ flag:'M5 21V4h13l-3 4 3 4H5',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+ money:'M3 6h18v12H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+ file:'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6',
+ users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 7',
+ more:'M5 12h.01M12 12h.01M19 12h.01',
+ city:'M3 21h18M5 21V7l6-3v17M11 21V9l8 3v9M8 10h.01M8 14h.01M15 14h.01M15 17h.01',
+ db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+ out:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+ lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+ eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+ eyeoff:'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2'
+};
+const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+// [kunci, label, ikon, khusus admin?]
+const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
+  ['daftar','Data Sekolah','city',1],['pengguna','Pengguna','users',1],['cadangan','Cadangan & Migrasi','db',1]];
+const BOTTOM = ['dashboard','analisis','rkt','arkas'];
+
+/* ===== STATE ===== */
+const TABLES = ['sekolah','rapor','indikator','rekomendasi','benahi','rkjm','rkt','arkas'];
+const kosongkan = () => Object.fromEntries(TABLES.map(t => [t, []]));
+const COLS = {
+  sekolah: ['id','npsn','nama','alamat','kepala','nip_kepala','komite','tim','pagu_bos','logo','dok'],
+  rapor: ['id','sekolah_id','tahun','nama_file'],
+  indikator: ['id','sekolah_id','rapor_id','urut','kode','nama','capaian','skor','skor_lalu','perubahan'],
+  rekomendasi: ['id','sekolah_id','rapor_id','urut','identifikasi','capaian','skor','akar_utama','akar','kegiatan','inspirasi','kegiatan_arkas','prioritas'],
+  benahi: ['id','sekolah_id','awal','urut','identifikasi','capaian','skor','akar','program','kegiatan','th'],
+  rkjm: ['id','sekolah_id','awal','indikator','program','baseline','target1','target2','target3','target4'],
+  rkt: ['id','sekolah_id','tahun','urut','rekomendasi_id','identifikasi','akar','kegiatan','inspirasi','implementasi','sasaran','pic','waktu','sumber_daya','berbiaya','kegiatan_arkas'],
+  arkas: ['id','sekolah_id','rkt_id','kegiatan_arkas','uraian','bulan','jumlah','satuan','harga','total','sumber_dana','kode_program','program','kode_sub','sub_program','kode_kegiatan']
+};
+// Kolom angka / boolean (lainnya disimpan sebagai teks, sesuai skema SQL)
+const ANGKA = new Set(['tahun','urut','awal','pagu_bos','jumlah','harga','total']);
+const ANGKA_NULL = new Set(['baseline','target1','target2','target3','target4']);
+const UUID_NULL = new Set(['rekomendasi_id']);
+let D = kosongkan();            // data sekolah aktif
+let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
+let me = null;                  // pengguna yang sedang login
+let SID = null;                 // id sekolah aktif
+let daftarSekolah = [], daftarPengguna = [];
+let page = 'dashboard', tahunRapor = null, q = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
+let sb = null, TOKEN = '';
+const KTOKEN = 'sipbd-token', KSEKOLAH = 'sipbd-sekolah-aktif';
+const isAdmin = () => me?.peran === 'admin';
+const canEdit = () => !!me && me.peran !== 'viewer';
+const PERAN = { admin:'Admin', operator:'Operator', viewer:'Viewer (baca saja)' };
+
+/* ===== PUSTAKA EXCEL (dimuat dari CDN saat dibutuhkan) ===== */
+let janjiXLSX = null;
+function muatSkrip(src) {
+  return new Promise((ok, gagal) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => { s.remove(); gagal(new Error('Gagal memuat ' + src)); }; document.head.appendChild(s); });
+}
+function xlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return janjiXLSX ||= (async () => {
+    for (const src of XLSX_CDN) { try { await muatSkrip(src); if (window.XLSX) return window.XLSX; } catch {} }
+    janjiXLSX = null;
+    throw new Error('Pustaka Excel tidak bisa dimuat. Periksa koneksi internet.');
+  })();
+}
+
+/* ===== KONEKSI SUPABASE ===== */
+function pesanError(e) {
+  const m = String(e?.message || e || '');
+  if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m)) return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';
+  if (e?.code === '42501' || /row-level security|permission denied/i.test(m)) return 'Akses ditolak. Sesi mungkin berakhir atau akun ini hanya bisa membaca.';
+  if (e?.code === '23505') return /npsn/i.test(m) ? 'NPSN sudah terdaftar pada sekolah lain.' : /username/i.test(m) ? 'Username sudah dipakai.' : 'Data ganda: ' + m;
+  if (e?.code === '23503') return 'Data terkait tidak ditemukan. Muat ulang halaman lalu coba lagi.';
+  if (e?.code === '23514' && /username/i.test(m)) return 'Username hanya boleh huruf kecil, angka, titik, garis bawah, atau strip (3\u201340 karakter).';
+  if (/JWT expired|PGRST301|PGRST303/i.test(m + (e?.code || ''))) return 'Sesi admin berakhir. Silakan masuk lagi.';
+  if (/Invalid login credentials/i.test(m)) return 'Email atau password admin salah.';
+  if (/Email not confirmed/i.test(m)) return 'Email admin belum dikonfirmasi di Supabase.';
+  return m || 'Terjadi kesalahan';
+}
+const dbErr = e => Object.assign(new Error(pesanError(e)), { code: e?.code, asli: e });
+const cek = ({ data, error }) => { if (error) throw dbErr(error); return data; };
+const sesiErr = () => Object.assign(new Error('Perubahan tidak tersimpan. Sesi mungkin sudah berakhir, silakan masuk lagi.'), { sesi: true });
+
+async function initSupabase() {
+  if (IS_PREVIEW || sb) return;
+  if (!/^https?:\/\//.test(SUPABASE_URL) || SUPABASE_ANON_KEY.length < 20) throw new Error('SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi di kode aplikasi.');
+  const { createClient } = await import(SUPABASE_JS);
+  TOKEN = bacaSesi(KTOKEN);
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'sipbd-admin-auth', storage: PENYIMPAN_SESI },
+    global: {
+      // Token sesi pengguna sekolah dikirim di setiap permintaan data; RLS membacanya lewat request.headers.
+      fetch: (input, init = {}) => {
+        const url = typeof input === 'string' ? input : input?.url || String(input);
+        if (TOKEN && url.includes('/rest/v1/')) {
+          const h = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+          h.set('x-sipbd-token', TOKEN);
+          init = { ...init, headers: h };
+        }
+        return fetch(input, init);
+      }
+    }
+  });
+}
+const setToken = t => { TOKEN = t || ''; simpanSesi(KTOKEN, TOKEN); };
+
+// Baris disiapkan sesuai kolom tabel di Supabase (tipe angka/boolean dirapikan, kolom kosong diberi nilai bawaan).
+const BAWAAN = { th:'1111', berbiaya:'Ya', bulan:'Januari', sumber_dana:'BOS Reguler' };
+function pick(t, r) {
+  const out = {};
+  COLS[t].forEach(k => {
+    let v = r[k] ?? BAWAAN[k];
+    if (k === 'berbiaya') v = v === 'Tidak' ? 'Tidak' : 'Ya';
+    if (ANGKA.has(k)) v = Number(v) || 0;
+    else if (ANGKA_NULL.has(k)) v = v === '' || v == null || isNaN(Number(v)) ? null : Number(v);
+    else if (UUID_NULL.has(k)) v = v || null;
+    else if (k === 'prioritas') v = !!v;
+    else if (k === 'dok') v = v && typeof v === 'object' ? v : {};
+    else if (k !== 'id' && k !== 'sekolah_id' && k !== 'rapor_id' && k !== 'rkt_id') v = v == null ? '' : String(v);
+    out[k] = v;
+  });
+  return out;
+}
+
+async function ambilSemua(buat) {
+  const out = [];
+  for (let dari = 0; ; dari += 1000) {
+    const data = cek(await buat().range(dari, dari + 999));
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+
+// Muat seluruh data satu sekolah ke memori kerja D.
+async function muatSekolah(id) {
+  tahunRapor = null; parsed = null; q = ''; filter = '';
+  if (!id) { SID = null; D = kosongkan(); return; }
+  if (IS_PREVIEW) {
+    D = Object.fromEntries(TABLES.map(t => [t, MEM[t].filter(r => (t === 'sekolah' ? r.id : r.sekolah_id) === id).map(r => structuredClone(r))]));
+  } else {
+    const hasil = {};
+    await Promise.all(TABLES.map(async t => {
+      hasil[t] = await ambilSemua(() => sb.from(t).select(COLS[t].join(',')).eq(t === 'sekolah' ? 'id' : 'sekolah_id', id).order('id'));
+    }));
+    D = hasil;
+  }
+  if (!D.sekolah.length) { SID = null; D = kosongkan(); throw Object.assign(new Error('Data sekolah tidak ditemukan atau sesi sudah berakhir.'), { sesi: true }); }
+  D.sekolah[0].dok ||= {};
+  SID = id;
+  if (isAdmin()) simpanLokal(KSEKOLAH, id);
+}
+
+function pasangLokal(S, t, r) {
+  const i = S[t].findIndex(x => x.id === r.id);
+  i < 0 ? S[t].push(structuredClone(r)) : S[t][i] = structuredClone(r);
+}
+function hapusLokal(S, t, ids) {
+  const set = new Set(ids);
+  if (t === 'rapor') {
+    const rek = new Set(S.rekomendasi.filter(r => set.has(r.rapor_id)).map(r => r.id));
+    S.indikator = S.indikator.filter(r => !set.has(r.rapor_id));
+    S.rekomendasi = S.rekomendasi.filter(r => !set.has(r.rapor_id));
+    S.rkt.forEach(r => { if (rek.has(r.rekomendasi_id)) r.rekomendasi_id = null; });
+  }
+  if (t === 'rkt') S.arkas = S.arkas.filter(r => !set.has(r.rkt_id));
+  S[t] = S[t].filter(r => !set.has(r.id));
+}
+
+// Simpan (tambah/ubah) baris ke Supabase lalu perbarui memori kerja.
+async function save(t, rows) {
+  if (!rows.length) return;
+  rows = rows.map(r => t === 'sekolah' ? { ...r } : { ...r, sekolah_id: r.sekolah_id || SID });
+  if (IS_PREVIEW) rows.forEach(r => pasangLokal(MEM, t, { ...r, ...pick(t, r) }));
+  else if (t === 'sekolah') {
+    for (const r of rows) {
+      const { id, ...isi } = pick(t, r);
+      const data = cek(await sb.from('sekolah').update(isi).eq('id', id).select('id'));
+      if (!data.length) throw sesiErr();
+    }
+  } else {
+    for (const c of potongan(rows, 400)) cek(await sb.from(t).upsert(c.map(r => pick(t, r))));
+  }
+  rows.forEach(r => pasangLokal(D, t, { ...r, ...pick(t, r) }));
+  if (t === 'sekolah') rows.forEach(r => { const i = daftarSekolah.findIndex(s => s.id === r.id); if (i >= 0) daftarSekolah[i] = { ...daftarSekolah[i], ...pick('sekolah', r) }; });
+}
+
+// Hapus baris (relasi turunan ikut terhapus oleh database).
+async function remove(t, ids) {
+  ids = ids.filter(Boolean);
+  if (!ids.length) return;
+  if (IS_PREVIEW) hapusLokal(MEM, t, ids);
+  else for (const c of potongan(ids, 100)) { const data = cek(await sb.from(t).delete().in('id', c).select('id')); if (!data.length) throw sesiErr(); }
+  hapusLokal(D, t, ids);
+}
+
+/* ===== DATA ADMIN (daftar sekolah & pengguna) ===== */
+const KOLOM_DAFTAR = 'id,npsn,nama,alamat,kepala,dok';
+async function muatDaftar() {
+  if (!isAdmin()) return;
+  if (IS_PREVIEW) {
+    daftarSekolah = MEM.sekolah.map(s => structuredClone(s)).sort((a,b) => a.nama.localeCompare(b.nama));
+    daftarPengguna = MEM.pengguna.map(({ password, ...p }) => ({ ...p })).sort((a,b) => a.username.localeCompare(b.username));
+    return;
+  }
+  const [s, p] = await Promise.all([
+    ambilSemua(() => sb.from('sekolah').select(KOLOM_DAFTAR).order('nama').order('id')),
+    ambilSemua(() => sb.from('pengguna').select('id,sekolah_id,username,nama,peran,aktif,created_at').order('username').order('id'))
+  ]);
+  daftarSekolah = s; daftarPengguna = p;
+}
+
+const TEKS = {"pengantar":[["p","Puji syukur kita panjatkan kepada Tuhan Yang Maha Esa karena atas penyertaannya tim dapat menyelesaikan dokumen perencanaan sekolah berbasis data rapor pendidikan."],["p","Dalam Peraturan Pemerintah Nomor 57 tahun 2021 tentang Standar Nasional Pendidikan, dalam pasal 27 ayat (2) disebutkan bahwa perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan pada pendidikan anak usia dini dan jenjang pendidikan dasar dan menengah menerapkan manajemen berbasis sekolah yang ditunjukkan dengan kemandirian, kemitraan, partisipasi, keterbukaan, dan akuntabilitas. Hal ini menunjukkan bahwa setiap sekolah memiliki kewajiban untuk melakukan perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan dengan menerapkan manajemen berbasis sekolah dan menjadi budaya kerja sekolah."],["p","Perencanaan kegiatan pendidikan bertujuan untuk peningkatan kualitas proses dan hasil belajar secara berkelanjutan berdasarkan evaluasi diri sekolah berdasarkan rapor pendidikan, yang dituangkan dalam rencana kerja jangka menengah untuk jangka waktu 4 tahun, dan dijabarkan secara rinci dalam rencana kerja jangka pendek atau rencana kerja tahunan."],["p","Dokumen ini diharapkan dapat menjadi pedoman dalam pelaksanaan kegiatan sekolah dan sekaligus sebagai bahan menyusun indikator dalam pengawasan kegiatan sekolah."]],"pengantar2":[["p","Kami menyadari dokumen yang kami susun ini masih banyak kekurangan dan kesalahan, oleh karena itu, kami sangat mengharapkan kritik, saran, masukan dan koreksi atas dokumen ini, untuk menjadi bahan penyempurnaan dokumen ini."]],"rasional":[["p","Perencanaan Berbasis Data adalah perencanaan yang dilakukan oleh satuan pendidikan, program pendidikan, lembaga pendidikan, maupun pemerintah daerah yang didasarkan pada data Rapor Pendidikan. Perencanaan berbasis data bertujuan untuk mencapai peningkatan dan perbaikan mutu pendidikan yang berkesinambungan."],["p","Perencanaan berbasis data sebelumnya telah dilakukan yaitu menggunakan data rapor mutu, akan tetapi program dan kegiatan belum berdampak kepada peningkatan mutu disebabkan perencanaan belum berbasis data sesuai dengan masalah yang dihadapi. Hal itu disebabkan data atau laporan yang tidak valid, analisis tidak sampai ke akar masalah, perencanaan tidak berdampak pada peningkatan mutu, kegiatan dan pengadaan tidak berdampak pada peningkatan mutu, dan dampak kegiatan tidak dievaluasi. Perencanaan Berbasis Data bertujuan memberikan perbaikan pembelanjaan anggaran yang efektif dan akuntabel sesuai dengan kebutuhan Dinas Pendidikan maupun Satuan Pendidikan."],["p","Satuan Pendidikan dan Pemerintah Daerah dapat melakukan refleksi diri dengan menganalisis data dalam Rapor Pendidikan, mengidentifikasi akar masalah, dan menyusun rencana kegiatan dalam RKAS atau RKPD untuk meningkatkan kualitas Pendidikan. Data yang digunakan dalam Perencanaan Berbasis Data berasal dari data Rapor Pendidikan. Rapor Pendidikan adalah platform yang menyediakan data laporan hasil evaluasi sistem pendidikan sebagai penyempurnaan rapor mutu sebelumnya. Kebijakan evaluasi sistem pendidikan yang baru lebih menekankan pada orientasi terhadap mutu pendidikan dan sistem yang terintegrasi."],["p","Rapor Pendidikan dapat dijadikan sebagai:"],["li","Referensi utama sebagai dasar analisis, perencanaan, dan tindak lanjut peningkatan kualitas pendidikan"],["li","Satu-satunya platform untuk melihat hasil Asesmen Nasional"],["li","Sumber data yang objektif dan andal di mana laporan disajikan secara otomatis dan terintegrasi"],["li","Instrumen pengukuran untuk evaluasi sistem pendidikan secara keseluruhan baik untuk evaluasi internal maupun eksternal"],["li","Alat ukur yang berorientasi pada mutu dan pemerataan hasil belajar (output),"],["li","Platform penyajian data yang terpusat, sehingga satuan pendidikan tidak perlu menggunakan beragam aplikasi sehingga diharapkan dapat meringankan beban administrasi"]],"dasar":[["n","Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan"],["h","Pasal 28"],["li","Perencanaan kegiatan Pendidikan bertujuan untuk peningkatan kualitas proses dan hasil belajar secara berkelanjutan berdasarkan evaluasi diri Satuan Pendidikan."],["li","Perencanaan kegiatan Pendidikan dituangkan dalam rencana kerja jangka pendek dan rencana kerja jangka menengah"],["h","Pasal 48"],["p","Evaluasi sistem Pendidikan oleh Pemerintah Daerah sebagaimana dimaksud pada ayat (1) dilaksanakan terhadap:"],["li","a. pendidikan anak usia dini; dan b. pendidikan dasar dan menengah."],["li","Evaluasi sistem Pendidikan oleh Pemerintah Daerah sebagaimana dimaksud pada ayat (1) bertujuan untuk perluasan akses dan peningkatan mutu layanan Pendidikan daerah sesuai kebutuhan Satuan Pendidikan dan program Pendidikan."],["n","Peraturan Menteri Pendidikan, Kebudayaan, Riset, Dan Teknologi Republik Indonesia Nomor 9 Tahun 2022 Tentang Evaluasi Sistem"],["n","Pendidikan Oleh Pemerintah Pusat Dan Pemerintah Daerah Terhadap Pendidikan Anak Usia Dini, Pendidikan Dasar, Dan Pendidikan Menengah"],["h","Pasal 24"],["li","Evaluasi Sistem Pendidikan oleh Pemerintah Daerah berdasarkan profil pendidikan daerah."],["li","Evaluasi sistem Pendidikan oleh Pemerintah Daerah dilaksanakan terhadap: a. pendidikan anak usia dini; dan b. pendidikan dasar dan menengah"],["h","Pasal 26"],["p","Hasil Evaluasi Sistem Pendidikan oleh Pemerintah Daerah dimanfaatkan oleh Pemerintah Daerah sebagai bahan untuk melakukan penyesuaian kebijakan dan perencanaan program dalam rangka peningkatan akses, mutu, relevansi, dan tata kelola penyelenggaraan pendidikan sesuai dengan kewenangannya"],["h","Pasal 28"],["p","Hasil Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah dimanfaatkan oleh Satuan Pendidikan untuk:"],["li","mengidentifikasi masalah pendidikan yang perlu mendapatkan prioritas berdasarkan indikator dalam profil Satuan Pendidikan atau profil program pendidikan kesetaraan;"],["li","mendalami hasil identifikasi masalah pendidikan untuk menemukan akar masalah dan merumuskan langkah perbaikan; dan"],["li","melakukan perencanaan program untuk mengatasi akar masalah"]],"bab2":[["p","Di dalam rapor pendidikan untuk satuan pendidikan terdapat 4 dimensi yaitu :"],["n","Dimensi A Mutu dan Relevansi Hasil Belajar Murid, dengan indikator level 1 nya :"],["li","Kemampuan Literasi"],["li","Kemampuan Numerasi"],["li","A.3 Karakter"],["n","Dimensi D Mutu dan Relevansi Pembelajaran, dengan indikator level 1 nya :"],["li","Kualitas Pembelajaran"],["li","Refleksi dan Perbaikan Pembelajaran oleh Guru"],["li","Kepemimpinan Instruksional"],["li","Iklim Keamanan Sekolah"],["li","D.6 Iklim Kesetaraan Gender"],["li","D.8 Iklim Kebinekaan"],["li","D.10 Iklim Inklusivitas"],["n","Dimensi E Pengelolaan Sekolah yang Partisipatif, Transparan, dan Akuntabel, dengan indikator level 1 nya :"],["li","E.1 Partisipasi Warga Sekolah"],["li","E.2.Proporsi Pemanfaatan Sumber Daya Sekolah untuk Peningkatan Mutu"],["li","E.3 Pemanfaatan TIK untuk Pengelolaan Anggaran"],["li","E.5 Program dan Kebijakan Sekolah"],["n","Dimensi C Kompetensi dan Kinerja PTK"],["li","Proporsi PTK bersertifikat"],["li","Proporsi PTK penggerak"],["li","Pengalaman Pelatihan PTK"],["p","Indikator level 1 yang capaiannya rendah menjadi masalah dan akar masalah terdapat dalam level 2. Prioritas rekomendasi pada jenjang SD, SMP dan SMA ada 6 yaitu Kemampuan Literasi, Kemampuan Numerasi, Karakter, Kualitas Pembelajaran, Iklim Keamanan Sekolah, Iklim Kebinekaan."],["p","Untuk mengenali kondisi sekolah yang lebih relevan dan dapat melakukan pembenahan sesuai kebutuhan, yang dilakukan sekolah adalah :"],["li","Mengidentifikasi permasalahan berdasarkan indikator yang ditampilkan di dalam Profil Pendidikan"],["li","Melakukan refleksi capaian, pemerataan, dan proses pembelajaran di satuan pendidikan dan daerah masing-masing untuk menemukan akar masalah"],["li","Melakukan pembenahan melalui perumusan kegiatan dalam bentuk rencana kegiatan dan anggaran satuan pendidikan (BOS dan BOP) dan daerah (APBD) untuk menyelesaikan akar masalah"],["p","Perencanaan Berbasis Data langkah penting dalam merencanakan kegiatan pembenahan mutu pembelajaran yang sesuai dengan kebutuhan masing-masing satuan Pendidikan. Ada 3 cara melakukan perencanaan berbasis data yaitu dengan melakukan eksplorasi dashboard platform Rapor Pendidikan, menggunakan unduhan rekomendasi PBD, menganalisis unduhan Laporan Rapor Pendidikan. Dalam menyusun PBD ini, kami dominan menggunakan cara ke-2 yaitu menggunakan unduhan rekomendasi PBD, dengan mempertimbangkan hasil eksplorasi dashboard platform Rapor Pendidikan dan analisis unduhan Laporan Rapor Pendidikan."],["p","Hasil identifikasi, benahi, dan refleksi dengan menggunakan Rapor Pendidikan tahun {tahun} sebagai berikut :"]],"prinsip":[["p","Prinsip penyusunan visi, misi, dan tujuan sekolah disesuaikan dengan Panduan Pengembangan Kurikulum Operasional Sekolah 2022, dengan konten mengikuti Permendikbudristek Nomor 5 Tahun 2022, khususnya dalam pasal 5 dan 7, dan disesuaikan dengan karakteristik sekolah serta pendapat para pemangku kepentingan."]],"visiIntro":[["p","Kurikulum Operasional Satuan Pendidikan disusun oleh Satuan Pendidikan untuk memungkinkan penyesuaian program pendidikan dengan kebutuhan dan potensi yang ada di sekolah. Sekolah sebagai unit penyelenggara pendidikan juga harus memperhatikan perkembangan dan tantangan masa depan diantaranya adalah: perkembangan ilmu pengetahuan dan teknologi, globalisasi yang memungkinkan sangat cepatnya arus perubahan dan mobilitas antar dan lintas sektor serta tempat, era informasi, pengaruh globalisasi terhadap perubahan perilaku dan moral manusia, berubahnya kesadaran masyarakat dan orang tua terhadap pendidikan, era perdagangan bebas."],["p","Tantangan dan peluang itu harus direspon oleh {sekolah}, sehingga visi sekolah diharapkan sesuai dengan arah perkembangan tersebut. Visi tidak lain merupakan cita-cita moral yang menggambarkan profil sekolah yang diinginkan di masa datang. Adapun visi {sekolah} adalah:"]],"misiIntro":[["p","Berdasarkan visi yang telah dirumuskan, untuk mewujudkannya diperlukan suatu misi berupa kegiatan-kegiatan yang dilaksanakan. Adapun Misi yang dirumuskan berdasar visi adalah sebagai berikut:"]],"tujuanIntro":[["p","Tujuan yang ingin dicapai {sekolah} sebagai bentuk untuk mewujudkan visi sekolah yang telah ditetapkan adalah sebagai berikut:"]],"tujuanSekolah":[["p","Tujuan pendidikan tingkat satuan pendidikan dasar dirumuskan mengacu kepada tujuan umum pendidikan sebagai berikut:"]],"rkjm":[["p","Berdasarkan Visi, Misi, dan Tujuan Sekolah yang disusun berdasarkan Kurikulum Satuan Pendidikan (KSP) dan kekhasan sekolah, serta berdasarkan hal yang harus dibenahi seperti yang telah ditentukan dalam Bab II, maka disusun Rencana Kerja Jangka Menengah untuk rencana kerja 4 (empat) tahun yang akan datang, yaitu tahun ajaran {periode}."],["p","Rencana Kerja Jangka Menengah ( RKJM ) ini disusun dengan mengacu pada Rapor Pendidikan {tahun} yang merupakan satu-satunya sumber data mutu sekolah, serta Kurikulum Satuan Pendidikan (KSP) {sekolah} Tahun Ajaran {ta}."],["p","Dalam tahap menyusun RKJM yang dilakukan adalah mengumpulkan rekomendasi program sesuai nomor/ kelompok benahi ( diambil data dari Bab II ), lalu menyusun perencanaan pelaksanaan dalam tahun pertama hingga tahun keempat. Sehingga dalam kurun waktu 4 (empat) tahun secara bertahap masalah dan akar masalah secara bertahap dapat teratasi. Pada tahun pertama prioritas kegiatan disesuaikan dengan prioritas rekomendasi, dan tahun berikutnya menyelesaikan rekomendasi yang dipilih dalam tahap benahi."]],"rkt":[["p","Rencana Kerja Tahunan ( RKT ) disusun dari rekomendasi program yang dipilih dalam RKJM tahun {periode}, yaitu seluruh program/ kegiatan yang akan dilakukan pada tahun ajaran {ta}. Dari rekomendasi yang dipilih dijabarkan dalam program sesuai SNP, sub program, dan kegiatan sesuai dengan kegiatan dalam ARKAS untuk kegiatan yang akan dibiayai dengan dana BOS dan sumber dana lainnya, dan rencana kerja/ kegiatan sekolah yang tidak ada biayanya."],["p","Jadi RKT terdiri dari rencana kerja/ kegiatan yang ada biayanya dan rencana kerja/ kegiatan yang tidak ada biayanya."],["p","RKT Tahun Ajaran {ta} disusun sebagai berikut :"]],"rkas":[["p","Rencana Kerja dan Anggaran Sekolah disusun berdasarkan RKT yang ada biayanya. Sehingga dalam dokumen PBD ini, untuk memperjelas anggaran, RKAS disusun menjadi 5 ( lima ) macam berdasarkan sumber dana dan prioritas rekomendasi, yaitu :"],["li","RKAS Tahun {ta} yang berisi seluruh Rencana Kerja dari gabungan seluruh sumber dana yang ada di sekolah, tujuannya sebagai pedoman umum pengelolaan keuangan sekolah, yang berisi seluruh kegiatan dan sumber dananya."],["li","RKAS BOS, rencana kerja sekolah yang dibiayai dari sumber dana BOS, sebagai bahan untuk mengisi ARKAS"],["li","RKAS APBD II, rencana kerja sekolah yang dibiayai dengan APBD Pemda {kabupaten}"],["li","RKAS Sumbangan Orang Tua, rencana kerja sekolah yang dibiayai dari hasil penggalangan dana Komite Sekolah"]],"monev1":[["p","Evaluasi Realisasi Pelaksanaan bertujuan untuk mengetahui kesesuaian antara rencana kerja dan pelaksanaan. Dalam monitoring dan evaluasi tahap 1 ini satuan pendidikan dapat melakukan langkah-langkah sebagai berikut:"]],"monev2":[["p","Pencatatan dan dokumentasi perubahan bertujuan untuk mengetahui Bukti-bukti Perubahan. Dalam monitoring dan evaluasi tahap 2 ini satuan pendidikan dapat melakukan langkah-langkah sebagai berikut:"]],"penutup":[["p","Upaya peningkatan mutu dan relevansi hasil belajar perlu diusahakan secara sungguh-sungguh baik di tingkat satuan pendidikan, pemerintah daerah, dan pemerintah pusat. Perubahan paradigma dalam pengelolaan pendidikan perlu dipahami oleh semua pihak. Semua pihak yang terlibat dalam pendidikan harus adaptif terhadap setiap perubahan. Perubahan perencanaan dalam pengelolaan sekolah perlu disikapi secara positif oleh semua pemangku kepentingan, dalam rangka mengejar ketertinggalan mutu dan relevansi hasil belajar. Perencanaan berbasis data profil dan rapor pendidikan beriringan dengan implementasi kurikulum merdeka. Semoga perencanaan berbasis data ini sungguh-sungguh bermanfaat bagi sekolah dalam upaya peningkatan mutu, bukan sebagai dokumen administratif belaka."]],"glosarium":[["h","Perencanaan Berbasis Data (PBD)"],["p","Perencanaan Berbasis Data adalah bentuk pemanfaatan data pada platform Rapor Pendidikan sebagai bentuk intervensi satuan maupun dinas pendidikan maupun pemerintah daerah terhadap mutu dan capaian pendidikannya dan bertujuan untuk mencapai peningkatan serta perbaikan mutu pendidikan yang berkesinambungan"],["h","Rapor Pendidikan"],["p","Rapor pendidikan adalah indikator terpilih dari Profil Pendidikan yang merefleksikan prioritas Kemendikbudristek dan digunakan untuk menilai kinerja daerah dan satuan pendidikan"],["h","Profil Pendidikan"],["p","Profil Pendidikan adalah Laporan Komprehensif mengenai layanan pendidikan mengenai hasil dari Evaluasi Sistem Pendidikan yang digunakan sebagai landasan untuk peningkatan mutu layanan pendidikan dan penetapan Rapor Pendidikan. Profil pendidikan juga dapat dijadikan alat bantu bagi satuan pendidikan dan dinas pendidikan untuk terus bersama memperbaiki kualitas layanan pendidikan dengan Perencanaan Berbasis Data (PBD)"],["h","Identifikasi"],["p","Identifikasi adalah suatu tindakan yang akan dilakukan dengan beberapa proses seperti mencari, menemukan, meneliti, mencatat data serta informasi tentang seseorang atau sesuatu."],["h","Refleksi"],["p","Refleksi adalah kegiatan yang dilakukan dalam proses belajar mengajar dalam bentuk penilaian secara tertulis maupun lisan (umumnya tertulis) oleh guru untuk siswa guna mengeskpresikan kesan konstruktif, harapan, pesan, dan kritik atas pembelajaran yang sudah diterima. Atau secara sederhana bahwa refleksi siswa tentang guru atau dosen sangat mirip dengan apa yang dialami di kelas dari awal pembelajaran hingga akhir."]],"pustaka":[["li","PP No 57 tahun 2021 tentang Standar Nasional Pendidikan"],["li","Permendikbudristek No 09 tahun 2022 tentang Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah terhadap PAUD, Dikdas, dan Dikmen"],["li","Buku Saku Rapor Pendidikan Indonesia untuk Satuan Pendidikan"],["li","Langkah Analisis Rapor Pendidikan"],["li","Modul Transformasi satuan pendidikan dan pendidikan daerah dalam kerangka Merdeka Belajar"],["li","Modul Rapor Pendidikan sebagai sumber utama dalam Perencanaan Berbasis Data"],["li","Modul Mekanisme perencanaan di satuan pendidikan"]]}; // teks baku dokumen PBD
+
+
+/* ===== VALIDASI FILE CADANGAN (format SIPBD-Offline & cadangan aplikasi ini) ===== */
+function bersihkan(data) {
+  const SEMUA = [...TABLES, 'pengguna'];
+  if (!data || typeof data !== 'object' || !SEMUA.every(t => Array.isArray(data[t] ?? []))) throw new Error('Bukan file cadangan SIPBD');
+  const out = Object.fromEntries(TABLES.map(t => [t, (data[t] || []).filter(r => r && typeof r === 'object').map(r => ({ ...r }))]));
+  const aman = v => v == null || v === '' || /^[\w-]{1,64}$/.test(v);
+  TABLES.forEach(t => out[t].forEach(r => {
+    if (!aman(r.id) || !aman(r.rkt_id) || !aman(r.rapor_id) || !aman(r.rekomendasi_id)) throw new Error('File cadangan rusak');
+    ['tahun','awal','urut'].forEach(k => { if (k in r) r[k] = Number(r[k]) || 0; });
+    if ('berbiaya' in r) r.berbiaya = r.berbiaya === 'Tidak' ? 'Tidak' : 'Ya';
+    if ('prioritas' in r) r.prioritas = r.prioritas === true || r.prioritas === 'true';
+  }));
+  const s = out.sekolah[0];
+  if (s) { s.dok = s.dok && typeof s.dok === 'object' && !Array.isArray(s.dok) ? s.dok : {}; s.logo = validLogo(s.logo); }
+  return out;
+}
+
+/* ===== PEMBACA FILE RAPOR ===== */
+function buildImport({ tahun, nama_file, ind, rek }) {
+  const rapor = { id: uid(), sekolah_id: SID, tahun, nama_file };
+  const indikator = ind.map(([kode,nama,capaian,skor,skor_lalu,perubahan], i) => ({ id:uid(), sekolah_id:SID, rapor_id:rapor.id, urut:i, kode, nama, capaian, skor, skor_lalu, perubahan }));
+  const rekomendasi = rek.map(({ v:[identifikasi,capaian,skor,akar_utama,akar,kegiatan,inspirasi,kegiatan_arkas], prioritas }, i) =>
+    ({ id:uid(), sekolah_id:SID, rapor_id:rapor.id, urut:i, identifikasi, capaian, skor, akar_utama, akar, kegiatan, inspirasi, kegiatan_arkas, prioritas }));
+  return { rapor, indikator, rekomendasi };
+}
+async function parseRapor(file) {
+  const X = await xlsx();
+  const wb = X.read(await file.arrayBuffer());
+  const rows = re => { const n = wb.SheetNames.find(s => re.test(s)); return n ? X.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:false, defval:'' }) : null; };
+  const lap = rows(/LAPORAN RAPOR/i), all = rows(/KESELURUHAN/i), pri = rows(/REKOM.*PRIORITAS/i);
+  if (!lap || !all || !pri) throw new Error('Lembar "Laporan Rapor", "Rekom. Keseluruhan", atau "Rekom. Prioritas" tidak ditemukan.');
+  const s = v => String(v ?? '').trim(), t = v => s(v).startsWith('Tidak Tersedia') ? 'Tidak Tersedia' : s(v);
+  const ind = lap.filter(r => /^[A-Z]\.\d+(\.\d+)?$/.test(s(r[0]))).map(r => [s(r[0]), s(r[1]).split('\n')[0], t(r[2]), t(r[3]), t(r[6]), t(r[5])]);
+  const take = sh => sh.filter(r => /^\d+$/.test(s(r[0]))).map(r => [1,2,3,4,5,6,7,9].map(i => s(r[i])));
+  const key = v => v[0] + '|' + v[4];
+  const prio = take(pri), semua = take(all), pk = new Set(prio.map(key)), ak = new Set(semua.map(key));
+  const rek = [...semua.map(v => ({ v, prioritas: pk.has(key(v)) })), ...prio.filter(v => !ak.has(key(v))).map(v => ({ v, prioritas:true }))];
+  if (!ind.length || !rek.length) throw new Error('Format tidak dikenali: indikator atau rekomendasi kosong.');
+  const title = lap.slice(0,3).flat().join(' ').match(/TAHUN\s+(20\d\d)/i);
+  const nm = lap.slice(0,3).flat().join(' ').match(/RAPOR PENDIDIKAN\s+(.+?)\s+TAHUN\s+20\d\d/i)?.[1] || '';
+  return { tahun: title ? +title[1] : new Date().getFullYear(), nama_file: file.name, nama_sekolah: nm.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/^(Smp|Sma|Smk|Sd)\b/, x => x.toUpperCase()), ind, rek };
+}
+
+/* ===== LOGIKA PERENCANAAN ===== */
+const sekolah = () => D.sekolah[0] || {};
+const validLogo = v => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v || '') ? v : '';
+const logoImg = (alt = 'Logo sekolah', src = sekolah().logo) => validLogo(src) ? `<img class="logo" alt="${alt}" src="${src}">` : '';
+async function resizeLogo(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Gunakan gambar PNG, JPG, atau WEBP');
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const k = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  } finally { URL.revokeObjectURL(url); }
+}
+const rapor = () => D.rapor.find(r => r.id === tahunRapor) || [...D.rapor].sort((a,b) => b.tahun - a.tahun)[0];
+const tahunRKT = () => (rapor()?.tahun || new Date().getFullYear()) + 1;
+const inds = () => D.indikator.filter(i => i.rapor_id === rapor()?.id).sort((a,b) => a.urut - b.urut);
+const reks = () => D.rekomendasi.filter(i => i.rapor_id === rapor()?.id).sort((a,b) => a.urut - b.urut);
+const rkts = () => D.rkt.filter(r => r.tahun === tahunRKT()).sort((a,b) => a.urut - b.urut);
+const arkasRows = () => { const ids = new Set(rkts().map(r => r.id)); return D.arkas.filter(a => ids.has(a.rkt_id)).sort((a,b) => BULAN.indexOf(a.bulan) - BULAN.indexOf(b.bulan)); };
+const totalArkas = () => arkasRows().reduce((s,a) => s + Number(a.total), 0);
+const level1 = () => inds().filter(i => i.kode.split('.').length === 2);
+const kode = s => String(s).split(' ')[0];
+const delta = i => /Naik/i.test(i.perubahan) ? num(i.perubahan.replace(/\D*/,'')) : /Turun/i.test(i.perubahan) ? -num(i.perubahan.replace(/\D*/,'')) : null;
+const tone = c => /^(Baik|Di atas)/i.test(c) ? 'ok' : /^(Sedang|Mencapai)/i.test(c) ? 'mid' : /^(Kurang|Di bawah|Jauh)/i.test(c) ? 'bad' : '';
+const short = c => String(c).split(' (')[0].replace('Capaian Tidak Tersedia','Tidak tersedia');
+const badge = c => `<span class="tag ${tone(c)}">${esc(short(c))}</span>`;
+const perhatian = () => { const p = new Set(reks().filter(r => r.prioritas).map(r => kode(r.identifikasi))); rkts().forEach(r => p.add(kode(r.identifikasi)));
+  return level1().filter(i => !p.has(i.kode) && (tone(i.capaian) === 'bad' || delta(i) <= -10)); };
+const inspirasiList = t => String(t || '').split(/\n\s*(?=\d+\.\s)/).map(x => x.replace(/^\s*\d+\.\s*/,'').replace(/\s*Inspirasi benahi ini[\s\S]*$/,'').trim()).filter(Boolean);
+const arkasList = t => String(t || '').split('\n').filter(l => /^\s*-\s*\S/.test(l)).map(l => l.replace(/^\s*-\s*/,'').trim());
+
+function rktFrom(r, urut) {
+  return { id:uid(), sekolah_id:SID, tahun:tahunRKT(), urut, rekomendasi_id:r.id, identifikasi:r.identifikasi, akar:r.akar, kegiatan:r.kegiatan,
+    implementasi: inspirasiList(r.inspirasi)[0] || '', inspirasi:r.kegiatan, sasaran:'', pic:'', waktu:'', sumber_daya:'', berbiaya: arkasList(r.kegiatan_arkas).length ? 'Ya' : 'Tidak', kegiatan_arkas: r.kegiatan_arkas };
+}
+async function generateRKT() {
+  if (benahis().length) {
+    const ada = new Set(rkts().map(r => r.identifikasi + '|' + kode(r.akar)));
+    let m = rkts().length;
+    const list = benahis().filter(b => b.th?.[0] === '1' && !ada.has(b.identifikasi + '|' + kode(b.akar))).map(b => {
+      const rek = reks().find(r => r.identifikasi === b.identifikasi && kode(r.akar) === kode(b.akar)), biaya = !rek || arkasList(rek.kegiatan_arkas).length;
+      return { id:uid(), sekolah_id:SID, tahun:tahunRKT(), urut:m++, rekomendasi_id:rek?.id || null, identifikasi:b.identifikasi, akar:b.akar, kegiatan:b.program, inspirasi:b.kegiatan, implementasi:b.kegiatan,
+        berbiaya:biaya ? 'Ya' : 'Tidak', sasaran:'Seluruh warga sekolah', pic:'', waktu:'', sumber_daya:biaya ? 'BOS Reguler' : '', kegiatan_arkas:rek?.kegiatan_arkas || '' };
+    });
+    await save('rkt', list);
+    return toast(list.length ? list.length + ' kegiatan RKT dibuat. Lengkapi sasaran, PIC, dan waktu.' : 'Semua benahi tahun pertama sudah ada di RKT');
+  }
+  const have = new Set(rkts().map(r => r.identifikasi + '|' + r.akar));
+  let n = rkts().length;
+  const rows = reks().filter(r => r.prioritas && !have.has(r.identifikasi + '|' + r.akar)).map(r => rktFrom(r, n++));
+  await save('rkt', rows);
+  toast(rows.length ? rows.length + ' kegiatan RKT ditambahkan' : 'Semua prioritas sudah ada di RKT');
+}
+function saran(nama) {
+  if (/kompetensi|refleksi|pelatihan|peningkatan kapasitas|pembelajaran tentang/i.test(nama)) return ['Honorarium narasumber','Orang/jam'];
+  return ['ATK dan bahan kegiatan','Paket'];
+}
+async function generateARKAS() {
+  const done = new Set(D.arkas.map(a => a.rkt_id));
+  const rows = rkts().filter(r => r.berbiaya === 'Ya' && !done.has(r.id)).map(r => {
+    const nama = arkasList(r.kegiatan_arkas)[0] || r.kegiatan, [uraian,satuan] = saran(nama);
+    return { id:uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:nama, uraian, bulan:'Januari', jumlah:1, satuan, harga:0, total:0, kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'', sumber_dana:'BOS Reguler' };
+  });
+  await save('arkas', rows);
+  toast(rows.length ? rows.length + ' baris ARKAS dibuat. Lengkapi volume, bulan, dan harga.' : 'Tidak ada kegiatan berbiaya yang belum dianggarkan');
+}
+async function generateRKJM() {
+  const awal = tahunRKT(), have = new Set(D.rkjm.filter(r => r.awal === awal).map(r => r.indikator));
+  const grup = {};
+  reks().filter(r => r.prioritas).forEach(r => (grup[r.identifikasi] ||= []).push(r));
+  rkts().forEach(r => grup[r.identifikasi] ||= []);
+  const rows = Object.entries(grup).filter(([k]) => !have.has(k)).map(([k, list]) => {
+    const i = level1().find(x => x.kode === kode(k)), base = i ? num(i.skor) : null;
+    const t = y => base == null ? null : Math.min(100, Math.round((base + 3 * y) * 100) / 100);
+    const akar = [...new Set([...list.map(r => r.akar), ...rkts().filter(r => r.identifikasi === k).map(r => r.akar)])].join('; ');
+    return { id:uid(), sekolah_id:SID, awal, indikator:k, program:'Penguatan ' + k.replace(/^\S+\s/,'') + (akar ? ' melalui perbaikan: ' + akar : ''), baseline:base, target1:t(1), target2:t(2), target3:t(3), target4:t(4) };
+  });
+  await save('rkjm', rows);
+  toast(rows.length ? rows.length + ' program RKJM dibuat (target adalah saran awal)' : 'Program RKJM sudah lengkap');
+}
+
+/* ===== UI UMUM ===== */
+function toast(m) { $('.toast')?.remove(); root.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(m)}</div>`); clearTimeout(toast.t); toast.t = setTimeout(() => $('.toast')?.remove(), 3800); }
+async function run(fn, redraw = true) {
+  try { await fn(); if (redraw && me) render(); }
+  catch (e) {
+    console.error(e);
+    toast('Gagal: ' + (e?.message || e));
+    if (!IS_PREVIEW && me?.tipe === 'pengguna' && (e?.sesi || e?.code === '42501')) {
+      try { const s = cek(await sb.rpc('cek_sesi')); if (!s) { toast('Sesi berakhir. Silakan masuk lagi.'); setTimeout(() => keluar(true), 1500); } } catch {}
+    }
+  }
+}
+const table = (head, rows, empty = 'Belum ada data.') => rows.length ? `<div class="tw"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="mut">${empty}</p>`;
+const act = (a, label, id = '', cls = 'sm alt') => `<button type="button" class="btn ${cls}" data-act="${a}" data-id="${esc(id)}">${label}</button>`;
+const edits = (t, id) => canEdit() ? `<div class="tools noprint">${act('edit-' + t,'Ubah',id)}${act('del-' + t,'Hapus',id,'sm del')}</div>` : '';
+
+// fields: [kunci, label, tipe, nilai, opsi]; opsi boleh berupa teks atau [nilai, label]
+function modal(title, fields, onSave) {
+  $('.modal')?.remove();
+  const o = x => Array.isArray(x) ? x : [x, x];
+  const f = ([k,label,type,val,opt]) => `<div><label for="f_${k}">${label}</label>${
+    type === 'area' ? `<textarea id="f_${k}" name="${k}">${esc(val)}</textarea>` :
+    type === 'select' ? `<select id="f_${k}" name="${k}">${[...new Map([...opt, ...(val && !opt.some(x => o(x)[0] === val) ? [val] : [])].map(x => [o(x)[0], o(x)])).values()].map(([v,l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` :
+    `<input id="f_${k}" name="${k}" type="${type || 'text'}" value="${esc(val)}" ${type === 'number' ? 'step="any" min="0"' : ''} ${type === 'password' ? 'autocomplete="new-password"' : ''}>`}</div>`;
+  root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${fields.map(f).join('')}<div class="row"><button type="button" class="btn alt" data-act="close">Batal</button><button class="btn">Simpan</button></div></form></div>`);
+  $('.modal form').onsubmit = e => {
+    e.preventDefault();
+    const tombol = e.target.querySelector('button:not([type])'); tombol.disabled = true;
+    const v = Object.fromEntries(new FormData(e.target));
+    run(async () => { try { await onSave(v); $('.modal')?.remove(); } finally { if (tombol.isConnected) tombol.disabled = false; } });
+  };
+}
+
+/* ===== GRAFIK ===== */
+function spark(a, b) {
+  if (a == null || b == null) return '';
+  const y = v => 30 - (v - Math.min(a,b)) / (Math.abs(a-b) || 1) * 24;
+  return `<svg width="60" height="34" aria-label="tren 2 tahun"><path d="M4 ${y(a)} L56 ${y(b)}" stroke="#2D2459" stroke-width="2" fill="none"/><circle cx="56" cy="${y(b)}" r="3" fill="#2D2459"/></svg>`;
+}
+function bars(list) {
+  if (!list.length) return '<p class="mut">Belum ada data.</p>';
+  const w = 42, W = Math.max(list.length * w, 420);
+  return `<div class="tw"><svg viewBox="0 0 ${W} 170" style="min-width:${list.length*28}px;width:100%;max-height:260px" role="img" aria-label="Skor indikator">${list.map((i,n) => {
+    const v = Math.min(100, num(i.skor)), l = num(i.skor_lalu), h = v*1.3, c = {ok:'#5B4BFF',mid:'#A49BFF',bad:'#E0393E'}[tone(i.capaian)] || '#D9D7EE';
+    return `<g><title>${esc(i.kode+' '+i.nama)}: ${esc(i.skor)}${l != null ? ' (tahun lalu: '+esc(i.skor_lalu)+')' : ''}</title><rect x="${n*w+8}" y="${145-h}" width="26" height="${h}" rx="5" fill="${c}"/>${l != null ? `<line x1="${n*w+5}" x2="${n*w+37}" y1="${145-Math.min(100,l)*1.3}" y2="${145-Math.min(100,l)*1.3}" stroke="#1F1B3D" stroke-width="2"/>` : ''}<text x="${n*w+21}" y="161" font-size="9" text-anchor="middle" fill="#7C7A92">${esc(i.kode)}</text></g>`;}).join('')}</svg></div>
+    <small>Ungu tua: Baik \u00b7 ungu muda: Sedang \u00b7 merah: Kurang \u00b7 garis: skor tahun lalu</small>`;
+}
+function area() {
+  const v = BULAN.map(b => arkasRows().filter(a => a.bulan === b).reduce((s,a) => s + Number(a.total), 0)), max = Math.max(...v, 1);
+  const p = v.map((x,i) => `${10+i*27},${100-x/max*85}`).join(' ');
+  return `<svg viewBox="0 0 317 118" style="width:100%" role="img" aria-label="Anggaran per bulan"><polygon points="10,100 ${p} 307,100" fill="#C9D4FB"/><polyline points="${p}" fill="none" stroke="#5B4BFF" stroke-width="2"/>${BULAN.map((b,i) => `<text x="${10+i*27}" y="114" font-size="8" text-anchor="middle" fill="#7C7A92">${b.slice(0,3)}<title>${b}: ${rp(v[i])}</title></text>`).join('')}</svg>`;
+}
+
+
+/* ===== HALAMAN PERENCANAAN ===== */
+const PAGES = {
+dashboard() {
+  const grup = [...new Set(reks().filter(r => r.prioritas).map(r => kode(r.identifikasi)))].slice(0,3).map(k => level1().find(i => i.kode === k)).filter(Boolean);
+  const dist = ['Baik','Sedang','Kurang'].map(c => [c, level1().filter(i => i.capaian.startsWith(c)).length]);
+  const pagu = Number(sekolah().pagu_bos || 0), tot = totalArkas(), warn = perhatian();
+  if (!rapor()) return `<div class="card stack"><h2>Belum ada data rapor</h2><p class="mut">${canEdit() ? 'Mulai dari menu Upload Rapor: unggah file Rapor PBD (.xlsx) sekolah ini.' : 'Operator sekolah belum mengunggah Rapor Pendidikan.'}</p>${canEdit() ? `<div>${act('go','Upload Rapor','upload','')}</div>` : ''}</div>`;
+  return `<div class="cols"><div class="stack">
+  ${grup.length ? `<div class="g3">${grup.map(i => `<div class="stat"><small>${esc(i.kode+' '+i.nama)}</small><div class="row"><b>${esc(i.skor)}</b>${spark(num(i.skor_lalu), num(i.skor))}</div><small>${delta(i) == null ? 'Tanpa pembanding' : (delta(i) >= 0 ? '\u25b2 Naik ' : '\u25bc Turun ') + fmt(Math.abs(delta(i)))}</small> ${badge(i.capaian)}</div>`).join('')}</div>` : ''}
+  ${warn.length ? `<div class="warn"><h3>Perlu perhatian, belum masuk prioritas</h3>${warn.map(i => `<div class="row"><span>${esc(i.kode+' '+i.nama)}: <b>${esc(i.skor)}</b> ${esc(i.perubahan)}</span>${canEdit() ? act('prio','Tambah ke RKT',i.kode) : ''}</div>`).join('')}</div>` : ''}
+  <div class="card stack"><h2>Skor indikator ${rapor().tahun}</h2>${bars(level1().filter(i => num(i.skor) != null))}</div>
+  <div class="card stack"><div class="row"><h2>RKT ${tahunRKT()}</h2>${act('go','Buka RKT','rkt')}</div>${table(['No','Indikator','Akar masalah','Biaya','Anggaran'], rkts().map((r,n) => { const a = D.arkas.filter(x => x.rkt_id === r.id), s = a.reduce((t,x) => t+Number(x.total),0);
+    return `<tr><td>${n+1}</td><td>${esc(r.identifikasi)}</td><td>${esc(r.akar)}</td><td>${esc(r.berbiaya)}</td><td>${r.berbiaya !== 'Ya' ? '<span class="tag">Tanpa biaya</span>' : s ? `<span class="tag ok">${rp(s)}</span>` : '<span class="tag mid">Belum diisi</span>'}</td></tr>`; }), 'RKT belum dibuat. Buka menu RKT lalu buat dari prioritas.')}</div>
+  </div><div class="stack">
+  <div class="card stack"><h2>Sebaran capaian</h2>${dist.map(([c,n]) => `<div><div class="row">${badge(c)}<b>${n} indikator</b></div><div style="height:8px;border-radius:9px;background:#EEEDF7;margin-top:5px"><div style="height:8px;border-radius:9px;background:#5B4BFF;width:${n/Math.max(1,dist.reduce((s,d) => s+d[1],0))*100}%"></div></div></div>`).join('')}</div>
+  <div class="card stack" style="background:rgba(218,226,253,.7)"><h2>Anggaran ARKAS ${tahunRKT()}</h2><div><small>Total direncanakan</small><h1>${rp(tot)}</h1><small>${pagu ? `Pagu BOS ${rp(pagu)} \u00b7 sisa ${rp(pagu-tot)}` : 'Pagu BOS belum diisi di menu Sekolah'}</small></div>${area()}</div>
+  <div class="card stack" style="background:rgba(218,234,234,.75)"><h3>Status dokumen</h3>${[['Rapor',D.rapor.length],['Benahi',benahis().length],['RKJM',D.rkjm.length],['RKT',rkts().length],['ARKAS',arkasRows().length]].map(([n,c]) => `<div class="row"><span>${n}</span><span class="tag ${c ? 'ok' : 'mid'}">${c ? c + ' data' : 'Belum'}</span></div>`).join('')}</div>
+  </div></div>`;
+},
+sekolah() { return formSekolah(); },
+benahi() { return pageBenahi(); },
+dokumen() { return pageDokumen(); },
+upload() {
+  return `<div class="stack">${canEdit() ? `<div class="drop" id="drop"><h2>Unggah file Rapor Pendidikan (.xlsx)</h2><p class="mut">Unduhan "Rapor PBD" satuan pendidikan. File dibaca di browser, lalu hasilnya disimpan ke database.</p><br><input type="file" id="fRapor" accept=".xlsx" aria-label="File rapor" style="max-width:320px"></div>` : ''}
+  ${parsed ? `<div class="card stack"><div class="row"><div><h2>Pratinjau: ${esc(parsed.nama_file)}</h2><small>Tahun ${parsed.tahun} \u00b7 ${parsed.ind.length} indikator \u00b7 ${parsed.rek.length} rekomendasi \u00b7 ${parsed.rek.filter(r => r.prioritas).length} prioritas</small></div>${act('import','Simpan data','','')}</div>${table(['Prioritas','Skor','Akar masalah'], parsed.rek.filter(r => r.prioritas).map(r => `<tr><td>${esc(r.v[0])}</td><td>${esc(r.v[2])}</td><td>${esc(r.v[4])}</td></tr>`))}</div>` : ''}
+  <div class="card stack"><h2>Rapor tersimpan</h2>${table(['Tahun','File','Indikator','Aksi'], [...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<tr><td>${r.tahun}</td><td>${esc(r.nama_file)}</td><td>${D.indikator.filter(i => i.rapor_id === r.id).length}</td><td>${canEdit() ? act('del-rapor','Hapus',r.id,'sm del') : '-'}</td></tr>`))}</div></div>`;
+},
+analisis() {
+  const tabs = [['','Indikator utama'],['sub','Subindikator'],['rek','Rekomendasi'],['pri','Prioritas']];
+  const hit = t => t.toLowerCase().includes(q.toLowerCase());
+  let body;
+  if (filter === 'rek' || filter === 'pri') {
+    body = table(['Indikator','Akar masalah','Kegiatan benahi','Aksi'], reks().filter(r => (filter === 'rek' || r.prioritas) && hit(r.identifikasi+r.akar+r.kegiatan)).map(r => `<tr><td>${esc(r.identifikasi)}<br><small>Skor ${esc(r.skor)}</small>${r.prioritas ? ' <span class="tag mid">Prioritas</span>' : ''}</td><td>${esc(r.akar)}</td><td>${esc(r.kegiatan)}</td><td>${canEdit() ? (rkts().some(x => x.identifikasi === r.identifikasi && x.akar === r.akar) ? '<span class="tag ok">Ada di RKT</span>' : act('addrek','Tambah ke RKT',r.id)) : '-'}</td></tr>`));
+  } else {
+    body = table(['Kode','Indikator','Capaian',`Skor ${rapor()?.tahun || ''}`,'Tahun lalu','Perubahan', filter ? '' : 'Aksi'], inds().filter(i => (i.kode.split('.').length === (filter ? 3 : 2)) && hit(i.kode+' '+i.nama+' '+i.capaian)).map(i => `<tr><td>${esc(i.kode)}</td><td>${esc(i.nama)}</td><td>${badge(i.capaian)}</td><td>${esc(i.skor)}</td><td>${esc(i.skor_lalu)}</td><td>${esc(i.perubahan)}</td><td>${!filter && canEdit() && num(i.skor) != null ? act('prio','Jadikan prioritas',i.kode) : ''}</td></tr>`));
+  }
+  return `<div class="card"><div class="tabs">${tabs.map(([k,l]) => `<button class="tab ${filter === k ? 'on' : ''}" data-act="tab" data-id="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+},
+rkjm() {
+  const y = D.rkjm.length ? Math.min(...D.rkjm.map(r => r.awal)) : tahunRKT();
+  const groups = [...new Set(D.rkjm.map(r => r.awal))].sort();
+  return `<div class="stack">${canEdit() ? `<div class="tools noprint">${act('gen-rkjm','Buat dari prioritas','','')}${act('edit-rkjm','Tambah program','')}</div>` : ''}
+  ${(groups.length ? groups : [y]).map(a => `<div class="card stack"><h2>RKJM ${ta(a)} \u2013 ${ta(a+3)}</h2>${table(['Indikator','Program','Awal',ta(a),ta(a+1),ta(a+2),ta(a+3),''], D.rkjm.filter(r => r.awal === a).map(r => `<tr><td>${esc(r.indikator)}</td><td style="min-width:220px">${esc(r.program)}</td><td>${fmt(r.baseline)}</td>${[1,2,3,4].map(n => `<td>${fmt(r['target'+n])}</td>`).join('')}<td>${edits('rkjm',r.id)}</td></tr>`), 'Belum ada program. Tekan "Buat dari prioritas".')}<small>Target otomatis (+3 poin per tahun) hanya saran awal. Sesuaikan dengan kesepakatan tim.</small></div>`).join('')}</div>`;
+},
+rkt() {
+  return `<div class="stack">${canEdit() ? `<div class="tools noprint">${act('gen-rkt','Isi otomatis dari prioritas','','')}${act('edit-rkt','Tambah kegiatan','')}</div>` : ''}
+  <div class="card stack"><h2>Rencana Kerja Tahunan (RKJP) ${tahunRKT()}</h2>${table(['No','Identifikasi','Akar masalah','Kegiatan benahi','Implementasi','Biaya?',''], rkts().map((r,n) => `<tr><td>${n+1}</td><td>${esc(r.identifikasi)}</td><td>${esc(r.akar)}</td><td style="min-width:180px">${esc(r.kegiatan)}</td><td style="min-width:240px">${esc(r.implementasi)}</td><td><span class="tag ${r.berbiaya === 'Ya' ? 'mid' : 'ok'}">${esc(r.berbiaya)}</span></td><td>${edits('rkt',r.id)}</td></tr>`), 'RKT kosong. Tekan "Isi otomatis dari prioritas".')}</div></div>`;
+},
+arkas() {
+  const pagu = Number(sekolah().pagu_bos || 0), tot = totalArkas();
+  return `<div class="stack"><div class="g3"><div class="stat"><small>Pagu BOS</small><b>${rp(pagu)}</b></div><div class="stat"><small>Direncanakan</small><b>${rp(tot)}</b></div><div class="stat"><small>Sisa</small><b>${pagu ? rp(pagu-tot) : '-'}</b></div></div>
+  ${pagu && tot > pagu ? '<div class="warn">Total anggaran melebihi pagu BOS.</div>' : ''}
+  ${canEdit() ? `<div class="tools noprint">${act('gen-arkas','Buat dari RKT','','')}${act('edit-arkas','Tambah belanja','')}</div>` : ''}
+  <div class="card stack"><h2>Rancangan ARKAS ${tahunRKT()}</h2>${table(['No','Kegiatan benahi','Kegiatan ARKAS','Uraian','Bulan','Jumlah','Satuan','Harga satuan','Total',''], arkasRows().map((a,n) => { const r = D.rkt.find(x => x.id === a.rkt_id) || {};
+    return `<tr><td>${n+1}</td><td style="min-width:180px">${esc(r.kegiatan)}</td><td style="min-width:180px">${esc(a.kegiatan_arkas)}</td><td>${esc(a.uraian)}</td><td>${esc(a.bulan)}</td><td class="num">${fmt(a.jumlah)}</td><td>${esc(a.satuan)}</td><td class="num">${Number(a.harga) ? rp(a.harga) : '<span class="tag mid">Isi harga</span>'}</td><td class="num">${rp(a.total)}</td><td>${edits('arkas',a.id)}</td></tr>`; }), 'Belum ada belanja. Isi RKT dulu, lalu tekan "Buat dari RKT".')}</div></div>`;
+},
+laporan() {
+  const s = sekolah();
+  const tabs = [['analisis','Analisis'],['rkjm','RKJM'],['rkt','RKT'],['arkas','ARKAS'],['rekap','Rekap bulanan']];
+  const data = reportData()[tabLap];
+  return `<div class="tabs">${tabs.map(([k,l]) => `<button class="tab ${tabLap === k ? 'on' : ''}" data-act="lap" data-id="${k}">${l}</button>`).join('')}</div>
+  <div class="card stack"><div style="text-align:center"><h2>LAPORAN ${tabs.find(t => t[0] === tabLap)[1].toUpperCase()}</h2><p><b>${esc(s.nama)}</b> \u00b7 NPSN ${esc(s.npsn)}</p><p>${esc(s.alamat)}</p><small>Data Rapor ${rapor()?.tahun || '-'} \u00b7 Tahun rencana ${tahunRKT()}</small></div>
+  ${data.length ? table(Object.keys(data[0]), data.map(r => `<tr>${Object.values(r).map(v => `<td>${esc(typeof v === 'number' ? fmt(v) : v)}</td>`).join('')}</tr>`)) : '<p class="mut">Belum ada data.</p>'}
+  ${['arkas','rekap'].includes(tabLap) ? `<p style="text-align:right"><b>Total: ${rp(totalArkas())}</b></p>` : ''}
+  </div>`;
+}
+};
+
+function reportData() {
+  return {
+    benahi: benahis().map((b,n) => ({ No:n+1, Identifikasi:b.identifikasi, Capaian:short(b.capaian), Skor:b.skor, 'Akar Masalah':b.akar, 'Program Benahi':b.program, 'Kegiatan Benahi':b.kegiatan, ...Object.fromEntries([0,1,2,3].map(i => [ta(tahunRKT()+i), b.th?.[i] === '1' ? 'v' : ''])) })),
+    analisis: level1().map(i => ({ Kode:i.kode, Indikator:i.nama, Capaian:short(i.capaian), Skor:i.skor, 'Tahun lalu':i.skor_lalu, Perubahan:i.perubahan })),
+    rkjm: D.rkjm.map(r => ({ Periode:`${r.awal}\u2013${r.awal+3}`, Indikator:r.indikator, Program:r.program, Awal:r.baseline ?? '', 'Target th 1':r.target1 ?? '', 'Target th 2':r.target2 ?? '', 'Target th 3':r.target3 ?? '', 'Target th 4':r.target4 ?? '' })),
+    rkt: rkts().map((r,n) => ({ No:n+1, Identifikasi:r.identifikasi, 'Akar Masalah':r.akar, 'Kegiatan Benahi':r.kegiatan, 'Kegiatan (Inspirasi)':r.inspirasi || '', 'Penjelasan Kegiatan':r.implementasi, 'Butuh Biaya':r.berbiaya, Sasaran:r.sasaran || '', PIC:r.pic || '', Waktu:r.waktu || '', 'Sumber Daya':r.sumber_daya || '' })),
+    arkas: arkasRows().map((a,n) => ({ No:n+1, 'Kegiatan Benahi':D.rkt.find(r => r.id === a.rkt_id)?.kegiatan || '', 'Kegiatan ARKAS':a.kegiatan_arkas, Uraian:a.uraian, Bulan:a.bulan, Jumlah:Number(a.jumlah), Satuan:a.satuan, 'Harga Satuan':Number(a.harga), Total:Number(a.total), 'Sumber Dana':a.sumber_dana || 'BOS Reguler', 'Kode Kegiatan':a.kode_kegiatan || '' })),
+    rekap: BULAN.map(b => { const l = arkasRows().filter(a => a.bulan === b); return { Bulan:b, 'Jumlah belanja':l.length, 'Total (Rp)':l.reduce((s,a) => s+Number(a.total),0) }; })
+  };
+}
+
+// Simpan identitas beserta isian formulir yang sedang terbuka agar tidak hilang.
+async function saveSekolah(extra = {}) {
+  const form = $('#fSekolah'), v = form ? collectSekolah(form) : {};
+  await save('sekolah', [{ ...sekolah(), ...v, ...extra }]);
+}
+
+/* ===== FORMULIR DATA ===== */
+const num0 = v => v === '' || v == null ? null : Number(v);
+const FORMS = {
+  benahi: x => formBenahi(x),
+  rkjm(x = {}) {
+    modal(x.id ? 'Ubah program RKJM' : 'Tambah program RKJM', [['awal','Tahun awal periode','number',x.awal ?? tahunRKT()],['indikator','Indikator','select',x.indikator,level1().map(i => i.kode+' '+i.nama)],['program','Program','area',x.program],['baseline','Skor awal','number',x.baseline],...[1,2,3,4].map(n => ['target'+n,'Target tahun ke-'+n,'number',x['target'+n]])],
+      v => save('rkjm', [{ id:x.id || uid(), sekolah_id:SID, awal:Number(v.awal) || tahunRKT(), indikator:v.indikator || '', program:v.program, baseline:num0(v.baseline), target1:num0(v.target1), target2:num0(v.target2), target3:num0(v.target3), target4:num0(v.target4) }]));
+  },
+  rkt(x = {}) {
+    const rek = D.rekomendasi.find(r => r.id === x.rekomendasi_id), opsi = inspirasiList(rek?.inspirasi);
+    modal(x.id ? 'Ubah kegiatan RKT' : 'Tambah kegiatan RKT', [['identifikasi','Identifikasi indikator','select',x.identifikasi,level1().map(i => i.kode+' '+i.nama)],['akar','Akar masalah','text',x.akar],['kegiatan','Kegiatan benahi','area',x.kegiatan],
+      ...(opsi.length ? [['pilih','Ganti implementasi dengan inspirasi (opsional)','select','(tetap)',['(tetap)',...opsi]]] : []),
+      ['inspirasi','Kegiatan (inspirasi benahi)','area',x.inspirasi],['implementasi','Penjelasan kegiatan','area',x.implementasi],['sasaran','Sasaran','text',x.sasaran],['pic','Penanggung jawab (PIC)','text',x.pic],['waktu','Waktu pelaksanaan','text',x.waktu],['sumber_daya','Sumber daya','text',x.sumber_daya],['berbiaya','Membutuhkan biaya?','select',x.berbiaya || 'Ya',['Ya','Tidak']]],
+      v => save('rkt', [{ ...x, inspirasi:v.inspirasi, sasaran:v.sasaran, pic:v.pic, waktu:v.waktu, sumber_daya:v.sumber_daya, id:x.id || uid(), sekolah_id:SID, tahun:x.tahun || tahunRKT(), urut:x.urut ?? rkts().length, rekomendasi_id:x.rekomendasi_id || null, identifikasi:v.identifikasi || '', akar:v.akar, kegiatan:v.kegiatan, implementasi:v.pilih && v.pilih !== '(tetap)' ? v.pilih : v.implementasi, berbiaya:v.berbiaya, kegiatan_arkas:x.kegiatan_arkas || '' }]));
+  },
+  arkas(x = {}) {
+    const list = rkts().filter(r => r.berbiaya === 'Ya');
+    if (!list.length) return toast('Belum ada kegiatan RKT yang berbiaya');
+    const label = r => `${rkts().indexOf(r)+1}. ${r.akar}`, cur = list.find(r => r.id === x.rkt_id) || list[0];
+    const opsi = r => arkasList(r.kegiatan_arkas).length ? arkasList(r.kegiatan_arkas) : [r.kegiatan];
+    modal(x.id ? 'Ubah belanja' : 'Tambah belanja', [['rkt','Kegiatan RKT','select',cur.id,list.map(r => [r.id, label(r)])],['kegiatan_arkas','Kegiatan ARKAS','select',x.kegiatan_arkas || opsi(cur)[0],opsi(cur)],['uraian','Uraian barang/jasa','text',x.uraian],['bulan','Bulan dianggarkan','select',x.bulan || 'Januari',BULAN],['jumlah','Jumlah','number',x.jumlah ?? 1],['satuan','Satuan','text',x.satuan],['harga','Harga satuan (Rp)','number',x.harga ?? 0],['sumber_dana','Sumber dana','select',x.sumber_dana || 'BOS Reguler',['BOS Reguler','APBD II','Sumbangan Orang Tua']],['kode_program','Kode program','text',x.kode_program],['program','Program (SNP)','text',x.program],['kode_sub','Kode sub program','text',x.kode_sub],['sub_program','Sub program','text',x.sub_program],['kode_kegiatan','Kode kegiatan','text',x.kode_kegiatan]],
+      v => { const r = list.find(r => r.id === v.rkt) || cur, j = Number(v.jumlah) || 0, h = Number(v.harga) || 0;
+        return save('arkas', [{ sumber_dana:v.sumber_dana, kode_program:v.kode_program, program:v.program, kode_sub:v.kode_sub, sub_program:v.sub_program, kode_kegiatan:v.kode_kegiatan, id:x.id || uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:v.kegiatan_arkas, uraian:v.uraian, bulan:v.bulan, jumlah:j, satuan:v.satuan, harga:h, total:Math.round(j*h*100)/100 }]); });
+    const sel = $('#f_rkt'); sel.onchange = () => { const r = list.find(r => r.id === sel.value); $('#f_kegiatan_arkas').innerHTML = opsi(r).map(o => `<option>${esc(o)}</option>`).join(''); };
+  }
+};
+async function addRKT(list) { let n = rkts().length; const have = new Set(rkts().map(r => r.identifikasi+'|'+r.akar)); const rows = list.filter(Boolean).filter(r => !have.has(r.identifikasi+'|'+r.akar)).map(r => rktFrom(r, n++)); await save('rkt', rows); toast(rows.length ? rows.length + ' kegiatan ditambahkan ke RKT' : 'Sudah ada di RKT'); }
+
+/* ===== CETAK PDF & EXCEL (semua menu) ===== */
+// Tiap menu menghasilkan daftar bagian {nama, rows, aktif}. Excel memuat semua bagian, PDF hanya yang aktif.
+function exportData() {
+  const s = sekolah(), d = reportData(), bagian = (nama, rows, aktif = true) => ({ nama, rows, aktif });
+  const identitas = [['Nama Satuan',s.nama],['NPSN',s.npsn],['Alamat',s.alamat],['Kepala Sekolah',s.kepala],['NIP Kepala Sekolah',s.nip_kepala],['Ketua Komite',s.komite],['Tim Penyusun',s.tim],['Pagu BOS (Rp)',Number(s.pagu_bos || 0)]].map(([Data,Isi]) => ({ Data, Isi: Isi ?? '' }));
+  const rek = list => list.map(r => ({ Indikator:r.identifikasi, Skor:r.skor, 'Akar Masalah':r.akar, 'Kegiatan Benahi':r.kegiatan, Prioritas:r.prioritas ? 'Ya' : 'Tidak' }));
+  const ind = n => inds().filter(i => i.kode.split('.').length === n).map(i => ({ Kode:i.kode, Indikator:i.nama, Capaian:short(i.capaian), Skor:i.skor, 'Tahun Lalu':i.skor_lalu, Perubahan:i.perubahan }));
+  const cari = rows => rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase()));
+  const namaSekolah = id => daftarSekolah.find(x => x.id === id)?.nama || '-';
+  switch (page) {
+    case 'dashboard': return [
+      bagian('Skor Indikator', ind(2)),
+      bagian('Perlu Perhatian', perhatian().map(i => ({ Indikator:i.kode+' '+i.nama, Skor:i.skor, Perubahan:i.perubahan }))),
+      bagian('Ringkasan RKT', rkts().map((r,n) => ({ No:n+1, Indikator:r.identifikasi, 'Akar Masalah':r.akar, 'Butuh Biaya':r.berbiaya, 'Anggaran (Rp)':D.arkas.filter(a => a.rkt_id === r.id).reduce((x,a) => x+Number(a.total),0) }))),
+      bagian('Anggaran Bulanan', d.rekap)];
+    case 'sekolah': return [bagian('Identitas Sekolah', identitas)];
+    case 'upload': return [
+      bagian('Rapor Tersimpan', D.rapor.map(r => ({ Tahun:r.tahun, File:r.nama_file, 'Jumlah Indikator':D.indikator.filter(i => i.rapor_id === r.id).length }))),
+      ...(parsed ? [bagian('Pratinjau Prioritas', parsed.rek.filter(r => r.prioritas).map(r => ({ Indikator:r.v[0], Skor:r.v[2], 'Akar Masalah':r.v[4] })))] : [])];
+    case 'analisis': return [
+      bagian('Indikator Utama', filter === '' ? cari(ind(2)) : ind(2), filter === ''),
+      bagian('Subindikator', filter === 'sub' ? cari(ind(3)) : ind(3), filter === 'sub'),
+      bagian('Rekomendasi', filter === 'rek' ? cari(rek(reks())) : rek(reks()), filter === 'rek'),
+      bagian('Prioritas', filter === 'pri' ? cari(rek(reks().filter(r => r.prioritas))) : rek(reks().filter(r => r.prioritas)), filter === 'pri')];
+    case 'benahi': return [bagian('Benahi', d.benahi)];
+    case 'dokumen': return [bagian('Benahi', d.benahi), bagian('RKJM', d.rkjm), bagian('RKT', d.rkt), bagian('RKAS', d.arkas), bagian('Rekap Bulanan', d.rekap)];
+    case 'rkjm': return [bagian('RKJM', d.rkjm)];
+    case 'rkt': return [bagian('RKT (RKJP) ' + tahunRKT(), d.rkt)];
+    case 'arkas': return [bagian('ARKAS ' + tahunRKT(), d.arkas), bagian('Rekap Bulanan', d.rekap)];
+    case 'laporan': return [bagian('Sekolah', identitas, false), ...[['analisis','Analisis'],['rkjm','RKJM'],['rkt','RKT (RKJP)'],['arkas','ARKAS'],['rekap','Rekap Bulanan']].map(([k,n]) => bagian(n, d[k], tabLap === k))];
+    case 'daftar': return [bagian('Data Sekolah', daftarSekolah.map((x,n) => ({ No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, 'Kabupaten/Kota':x.dok?.kabupaten || '', Alamat:x.alamat, 'Kepala Sekolah':x.kepala, 'Jumlah Pengguna':daftarPengguna.filter(p => p.sekolah_id === x.id).length })))];
+    case 'pengguna': return [bagian('Pengguna', penggunaTampil().map((p,n) => ({ No:n+1, Username:p.username, Nama:p.nama, Sekolah:namaSekolah(p.sekolah_id), Peran:PERAN[p.peran] || p.peran, Status:p.aktif ? 'Aktif' : 'Nonaktif' })))];
+  }
+  return [];
+}
+const judul = () => page === 'laporan' ? 'Laporan ' + { analisis:'Analisis', rkjm:'RKJM', rkt:'RKT', arkas:'ARKAS', rekap:'Rekap Bulanan' }[tabLap] : MENU.find(m => m[0] === page)[1];
+const kopUmum = () => ['daftar','pengguna'].includes(page);
+
+async function printPage() {
+  const s = sekolah(), parts = exportData().filter(p => p.aktif);
+  const tabel = p => p.rows.length ? table(Object.keys(p.rows[0]).map(esc), p.rows.map(r => `<tr>${Object.values(r).map(v => `<td>${esc(typeof v === 'number' ? fmt(v) : v)}</td>`).join('')}</tr>`)) : '<p>Belum ada data.</p>';
+  const uang = ['arkas'].includes(page) || (page === 'laporan' && ['arkas','rekap'].includes(tabLap));
+  const ttd = ['rkjm','rkt','arkas','laporan'].includes(page) ? `<div class="ttd"><div>Mengetahui,<br>Ketua Komite<br><br><br><br>${esc(s.komite) || '........................'}</div><div>..................., ..................<br>Kepala Sekolah<br><br><br><br>${esc(s.kepala) || '........................'}<br>NIP ${esc(s.nip_kepala) || '....................'}</div></div>${s.tim ? `<p>Tim penyusun: ${esc(s.tim)}</p>` : ''}` : '';
+  $('.pd')?.remove();
+  const kop = kopUmum() ? `<div class="kop"><div class="side-logo"></div><div><h2>SIPBD \u00b7 Perencanaan Berbasis Data</h2><p>Dicetak ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</p></div><div class="side-logo"></div></div>`
+    : `<div class="kop"><div class="side-logo">${logoImg()}</div><div><h2>${esc(s.nama)}</h2><p>NPSN ${esc(s.npsn)}${s.alamat ? ' \u00b7 ' + esc(s.alamat) : ''}</p></div><div class="side-logo"></div></div>`;
+  root.insertAdjacentHTML('beforeend', `<div class="pd">${kop}
+    <div style="text-align:center"><h2>${esc(judul()).toUpperCase()}</h2>${kopUmum() ? '' : `<p>Data Rapor ${rapor()?.tahun || '-'} \u00b7 Tahun rencana ${tahunRKT()}</p>`}</div>
+    ${parts.map(p => (parts.length > 1 ? `<h3>${esc(p.nama)}</h3>` : '') + tabel(p)).join('')}
+    ${uang ? `<p style="text-align:right"><b>Total: ${rp(totalArkas())}</b></p>` : ''}${ttd}</div>`);
+  await Promise.all($$('.pd img').map(i => i.decode().catch(() => {})));
+  window.print();
+}
+
+async function exportExcel() {
+  toast('Menyiapkan file Excel...');
+  const X = await xlsx(), wb = X.utils.book_new(), s = sekolah();
+  exportData().forEach(p => {
+    const head = Object.keys(p.rows[0] || {});
+    const kepala = kopUmum() ? [['SIPBD \u00b7 Perencanaan Berbasis Data'], [p.nama]] : [[s.nama], ['NPSN ' + (s.npsn || '')], [p.nama + ' \u00b7 Tahun rencana ' + tahunRKT()]];
+    const ws = X.utils.aoa_to_sheet([...kepala, [], ...(head.length ? [head, ...p.rows.map(r => head.map(h => r[h] ?? ''))] : [['Belum ada data']])]);
+    ws['!cols'] = (head.length ? head : ['']).map(h => ({ wch: /Program|Kegiatan|Penjelasan|Indikator|Akar|Identifikasi|Uraian|Isi|Nama|Alamat/.test(h) ? 45 : 18 }));
+    X.utils.book_append_sheet(wb, ws, p.nama.replace(/[\\/?*\[\]:]/g,'').slice(0,31));
+  });
+  X.writeFile(wb, `${judul().replace(/[^\w]+/g,'_').replace(/_+$/,'')}_${kopUmum() ? 'SIPBD' : s.npsn || 'sekolah'}_${kopUmum() ? new Date().toLocaleDateString('sv-SE') : tahunRKT()}.xlsx`);
+}
+
+/* ===== PROFIL SEKOLAH LENGKAP ===== */
+const PROFIL = [
+ ['Identitas satuan pendidikan', [['nama','Nama satuan pendidikan'],['npsn','NPSN'],['nss','NSS'],['akreditasi','Akreditasi'],['alamat','Alamat jalan'],['desa','Desa/Kelurahan'],['kecamatan','Kecamatan'],['kabupaten','Kabupaten/Kota'],['provinsi','Provinsi'],['kode_pos','Kode pos'],['telepon','Telepon'],['email','Email','email'],['website','Website']]],
+ ['Instansi pembina', [['pemda','Nama pemerintah daerah'],['dinas','Nama dinas'],['kadin','Kepala Dinas'],['ucapan','Ucapan terima kasih (satu pihak per baris)','area']]],
+ ['Penanda tangan dan tim', [['kepala','Kepala sekolah'],['nip_kepala','NIP kepala sekolah'],['pengawas','Pengawas pembina'],['nip_pengawas','NIP pengawas'],['komite','Ketua komite'],['bendahara','Bendahara BOS'],['nip_bendahara','NIP bendahara'],['tim','Tim penyusun (Nama - Jabatan, satu per baris)','area']]],
+ ['Pengesahan dan verifikasi', [['tempat','Tempat pengesahan'],['tgl_pengesahan','Tanggal pengesahan','date'],['tgl_verif_mulai','Verifikasi mulai','date'],['tgl_verif_selesai','Verifikasi selesai','date']]],
+ ['Visi, misi, dan tujuan', [['visi','Visi','area'],['misi','Misi (satu butir per baris)','area'],['tujuan','Tujuan sekolah (satu butir per baris)','area'],['target_tujuan','Target capaian tujuan (satu butir per baris)','area']]],
+ ['Anggaran dan monitoring', [['pagu_bos','Pagu BOS setahun (Rp)','number'],['sebelum','Monev tahap 2: kondisi perencanaan sebelum memakai Rapor','area']]]
+];
+const KOLOM_SEKOLAH = ['nama','npsn','alamat','kepala','nip_kepala','komite','tim','pagu_bos'];
+const WAJIB = ['nama','npsn','alamat','kabupaten','pemda','dinas','kepala','nip_kepala','pengawas','nip_pengawas','komite','tim','tempat','tgl_pengesahan','visi','misi','tujuan','pagu_bos'];
+const dok = () => sekolah().dok || {};
+const pv = k => (KOLOM_SEKOLAH.includes(k) ? sekolah()[k] : dok()[k]) ?? '';
+const labelProfil = k => PROFIL.flatMap(g => g[1]).find(f => f[0] === k)?.[1] || k;
+const belumDiisi = () => WAJIB.filter(k => !pv(k) || pv(k) === 0);
+function collectSekolah(form) {
+  const v = Object.fromEntries(new FormData(form)), out = {}, d = { ...dok() };
+  Object.entries(v).forEach(([k,val]) => { if (KOLOM_SEKOLAH.includes(k)) out[k] = k === 'pagu_bos' ? Number(val) || 0 : val; else if (!k.startsWith('dana_')) d[k] = val; });
+  if ('dana_fokus0' in v) d.dana = [0,1,2,3].map(i => ({ fokus:v['dana_fokus'+i], nilai:Number(v['dana_nilai'+i]) || 0 }));
+  return { ...out, dok:d };
+}
+function formSekolah() {
+  const dis = canEdit() ? '' : 'disabled', kurang = belumDiisi();
+  const f = ([k,l,t='text']) => `<div ${t === 'area' ? 'style="grid-column:1/-1"' : ''}><label for="s_${k}">${l}</label>${t === 'area' ? `<textarea id="s_${k}" name="${k}" ${dis}>${esc(pv(k))}</textarea>` : `<input id="s_${k}" name="${k}" type="${t}" value="${esc(pv(k))}" ${dis} ${t === 'number' ? 'min="0"' : ''}>`}</div>`;
+  const dana = [0,1,2,3].map(i => { const x = dok().dana?.[i] || {}, th = tahunRKT() + i; return `<div><label for="df${i}">Fokus ${ta(th)}</label><input id="df${i}" name="dana_fokus${i}" value="${esc(x.fokus)}" ${dis}></div><div><label for="dn${i}">Estimasi ${ta(th)} (Rp)</label><input id="dn${i}" name="dana_nilai${i}" type="number" min="0" value="${esc(x.nilai)}" ${dis}></div>`; }).join('');
+  return `<form class="stack" id="fSekolah">
+  <div class="card tools"><div class="logobox">${logoImg() || '<small>Belum ada logo</small>'}</div><div>${canEdit() ? `<label for="fLogo">Logo sekolah (PNG, JPG, WEBP)</label><input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" style="max-width:280px">${sekolah().logo ? `<div style="margin-top:6px">${act('del-logo','Hapus logo','','sm del')}</div>` : ''}` : '<small>Logo sekolah</small>'}</div></div>
+  ${kurang.length ? `<div class="warn">Belum diisi untuk dokumen PBD: ${kurang.map(k => esc(labelProfil(k).replace(/ \(.*/,''))).join(', ')}.</div>` : ''}
+  ${PROFIL.map(([g, list]) => `<div class="card stack"><h2>${g}</h2><div class="g2">${list.map(f).join('')}${g.startsWith('Anggaran') ? dana : ''}</div></div>`).join('')}
+  ${canEdit() ? '<div><button class="btn">Simpan profil</button></div>' : ''}</form>`;
+}
+
+/* ===== BENAHI (Identifikasi - Refleksi - Benahi) ===== */
+const ta = y => `${y-1}/${y}`;
+const benahis = () => D.benahi.filter(b => b.awal === tahunRKT()).sort((a,b) => a.urut - b.urut);
+const angka = i => i ? String(i.skor).replace('%','') : '';
+function akarSkor(akar) {
+  const i = inds().find(x => x.kode === kode(akar));
+  if (!i || num(i.skor) == null) return akar;
+  const d = delta(i);
+  return `${akar} (${i.skor}${d < 0 ? '; turun ' + fmt(-d) : ''})`;
+}
+const potong = (t, n) => { const s = String(t || '').split(/(?<=\.)\s/)[0]; return s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '\u2026' : s; };
+async function generateBenahi() {
+  const have = new Set(benahis().map(b => b.identifikasi + '|' + kode(b.akar)));
+  let n = benahis().length;
+  const rows = reks().filter(r => r.prioritas && !have.has(r.identifikasi + '|' + kode(r.akar))).map(r => {
+    const i = level1().find(x => x.kode === kode(r.identifikasi));
+    return { id:uid(), sekolah_id:SID, awal:tahunRKT(), urut:n++, identifikasi:r.identifikasi, capaian:i?.capaian || r.capaian, skor:angka(i) || r.skor, akar:akarSkor(r.akar), program:potong(r.kegiatan, 110), kegiatan:potong(inspirasiList(r.inspirasi)[0], 220), th:'1111' };
+  });
+  await save('benahi', rows);
+  toast(rows.length ? rows.length + ' baris benahi ditambahkan. Ringkas kalimatnya bila perlu.' : 'Semua prioritas sudah ada');
+}
+function formBenahi(x = {}) {
+  modal(x.id ? 'Ubah benahi' : 'Tambah benahi', [['identifikasi','Identifikasi masalah','select',x.identifikasi,level1().map(i => i.kode+' '+i.nama)],['akar','Refleksi / akar masalah (L2)','text',x.akar],['program','Program benahi','area',x.program],['kegiatan','Kegiatan benahi','area',x.kegiatan],
+    ...[0,1,2,3].map(n => ['th'+n,'Dilaksanakan ' + ta(tahunRKT()+n),'select',(x.th || '1111')[n] === '1' ? 'Ya' : 'Tidak',['Ya','Tidak']])],
+    v => { const i = level1().find(y => y.kode === kode(v.identifikasi)), sama = x.identifikasi === v.identifikasi;
+      return save('benahi', [{ id:x.id || uid(), sekolah_id:SID, awal:x.awal || tahunRKT(), urut:x.urut ?? benahis().length, identifikasi:v.identifikasi || '', capaian:sama ? x.capaian : i?.capaian || '', skor:sama ? x.skor : angka(i), akar:v.akar, program:v.program, kegiatan:v.kegiatan, th:[0,1,2,3].map(n => v['th'+n] === 'Ya' ? '1' : '0').join('') }]); });
+}
+function pageBenahi() {
+  return `<div class="stack">${canEdit() ? `<div class="tools noprint">${act('gen-benahi','Isi otomatis dari prioritas','','')}${act('edit-benahi','Tambah baris','')}</div>` : ''}
+  <div class="card stack"><h2>Identifikasi, Refleksi, dan Benahi ${ta(tahunRKT())}</h2>${table(['No','Identifikasi','Capaian','Skor','Refleksi (L2)','Program benahi','Kegiatan benahi','Tahun',''], benahis().map((b,i) => `<tr><td>${i+1}</td><td>${esc(b.identifikasi)}</td><td>${badge(b.capaian)}</td><td>${esc(b.skor)}</td><td>${esc(b.akar)}</td><td style="min-width:170px">${esc(b.program)}</td><td style="min-width:220px">${esc(b.kegiatan)}</td><td>${[...(b.th || '')].map((v,n) => v === '1' ? 'Th' + (n+1) : '').filter(Boolean).join(', ')}</td><td>${edits('benahi',b.id)}</td></tr>`), 'Belum ada data. Unggah rapor, lalu tekan "Isi otomatis dari prioritas".')}</div></div>`;
+}
+
+/* ===== IMPOR DATA PERENCANAAN (.json) ===== */
+async function imporPlan(p) {
+  if (!Array.isArray(p.benahi) || !Array.isArray(p.rkt) || !Array.isArray(p.arkas) || !Array.isArray(p.rkjm)) throw new Error('Format file data tidak dikenali');
+  const s = sekolah(), awal = tahunRKT(), base = { sekolah_id:SID };
+  const prof = p.profil && typeof p.profil === 'object' ? p.profil : {};
+  await save('sekolah', [{ ...s, kepala:s.kepala || prof.kepala || '', nip_kepala:s.nip_kepala || prof.nip_kepala || '', komite:s.komite || prof.komite || '', dok:{ ...(prof.dok || {}), ...Object.fromEntries(Object.entries(dok()).filter(([,v]) => v)) } }]);
+  const rkt = p.rkt.map((r,i) => ({ ...r, ...base, id:uid(), tahun:awal, urut:i, rekomendasi_id:null, kegiatan_arkas:'' }));
+  const arkas = p.arkas.filter(a => rkt[a.rkt]).map(({ rkt:i, ...a }) => ({ ...a, ...base, id:uid(), rkt_id:rkt[i].id }));
+  const lama = [['benahi', benahis()], ['rkjm', D.rkjm.filter(r => r.awal === awal)], ['rkt', rkts()]];
+  await save('benahi', p.benahi.map((b,i) => ({ ...b, ...base, id:uid(), awal, urut:i })));
+  await save('rkjm', p.rkjm.map(r => ({ ...r, ...base, id:uid(), awal, program:r.program || 'Peningkatan capaian ' + r.indikator })));
+  await save('rkt', rkt);
+  await save('arkas', arkas);
+  for (const [t, rows] of lama) await remove(t, rows.map(r => r.id));
+}
+
+/* ===== PENYUSUN DOKUMEN PBD ===== */
+const tgl = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }) : '....................';
+const baris = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
+const kosong = v => esc(v) || '....................................';
+const periode = () => `${ta(tahunRKT())} \u2013 ${ta(tahunRKT()+3)}`;
+const isi = t => esc(t.replace(/\{periode\}/g, periode()).replace(/\{ta\}/g, ta(tahunRKT())).replace(/\{tahun\}/g, rapor()?.tahun || '').replace(/\{sekolah\}/g, sekolah().nama || '....................').replace(/\{kabupaten\}/g, 'Kabupaten ' + (dok().kabupaten || '....................')));
+const teks = list => list.map(([k,t]) => ({ h: k === 'h' ? `<h4>${isi(t)}</h4>` : k === 'li' ? `<p class="li">${isi(t)}</p>` : k === 'n' ? `<p class="n">${isi(t)}</p>` : `<p>${isi(t)}</p>`, hd: k === 'h' || k === 'n' }));
+const H = (html, hd = false) => ({ h:html, hd });
+const nomor = list => list.map((t,i) => H(`<p class="no"><span>${i+1}.</span>${esc(t)}</p>`));
+const C = (v, o = {}) => ({ v, ...o });
+const e = v => C(esc(v));
+function grupRKT() {
+  const g = [];
+  rkts().forEach(r => { let x = g.find(y => y.id === r.identifikasi); if (!x) g.push(x = { id:r.identifikasi, rows:[] }); x.rows.push(r); });
+  g.forEach((x,i) => { x.no = i+1; const u = f => [...new Set(x.rows.map(f).filter(Boolean))];
+    const i1 = level1().find(y => y.kode === kode(x.id));
+    x.judul = `<b>${esc(x.id)}</b>${i1 ? `<br><b>(${esc(short(i1.capaian))}, ${esc(i1.skor)})</b>` : ''}`;
+    x.akar = u(r => r.akar).flatMap(a => a.split('; ')).map(esc).join('<br>'); x.kegiatan = u(r => r.kegiatan).map(esc).join('<br>');
+    x.waktu = x.rows.find(r => r.berbiaya === 'Ya')?.waktu || x.rows[0].waktu || '';
+    x.pic = u(r => r.pic).flatMap(a => a.split(', ')).filter((v,j,a) => a.indexOf(v) === j).slice(0,3).join(', ');
+    x.total = D.arkas.filter(a => x.rows.some(r => r.id === a.rkt_id)).reduce((s,a) => s + Number(a.total), 0); });
+  return g;
+}
+function perubahanData(level, min) {
+  return inds().filter(i => i.kode.split('.').length === level).map(i => ({ i, d:delta(i), a:num(i.skor_lalu), b:num(i.skor) })).filter(x => x.d != null && x.a != null && x.b != null && Math.abs(x.d) >= min);
+}
+function analisisNarasi() {
+  const l = perubahanData(2, 0), nama = f => l.filter(f).map(x => x.i.nama).join(', ') || '-';
+  const turun = [...l].sort((a,b) => (a.b-a.a) - (b.b-b.a))[0];
+  return [`Berdasarkan data di atas, indikator yang mengalami kenaikan adalah ${nama(x => x.b > x.a)}.`, `Indikator yang mengalami penurunan adalah ${nama(x => x.b < x.a)}.`,
+    ...(turun && turun.b < turun.a ? [`Penurunan terbesar terjadi pada ${turun.i.nama} (${fmt(turun.b - turun.a)}), sehingga menjadi salah satu dasar prioritas benahi pada RKT Tahun Ajaran ${ta(tahunRKT())}.`] : [])];
+}
+
+function susunDokumen() {
+  const s = sekolah(), T = TEKS, TA = ta(tahunRKT()), yrs = [0,1,2,3].map(n => ta(tahunRKT()+n));
+  const sec = [], add = (blocks, o = {}) => sec.push({ blocks, ...o });
+  const judul = (t, toc, lvl = 0) => ({ h:`<h${lvl ? 3 : 2}>${t}</h${lvl ? 3 : 2}>`, hd:true, toc, lvl });
+  const ttd = (kiri, kanan) => H(`<div class="ttd"><div>${kiri}</div><div>${kanan}</div></div>`);
+  const orang = (jab, nama, nip) => `${jab}<br><br><br><br><br><b><u>${kosong(nama)}</u></b>${nip !== undefined ? '<br>NIP. ' + (esc(nip) || '........................') : ''}`;
+  const T2 = (head, rows, cols, cls = '') => ({ table:{ head, rows, cols, cls } });
+  const th = (...h) => `<tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>`;
+
+  add([H(`<div class="cover"><h1>DOKUMEN<br>PERENCANAAN BERBASIS DATA</h1><h2>RKJM \u2022 RKT \u2022 RKAS<br>RAPOR PENDIDIKAN TAHUN ${rapor()?.tahun || ''}</h2><div class="clogo">${logoImg()}</div><h2>${esc(s.nama).toUpperCase()}</h2><p>NPSN ${esc(s.npsn)}</p><p>TAHUN AJARAN ${periode()}</p><div class="cfoot">${kosong(pv('pemda')).toUpperCase()}<br>${kosong(pv('dinas')).toUpperCase()}<br>${esc([pv('alamat'), pv('desa'), pv('kecamatan')].filter(Boolean).join(', '))}<br>${new Date().getFullYear()}</div></div>`)], { nonum:true, toc:'Halaman Judul' });
+  add([judul('LEMBAR PENGESAHAN','Lembar Pengesahan'),
+    H(`<div class="c"><p>Berdasarkan Rapat Dewan Pendidik dan Tenaga Kependidikan beserta Komite Sekolah ${esc(s.nama)}</p><p>Dokumen Perencanaan Berbasis Data Rapor Pendidikan</p><p><b>${esc(s.nama)}</b></p><p>dinyatakan sah untuk digunakan sebagai pedoman penyelenggaraan sekolah tahun ajaran ${yrs[0]} s.d. ${yrs[3]}</p><p><br>Menyetujui</p></div>`),
+    H(`<div class="kanan"><p>Disahkan di : ${kosong(pv('tempat'))}<br>Pada tanggal : ${tgl(pv('tgl_pengesahan'))}</p></div>`),
+    ttd(orang('Ketua Komite Sekolah', s.komite), orang('Kepala ' + esc(s.nama), s.kepala, s.nip_kepala))], { roman:true });
+  add([judul('LEMBAR VERIFIKASI DOKUMEN PERENCANAAN BERBASIS DATA','Lembar Verifikasi'),
+    H(`<p class="c"><b>RAPOR PENDIDIKAN ${esc(s.nama).toUpperCase()} TAHUN ${periode()}</b></p>`),
+    H(`<p>Dokumen Perencanaan Berbasis Data Rapor Pendidikan ${esc(s.nama)} Tahun ${periode()} ini telah diverifikasi oleh Pengawas Pembina, secara bertahap dari tanggal ${tgl(pv('tgl_verif_mulai'))} s.d. ${tgl(pv('tgl_verif_selesai'))} dan telah dilakukan perbaikan seperlunya oleh Tim Penyusun di sekolah, dengan aspek verifikasi:</p>`),
+    T2(th('Aspek','Materi Verifikasi'), [[e('Komponen'), C('1. Identifikasi<br>2. Refleksi<br>3. Benahi<br>4. RKJM<br>5. RKT<br>6. RKAS')], [e('Mekanisme'), C('1. Satuan pendidikan membaca Platform/Rapor Pendidikan untuk mengidentifikasi kondisi dan tantangan.<br>2. Kepala sekolah dan pemangku kepentingan melakukan refleksi diri untuk menemukan akar masalah.<br>3. Menentukan program dan kegiatan, menetapkan target capaian, dan memasukkannya dalam dokumen perencanaan.<br>4. Verifikasi Pengawas Pembina.<br>5. Pengesahan Dokumen.')]], [22,78], 'besar'),
+    ttd('', `${kosong(pv('tempat'))}, ${tgl(pv('tgl_verif_selesai'))}<br>` + orang('Verifikator/Pengawas Pembina', pv('pengawas'), pv('nip_pengawas')))], { roman:true });
+  const ucapan = baris(pv('ucapan')).length ? baris(pv('ucapan')) : [`Kepala ${pv('dinas') || 'Dinas Pendidikan'}${pv('kadin') ? ' (' + pv('kadin') + ')' : ''}`, `${pv('pengawas') || 'Pengawas Pembina'} selaku Pengawas Pembina`, `${s.komite || 'Ketua Komite'} selaku Ketua Komite Sekolah, seluruh pendidik dan tenaga kependidikan, serta seluruh pihak yang berkontribusi`];
+  add([judul('KATA PENGANTAR','Kata Pengantar'), ...teks(T.pengantar), ...nomor(ucapan), ...teks(T.pengantar2), H(`<div class="kanan"><p><br>${kosong(pv('tempat'))}, ${tgl(pv('tgl_pengesahan'))}<br>Tim Penyusun</p></div>`)], { roman:true });
+  const daftar = { blocks:[judul('DAFTAR ISI','Daftar Isi'), H('<div id="toc"></div>')], roman:true }; sec.push(daftar);
+
+  add([judul('BAB I<br>PENDAHULUAN','BAB I Pendahuluan'), judul('A. Rasional','Rasional',1), ...teks(T.rasional), judul('B. Dasar Hukum','Dasar Hukum',1), ...teks(T.dasar)], { restart:true });
+  add([judul('BAB II<br>IDENTIFIKASI, REFLEKSI, DAN BENAHI','BAB II Identifikasi, Refleksi, dan Benahi'), ...teks(T.bab2),
+    T2(th('No','Identifikasi Masalah','Capaian','Skor','Refleksi (L2)','Program Benahi (Kegiatan Benahi)','Kegiatan Benahi (Inspirasi Benahi)'),
+      benahis().map((b,i) => [e(i+1), C(`<b>${esc(b.identifikasi)}</b>`), e(b.capaian), e(b.skor), e(b.akar), e(b.program), e(b.kegiatan)]), [4,16,13,7,18,20,22], 'kecil'),
+    H(`<p class="ket">Keterangan: skor dan capaian bersumber dari Rapor Pendidikan ${rapor()?.tahun || ''} ${esc(s.nama)}; angka dalam kurung pada kolom Refleksi (L2) adalah skor/persentase indikator level 2.</p>`)]);
+  const bab3 = [judul(`BAB III<br>RENCANA KERJA JANGKA MENENGAH ${periode()}`,'BAB III Rencana Kerja Jangka Menengah'), judul('A. Visi, Misi, dan Tujuan Sekolah','Visi, Misi, dan Tujuan Sekolah',1), ...teks(T.prinsip),
+    H('<h4>1. Visi Sekolah</h4>',true), ...teks([...T.visiIntro]), H(`<p class="visi">\u201c${kosong(pv('visi'))}\u201d</p>`),
+    H('<h4>2. Misi Sekolah</h4>',true), ...teks(T.misiIntro), ...nomor(baris(pv('misi'))),
+    H('<h4>3. Tujuan</h4>',true), ...teks(T.tujuanIntro), H('<h4>a. Tujuan Sekolah</h4>',true), ...teks(T.tujuanSekolah), ...nomor(baris(pv('tujuan'))),
+    H('<h4>b. Target Capaian Tujuan (Jangka Menengah)</h4>',true), ...nomor(baris(pv('target_tujuan')))];
+  add(bab3);
+  const v = x => C(x === '1' ? '<b>v</b>' : '', { c:1 });
+  const rkjm = D.rkjm.filter(r => r.awal === tahunRKT()), dana = (dok().dana || []).slice(0,4);
+  add([judul('B. Rencana Kerja Jangka Menengah','Rencana Kerja Jangka Menengah',1), ...teks(T.rkjm),
+    T2(th('No','Masalah','Capaian','Skor','Akar Masalah','No Program','Program Benahi / RKJM', ...yrs.map(y => y.replace('/','/<br>'))), benahis().map((b,i) => [e(i+1), C(`<b>${esc(b.identifikasi)}</b>`), e(b.capaian), e(b.skor), e(b.akar), e(i+1), e(b.program), ...[0,1,2,3].map(n => v((b.th || '')[n]))]), [3,13,11,5,18,7,19,6,6,6,6], 'kecil'),
+    H(`<p class="ket">Keterangan: tanda \u201cv\u201d menunjukkan tahun ajaran pelaksanaan program. Tahun 1 (${TA}) dirinci dalam RKT Bab IV.</p>`),
+    H('<h4>Target Capaian Indikator Empat Tahun</h4>',true),
+    T2(th('No','Indikator',`Baseline Rapor ${rapor()?.tahun || ''}`, ...yrs.map((y,i) => `Tahun ${i+1}<br>${y}`)), rkjm.map((r,i) => [e(i+1), e(r.indikator), C(fmt(r.baseline),{c:1}), ...[1,2,3,4].map(n => C(fmt(r['target'+n]),{c:1}))]), [5,39,12,11,11,11,11]),
+    H('<p class="ket">Target Tahun 1 \u2013 Tahun 4 merupakan proyeksi bertahap dan diperbarui setiap tahun berdasarkan Rapor Pendidikan terbaru.</p>'),
+    ...(dana.some(x => x.nilai) ? [H('<h4>Kerangka Pendanaan Empat Tahun (Indikatif)</h4>',true), T2(th('Tahun Ajaran','Fokus Program','Estimasi Anggaran'), [...dana.map((x,i) => [e(yrs[i]), e(x.fokus), C(rp(x.nilai),{r:1})]), [C('<b>TOTAL ESTIMASI 4 TAHUN</b>',{span:2}), C(`<b>${rp(dana.reduce((a,x) => a + Number(x.nilai || 0),0))}</b>`,{r:1})]], [15,65,20])] : [])], { land:true });
+  const g = grupRKT(), rows = g.flatMap(x => x.rows.map(r => [C(`<b>${x.no}</b>`,{g:'n'+x.no, c:1}), C(x.judul,{g:'i'+x.no}), C(x.akar,{g:'a'+x.no}), C(x.kegiatan,{g:'k'+x.no}), e(r.inspirasi), e(r.implementasi), C(r.berbiaya === 'Ya' ? 'Ya' : '',{c:1}), C(r.berbiaya === 'Tidak' ? 'Tidak' : '',{c:1}), e(r.sasaran), e(r.pic), e(r.waktu), e(r.sumber_daya)]));
+  const nYa = rkts().filter(r => r.berbiaya === 'Ya').length;
+  add([judul(`BAB IV<br>RENCANA KERJA TAHUNAN (RKT) DAN RENCANA KERJA DAN ANGGARAN SEKOLAH (RKAS) TAHUN AJARAN ${TA}`,'BAB IV RKT dan RKAS'), judul(`A. Rencana Kerja Tahunan (RKT) Tahun Ajaran ${TA}`,'Rencana Kerja Tahunan',1), ...teks(T.rkt),
+    T2(`<tr><th rowspan="2">No</th><th rowspan="2">Identifikasi Masalah</th><th rowspan="2">Refleksi Akar Masalah (L2)</th><th rowspan="2">Benahi (Kegiatan Benahi)</th><th rowspan="2">Kegiatan (Inspirasi Kegiatan Benahi)</th><th rowspan="2">Penjelasan Kegiatan</th><th colspan="2">Biaya</th><th rowspan="2">Sasaran</th><th rowspan="2">Penanggung Jawab (PIC)</th><th rowspan="2">Waktu Pelaksanaan</th><th rowspan="2">Sumber Daya</th></tr><tr><th>Ya</th><th>Tidak</th></tr>`, rows, [3,10,9,10,13,14,4,5,8,8,8,8], 'mini'),
+    H(`<p class="ket">Keterangan: RKT Tahun Ajaran ${TA} memuat ${rkts().length} kegiatan benahi pada ${g.length} kelompok prioritas, ${nYa} di antaranya membutuhkan biaya dan dirinci pada RKAS; ${rkts().length - nYa} kegiatan lainnya tidak membutuhkan biaya.</p>`)], { land:true });
+  const items = arkasRows(), sumber = [...new Set(items.map(a => a.sumber_dana || 'BOS Reguler'))];
+  const rkas = [judul(`B. Rencana Kerja dan Anggaran Sekolah (RKAS) ${TA}`,'Rencana Kerja dan Anggaran Sekolah',1), ...teks(T.rkas)];
+  (sumber.length ? sumber : ['BOS Reguler']).forEach((sd, idx) => {
+    const list = [];
+    g.forEach(x => x.rows.forEach(r => items.filter(a => a.rkt_id === r.id && (a.sumber_dana || 'BOS Reguler') === sd).forEach(a => list.push({ x, r, a }))));
+    const total = list.reduce((t,o) => t + Number(o.a.total), 0);
+    rkas.push(H(`<h4>${idx+1}. RKAS Tahun ${TA} (${esc(sd)})</h4>`,true));
+    rkas.push(T2(th('No','Benahi','Kode','Program','Kode','Sub Program','Kode','Kegiatan','Penjelasan Kegiatan','Uraian Kegiatan','Jumlah','Satuan','Harga Satuan','Total'), [
+      ...list.map(({x,r,a}) => { const k = `${x.no}|${a.kode_kegiatan || ''}|${a.program || ''}`; return [C(`<b>${x.no}</b>`,{g:'n'+x.no,c:1}), C(x.kegiatan,{g:'b'+x.no}), C(esc(a.kode_program || '\u2026'),{g:'kp'+k}), C(esc(a.program || '\u2026'),{g:'p'+k}), C(esc(a.kode_sub || '\u2026'),{g:'ks'+k}), C(esc(a.sub_program || '\u2026'),{g:'sp'+k}), C(esc(a.kode_kegiatan || '\u2026'),{g:'kk'+k}), C(esc(r.implementasi),{g:'r'+r.id}), C(esc(a.kegiatan_arkas),{g:r.id+a.kegiatan_arkas}), C(esc(a.uraian) + (BULAN.some(b => a.uraian?.includes(b)) ? '' : ` (${esc(a.bulan)})`)), C(fmt(a.jumlah),{c:1}), e(a.satuan), C(rp(a.harga),{r:1}), C(rp(a.total),{r:1})]; }),
+      [C(`<b>TOTAL RKAS ${esc(sd).toUpperCase()} \u2014 KEGIATAN BENAHI TAHUN AJARAN ${TA}</b>`,{span:13, r:1}), C(`<b>${rp(total)}</b>`,{r:1})]], [3,9,4,8,4,8,4,10,11,12,5,6,8,8], 'mini'));
+  });
+  rkas.push(H('<p class="ket">Keterangan: kode yang bertanda \u201c\u2026\u201d diisi sesuai kode pada aplikasi ARKAS saat penginputan. Harga satuan bersifat estimasi dan disesuaikan dengan harga riil serta pagu yang tersedia. Bulan pelaksanaan ditulis dalam kurung pada Uraian Kegiatan.</p>'));
+  add(rkas, { land:true });
+  const L1 = perubahanData(2, 0), L2 = perubahanData(3, 3);
+  const tDelta = l => T2(th('No','Indikator', (rapor()?.tahun || 0) - 1, rapor()?.tahun || '', 'Delta'), l.map((x,i) => [e(i+1), e(x.i.kode + ' ' + x.i.nama), C(esc(x.i.skor_lalu),{c:1}), C(esc(x.i.skor),{c:1}), C(`<b>${x.b >= x.a ? '+' : ''}${fmt(x.b - x.a)}</b>`,{c:1})]), [6,58,12,12,12]);
+  add([judul('BAB V<br>PERENCANAAN MONITORING DAN EVALUASI','BAB V Monitoring dan Evaluasi'), H('<h4>A. Monitoring dan Evaluasi Tahap 1: Mengevaluasi Realisasi Pelaksanaan</h4>',true), ...teks(T.monev1),
+    T2(th('No','Kegiatan','Koordinator Pelaksana','Waktu Pelaksanaan','Anggaran','Realisasi','Rekomendasi ke Depan'), g.map(x => [e(x.no), C(x.kegiatan), e(x.pic), e(x.waktu), C(rp(x.total),{r:1}), C(''), C('')]), [5,27,16,13,15,10,14], 'kecil'),
+    H('<h4>B. Monitoring dan Evaluasi Tahap 2: Pencatatan dan Dokumentasi Perubahan</h4>',true), ...teks(T.monev2),
+    T2(th('SEBELUM','SESUDAH'), [[C(`${esc(pv('sebelum')) || '(diisi sekolah: kondisi perencanaan sebelum menggunakan Rapor Pendidikan)'}<br><br>Unggah Foto :<br><br><br><br><br>`), C(`RKJM, RKT, dan RKAS disusun berdasarkan Rapor Pendidikan ${rapor()?.tahun || ''}: ${g.length} kelompok prioritas benahi, ${rkts().length} kegiatan benahi, dan anggaran kegiatan benahi ${rp(totalArkas())}.<br><br>Unggah Foto :<br><br><br><br><br>`)]], [50,50], 'besar'),
+    H('<h4>C. Monitoring dan Evaluasi Tahap 3: Evaluasi Capaian Mutu</h4>',true), tDelta(L1),
+    ...(L2.length ? [H('<p>Perubahan pada subindikator (selisih 3 poin atau lebih):</p>',true), tDelta(L2)] : []),
+    H('<h4>Hasil Analisis</h4>',true), ...analisisNarasi().map(t => H(`<p>${esc(t)}</p>`))]);
+  add([judul('BAB VI<br>PENUTUP','BAB VI Penutup'), ...teks(T.penutup), judul('GLOSARIUM','Glosarium'), ...teks(T.glosarium), judul('DAFTAR PUSTAKA','Daftar Pustaka'), ...nomor(T.pustaka.map(x => x[1])),
+    H(`<div class="kanan"><p><br>${kosong(pv('tempat'))}, ${tgl(pv('tgl_pengesahan'))}</p></div>`), ttd(orang('Ketua Komite Sekolah', s.komite), orang('Kepala Sekolah', s.kepala, s.nip_kepala))]);
+  return sec;
+}
+
+// Gabungkan sel berurutan yang satu grup menjadi rowspan (dihitung per halaman).
+function tbodyHTML(rows) {
+  return rows.map((r,i) => `<tr>${r.map((c,j) => {
+    if (c.g && i && rows[i-1][j]?.g === c.g) return '';
+    let n = 1; if (c.g) while (rows[i+n]?.[j]?.g === c.g) n++;
+    return `<td${n > 1 ? ` rowspan="${n}"` : ''}${c.span ? ` colspan="${c.span}"` : ''}${c.c ? ' class="c"' : c.r ? ' class="r"' : ''}>${c.v}</td>`;
+  }).join('')}</tr>`).join('');
+}
+// Memecah isi menjadi halaman A4 dengan mengukur tinggi sebenarnya.
+function paginate(root, sections) {
+  root.innerHTML = '';
+  const toc = []; let body, land = false, page = null;
+  const newPage = sec => {
+    page = document.createElement('section'); page.className = 'pg' + (sec.land ? ' land' : '');
+    page.innerHTML = '<div class="bd"></div><div class="no"></div>'; page.sec = sec; root.appendChild(page); body = page.firstChild;
+  };
+  const fits = () => { const el = body.lastElementChild; return !el || el.offsetTop + el.offsetHeight <= body.clientHeight + 1; };
+  // pindahkan judul yang tertinggal sendirian di dasar halaman
+  const pindah = (sec, el) => {
+    const heads = []; let p = body.lastElementChild;
+    while (p && p.dataset.hd) { heads.unshift(p); p = p.previousElementSibling; }
+    if (!body.firstElementChild || heads[0] === body.firstElementChild) { if (el) body.appendChild(el); return; }
+    newPage(sec); heads.forEach(h => { body.appendChild(h); const t = toc.find(x => x.el === h); if (t) t.page = page; });
+    if (el) body.appendChild(el);
+  };
+  sections.forEach(sec => {
+    newPage(sec);
+    if (sec.nonum && sec.toc) toc.push({ t:sec.toc, lvl:0, page });
+    sec.blocks.forEach(b => {
+      if (b.table) {
+        const t = b.table;
+        const make = () => { const el = document.createElement('table'); el.className = t.cls; el.innerHTML = `<colgroup>${t.cols.map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead>${t.head}</thead><tbody></tbody>`; body.appendChild(el); return el; };
+        let el = make(), chunk = [];
+        if (!t.rows.length) { el.tBodies[0].innerHTML = `<tr><td colspan="${t.cols.length}" class="c">Belum ada data</td></tr>`; if (!fits()) { el.remove(); pindah(sec, el); } return; }
+        t.rows.forEach(row => {
+          chunk.push(row); el.tBodies[0].innerHTML = tbodyHTML(chunk);
+          if (fits()) return;
+          chunk.pop();
+          if (chunk.length) { el.tBodies[0].innerHTML = tbodyHTML(chunk); newPage(sec); el = make(); }
+          else { el.remove(); pindah(sec); el = make(); }
+          chunk = [row]; el.tBodies[0].innerHTML = tbodyHTML(chunk);
+        });
+        return;
+      }
+      const el = document.createElement('div'); el.className = 'blk'; el.innerHTML = b.h; if (b.hd) el.dataset.hd = 1; body.appendChild(el);
+      if (!fits()) { el.remove(); pindah(sec, el); }
+      if (b.toc) toc.push({ t:b.toc, lvl:b.lvl, el, page:el.closest('.pg') });
+    });
+  });
+  // nomor halaman: romawi untuk bagian awal, angka mulai BAB I
+  const pages = [...root.children], roman = n => ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][n-1] || n;
+  let r = 0, a = 0, arab = false;
+  pages.forEach(p => { if (p.sec.restart) arab = true; const label = arab ? ++a : roman(++r); p.label = label; if (!p.sec.nonum) p.lastChild.textContent = label; });
+  const box = root.querySelector('#toc');
+  if (box) box.innerHTML = toc.filter(x => x.t !== 'Daftar Isi').map(x => `<p class="toc l${x.lvl || 0}"><span>${esc(x.t)}</span><i></i><span>${x.page.label}</span></p>`).join('');
+  return pages.length;
+}
+let jumlahHalaman = 0;
+async function renderDokumen() {
+  const el = $('#pbd'); if (!el) return;
+  try { await document.fonts.ready; } catch {}
+  await Promise.all(validLogo(sekolah().logo) ? [new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = sekolah().logo; })] : []);
+  el.style.zoom = 1;
+  jumlahHalaman = paginate(el, susunDokumen());
+  const lebar = el.parentElement.clientWidth - 24;
+  el.style.zoom = Math.min(1, lebar / Math.max(...[...el.children].map(p => p.offsetWidth)));
+  const info = $('#info'); if (info) info.textContent = `${jumlahHalaman} halaman siap cetak`;
+}
+function pageDokumen() {
+  const kurang = belumDiisi();
+  const cek = [['Benahi', benahis().length], ['RKJM (target)', D.rkjm.filter(r => r.awal === tahunRKT()).length], ['RKT', rkts().length], ['RKAS', arkasRows().length]].filter(x => !x[1]).map(x => x[0]);
+  return `<div class="stack">${kurang.length || cek.length ? `<div class="warn noprint">${kurang.length ? `Profil belum lengkap (${kurang.length} isian). ${act('go','Lengkapi profil','sekolah')}` : ''}${cek.length ? `<p>Belum ada data: ${cek.join(', ')}.</p>` : ''}</div>` : ''}
+  <div class="tools noprint">${act('print','Cetak / Simpan PDF','','')}${canEdit() ? `<label class="btn alt" for="fPlan" style="margin:0">Impor data perencanaan (.json)</label><input type="file" id="fPlan" accept=".json" style="display:none">` : ''}<small id="info">Menyusun halaman...</small></div>
+  <div class="pbdwrap"><div id="pbd" class="pbd"></div></div></div>`;
+}
+function cetakDokumen() {
+  const el = $('#pbd'); if (!el?.children.length) return toast('Dokumen belum selesai disusun');
+  document.getElementById('pdoc')?.remove();
+  const box = document.createElement('div'); box.id = 'pdoc'; box.className = 'pbd'; box.innerHTML = el.innerHTML;
+  document.body.appendChild(box); document.body.classList.add('printdoc');
+  const judulLama = document.title; document.title = `PBD ${sekolah().nama} ${ta(tahunRKT()).replace('/','-')}`;
+  window.addEventListener('afterprint', () => { box.remove(); document.body.classList.remove('printdoc'); document.title = judulLama; }, { once:true });
+  window.print();
+}
+
+
+/* ===== HALAMAN KHUSUS ADMIN ===== */
+const penggunaTampil = () => daftarPengguna.filter(p => !filterPengguna || p.sekolah_id === filterPengguna);
+const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
+Object.assign(PAGES, {
+  daftar() {
+    return `<div class="stack"><div class="tools noprint">${act('sekolah-baru','Tambah sekolah','','')}</div>
+    <div class="card stack"><div class="row"><h2>Sekolah terdaftar (${daftarSekolah.length})</h2><small>Tekan "Buka" untuk mengelola data sekolah tersebut.</small></div>
+    ${table(['NPSN','Nama sekolah','Kabupaten/Kota','Kepala sekolah','Pengguna','Aksi'], daftarSekolah.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}</small></td><td>${esc(s.dok?.kabupaten) || '-'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), 'Belum ada sekolah. Tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div></div>`;
+  },
+  pengguna() {
+    const list = penggunaTampil();
+    return `<div class="stack"><div class="tools noprint">${act('pengguna-baru','Tambah pengguna','','')}<select id="filterPengguna" aria-label="Saring sekolah"><option value="">Semua sekolah</option>${daftarSekolah.map(s => `<option value="${esc(s.id)}" ${filterPengguna === s.id ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}</select></div>
+    <div class="info">Operator boleh mengunggah rapor dan mengubah data perencanaan sekolahnya. Viewer hanya melihat, mencetak, dan mengunduh. Password disimpan terenkripsi; bila pengguna lupa, isi password baru di tombol "Ubah".</div>
+    <div class="card stack"><h2>Akun pengguna (${list.length})</h2>${table(['Username','Nama','Sekolah','Peran','Status','Aksi'], list.map(p => `<tr><td><b>${esc(p.username)}</b></td><td>${esc(p.nama) || '-'}</td><td>${esc(namaSekolahId(p.sekolah_id))}</td><td><span class="tag ${p.peran === 'operator' ? 'mid' : ''}">${esc(PERAN[p.peran] || p.peran)}</span></td><td><span class="tag ${p.aktif ? 'ok' : 'bad'}">${p.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td><div class="tools">${act('pengguna-ubah','Ubah',p.id)}${act('pengguna-hapus','Hapus',p.id,'sm del')}</div></td></tr>`), 'Belum ada pengguna. Tekan "Tambah pengguna".')}</div></div>`;
+  },
+  cadangan() {
+    const t = SID ? bacaLokal('sipbd-cadang-' + SID) : '';
+    return `<div class="stack"><div class="info">Data utama tersimpan di Supabase. File cadangan (.json) berguna untuk arsip dan untuk memindahkan data dari aplikasi <b>SIPBD-Offline</b>: formatnya sama, jadi file cadangan versi offline bisa langsung diimpor di sini.</div>
+    ${SID ? `<div class="card stack"><h2>Cadangkan ${esc(sekolah().nama)}</h2><p class="mut">Cadangan terakhir dari perangkat ini: ${esc(t) || 'belum pernah'}</p><div>${act('backup','Unduh cadangan (.json)','','')}</div></div>` : ''}
+    <div class="card stack"><h2>Impor cadangan / migrasi dari SIPBD-Offline</h2><p class="mut">Pilih tujuan terlebih dahulu, lalu pilih file cadangan (.json).</p>
+      <div class="g2"><div><label for="tujuanImpor">Tujuan impor</label><select id="tujuanImpor">${SID ? `<option value="aktif">Ganti data sekolah aktif (${esc(sekolah().nama)})</option>` : ''}<option value="baru">Buat sekolah baru dari isi file</option></select></div>
+      <div><label for="fPulih">File cadangan</label><input type="file" id="fPulih" accept=".json,application/json"></div></div></div>
+    ${SID ? `<div class="card stack"><h2>Kosongkan data perencanaan</h2><p class="mut">Menghapus semua rapor, benahi, RKJM, RKT, dan ARKAS milik ${esc(sekolah().nama)}. Profil sekolah dan akun penggunanya tetap ada.</p><div>${act('reset','Hapus data perencanaan sekolah ini','','del')}</div></div>` : ''}</div>`;
+  }
+});
+
+/* ===== OPERASI ADMIN ===== */
+const isiAda = v => !(v === '' || v == null || v === 0 || (typeof v === 'object' && !Object.keys(v).length));
+async function buatSekolah(row) {
+  const baru = pick('sekolah', { id: uid(), ...row });
+  if (IS_PREVIEW) {
+    if (baru.npsn && MEM.sekolah.some(s => s.npsn === baru.npsn)) throw new Error('NPSN sudah terdaftar pada sekolah lain.');
+    MEM.sekolah.push(baru);
+  } else cek(await sb.from('sekolah').insert(baru));
+  return baru.id;
+}
+async function ubahSekolahLain(row) {
+  if (IS_PREVIEW) {
+    if (row.npsn && MEM.sekolah.some(s => s.npsn === row.npsn && s.id !== row.id)) throw new Error('NPSN sudah terdaftar pada sekolah lain.');
+    const lama = MEM.sekolah.find(s => s.id === row.id); Object.assign(lama, row); return;
+  }
+  const { id, ...isi } = row;
+  if (!cek(await sb.from('sekolah').update(isi).eq('id', id).select('id')).length) throw sesiErr();
+}
+function formSekolahAdmin(x = {}) {
+  modal(x.id ? 'Ubah data sekolah' : 'Tambah sekolah', [['npsn','NPSN (8 karakter)','text',x.npsn],['nama','Nama sekolah','text',x.nama],['alamat','Alamat','text',x.alamat],['kabupaten','Kabupaten/Kota','text',x.dok?.kabupaten]], async v => {
+    const npsn = v.npsn.trim().toUpperCase(), nama = v.nama.trim(), alamat = v.alamat.trim(), kabupaten = v.kabupaten.trim();
+    if (!nama) throw new Error('Nama sekolah wajib diisi.');
+    if (npsn && !/^[A-Z0-9]{8}$/.test(npsn)) throw new Error('NPSN harus 8 karakter (angka/huruf).');
+    if (IS_PREVIEW && npsn && MEM.sekolah.some(s => s.npsn === npsn && s.id !== x.id)) throw new Error('NPSN sudah terdaftar pada sekolah lain.');
+    if (x.id === SID && SID) await save('sekolah', [{ ...sekolah(), npsn, nama, alamat, dok:{ ...dok(), kabupaten } }]);
+    else if (x.id) await ubahSekolahLain({ id:x.id, npsn, nama, alamat, dok:{ ...(x.dok || {}), kabupaten } });
+    else { const id = await buatSekolah({ npsn, nama, alamat, dok:{ kabupaten } }); if (!SID) await muatSekolah(id); }
+    await muatDaftar();
+    toast(x.id ? 'Data sekolah disimpan' : 'Sekolah ditambahkan. Buat akun operatornya di menu Pengguna.');
+  });
+}
+async function hapusSekolahDB(id) {
+  if (IS_PREVIEW) {
+    MEM.sekolah = MEM.sekolah.filter(s => s.id !== id);
+    [...TABLES.slice(1), 'pengguna'].forEach(t => { MEM[t] = MEM[t].filter(r => r.sekolah_id !== id); });
+    return;
+  }
+  if (!cek(await sb.from('sekolah').delete().eq('id', id).select('id')).length) throw sesiErr();
+}
+async function hapusSekolah(id) {
+  const s = daftarSekolah.find(x => x.id === id); if (!s) return;
+  const jawab = prompt(`Hapus "${s.nama}" beserta SELURUH rapor, data perencanaan, dan akun penggunanya?\nTindakan ini tidak bisa dibatalkan. Unduh cadangannya dulu bila perlu.\n\nKetik HAPUS untuk melanjutkan.`);
+  if (String(jawab || '').trim().toUpperCase() !== 'HAPUS') return toast('Penghapusan dibatalkan');
+  await hapusSekolahDB(id);
+  await muatDaftar();
+  if (id === SID) { await muatSekolah(daftarSekolah[0]?.id || null); if (!SID) page = 'daftar'; }
+  toast('Sekolah dihapus');
+}
+function formPengguna(x = {}) {
+  if (!daftarSekolah.length) return toast('Tambahkan sekolah dulu di menu Data Sekolah');
+  modal(x.id ? 'Ubah pengguna' : 'Tambah pengguna', [
+    ['sekolah_id','Sekolah','select', x.sekolah_id || filterPengguna || SID || daftarSekolah[0].id, daftarSekolah.map(s => [s.id, s.nama + (s.npsn ? ' \u00b7 ' + s.npsn : '')])],
+    ['username','Username (huruf kecil, angka, titik, strip)','text',x.username],
+    ['nama','Nama lengkap','text',x.nama],
+    ['peran','Peran','select',x.peran || 'operator',[['operator','Operator (boleh mengubah data)'],['viewer','Viewer (baca, cetak, unduh saja)']]],
+    ['aktif','Status akun','select',x.id && !x.aktif ? 'tidak' : 'ya',[['ya','Aktif'],['tidak','Nonaktif']]],
+    ['password', x.id ? 'Password baru (kosongkan bila tidak diganti)' : 'Password (minimal 6 karakter)','password','']
+  ], async v => {
+    const username = v.username.trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error('Username 3\u201340 karakter: huruf kecil, angka, titik, garis bawah, atau strip.');
+    if ((!x.id || v.password) && v.password.length < 6) throw new Error('Password minimal 6 karakter.');
+    if (!daftarSekolah.some(s => s.id === v.sekolah_id)) throw new Error('Pilih sekolah.');
+    const row = { sekolah_id:v.sekolah_id, username, nama:v.nama.trim(), peran:v.peran === 'viewer' ? 'viewer' : 'operator', aktif:v.aktif === 'ya' };
+    if (v.password) row.password_hash = v.password;   // di-hash bcrypt oleh trigger database
+    if (IS_PREVIEW) {
+      if (MEM.pengguna.some(p => p.username === username && p.id !== x.id)) throw new Error('Username sudah dipakai.');
+      const { password_hash, ...r } = row, lama = MEM.pengguna.find(p => p.id === x.id);
+      pasangLokal(MEM, 'pengguna', { ...(lama || { id: uid() }), ...r, ...(password_hash ? { password: password_hash } : {}) });
+    } else if (x.id) { if (!cek(await sb.from('pengguna').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
+    else cek(await sb.from('pengguna').insert(row));
+    await muatDaftar();
+    toast(x.id ? 'Pengguna diperbarui' + (v.password ? '; sesi lamanya ditutup' : '') : `Pengguna "${username}" ditambahkan`);
+  });
+}
+async function hapusPengguna(id) {
+  const p = daftarPengguna.find(x => x.id === id); if (!p) return;
+  if (!confirm(`Hapus akun "${p.username}" (${namaSekolahId(p.sekolah_id)})?`)) return;
+  if (IS_PREVIEW) MEM.pengguna = MEM.pengguna.filter(x => x.id !== id);
+  else if (!cek(await sb.from('pengguna').delete().eq('id', id).select('id')).length) throw sesiErr();
+  await muatDaftar();
+  toast('Pengguna dihapus');
+}
+
+/* ===== CADANGAN & MIGRASI ===== */
+function unduhCadangan() {
+  const s = sekolah(), hari = new Date().toLocaleDateString('sv-SE');
+  const data = { app:'sipbd', versi:1, sumber:'sipbd-supabase', dibuat:new Date().toISOString(), ...Object.fromEntries(TABLES.map(t => [t, D[t].map(r => pick(t, r))])), pengguna:[] };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type:'application/json' }));
+  a.download = `cadangan-sipbd-${String(s.npsn || 'sekolah').replace(/\W/g,'')}-${hari}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  simpanLokal('sipbd-cadang-' + SID, hari);
+  toast('Cadangan diunduh');
+}
+async function tulisBaris(t, rows) {
+  if (!rows.length) return;
+  if (IS_PREVIEW) rows.forEach(r => pasangLokal(MEM, t, pick(t, r)));
+  else for (const c of potongan(rows, 400)) cek(await sb.from(t).insert(c.map(r => pick(t, r))));
+}
+async function hapusIds(t, ids) {
+  if (!ids.length) return;
+  if (IS_PREVIEW) return hapusLokal(MEM, t, ids);
+  for (const c of potongan(ids, 100)) cek(await sb.from(t).delete().in('id', c));
+}
+async function imporCadangan(file, tujuan) {
+  let mentah; try { mentah = JSON.parse(await file.text()); } catch { throw new Error('File bukan JSON yang valid'); }
+  const data = bersihkan(mentah), sumber = data.sekolah[0] || {};
+  const ringkas = `${data.rapor.length} rapor, ${data.benahi.length} baris benahi, ${data.rkjm.length} program RKJM, ${data.rkt.length} kegiatan RKT, dan ${data.arkas.length} belanja ARKAS`;
+  if (tujuan !== 'baru' && !SID) tujuan = 'baru';
+  const npsnFile = String(sumber.npsn || '').trim(), kembar = tujuan === 'baru' && npsnFile && daftarSekolah.find(x => x.npsn === npsnFile);
+  if (kembar) {
+    if (!confirm(`NPSN ${npsnFile} sudah terdaftar sebagai "${kembar.nama}". Impor ke sekolah tersebut (rapor dan data perencanaan lamanya diganti)?`)) return;
+    if (kembar.id !== SID) await muatSekolah(kembar.id);
+    tujuan = 'aktif';
+  }
+  const ke = tujuan === 'baru' ? `sekolah BARU "${sumber.nama || 'Tanpa nama'}"` : `"${sekolah().nama}". Rapor dan data perencanaan lama sekolah ini akan DIGANTI`;
+  if (!confirm(`Impor ${ringkas} ke ${ke}. Lanjutkan?`)) return;
+
+  // ID baru untuk semua baris (relasi tetap tersambung), agar file yang sama aman diimpor ke beberapa sekolah.
+  const peta = new Map(), baru = id => { if (id == null || id === '') return uid(); if (!peta.has(id)) peta.set(id, uid()); return peta.get(id); };
+  const raporAda = new Set(data.rapor.map(r => r.id));
+  const rek = data.rekomendasi.filter(r => raporAda.has(r.rapor_id)), rekAda = new Set(rek.map(r => r.id));
+  const rktAda = new Set(data.rkt.map(r => r.id));
+  const profil = Object.fromEntries(COLS.sekolah.filter(k => k !== 'id' && isiAda(sumber[k])).map(k => [k, sumber[k]]));
+  let sid = SID, sekolahBaru = null;
+  if (tujuan === 'baru') { sid = sekolahBaru = await buatSekolah({ nama:'Sekolah hasil impor', ...profil }); }
+  else await save('sekolah', [{ ...sekolah(), ...profil, dok:{ ...dok(), ...Object.fromEntries(Object.entries(profil.dok || {}).filter(([,v]) => isiAda(v))) }, id:SID }]);
+  const pasang = (r, x = {}) => ({ ...r, ...x, id: baru(r.id), sekolah_id: sid });
+  const rows = {
+    rapor: data.rapor.map(r => pasang(r)),
+    indikator: data.indikator.filter(r => raporAda.has(r.rapor_id)).map(r => pasang(r, { rapor_id: baru(r.rapor_id) })),
+    rekomendasi: rek.map(r => pasang(r, { rapor_id: baru(r.rapor_id) })),
+    rkt: data.rkt.map(r => pasang(r, { rekomendasi_id: rekAda.has(r.rekomendasi_id) ? baru(r.rekomendasi_id) : null })),
+    arkas: data.arkas.filter(r => rktAda.has(r.rkt_id)).map(r => pasang(r, { rkt_id: baru(r.rkt_id) })),
+    benahi: data.benahi.map(r => pasang(r)),
+    rkjm: data.rkjm.map(r => pasang(r))
+  };
+  const lama = { rapor: D.rapor.map(r => r.id), rkt: D.rkt.map(r => r.id), benahi: D.benahi.map(r => r.id), rkjm: D.rkjm.map(r => r.id) };
+  toast('Mengimpor data...');
+  try {
+    for (const t of ['rapor','indikator','rekomendasi','rkt','arkas','benahi','rkjm']) await tulisBaris(t, rows[t]);
+  } catch (e) {
+    try { if (sekolahBaru) await hapusSekolahDB(sekolahBaru); else for (const t of ['rapor','rkt','benahi','rkjm']) await hapusIds(t, rows[t].map(r => r.id)); } catch {}
+    throw e;
+  }
+  if (tujuan !== 'baru') for (const t of ['rapor','rkt','benahi','rkjm']) await hapusIds(t, lama[t]);
+  await muatDaftar();
+  await muatSekolah(sid);
+  page = 'dashboard';
+  toast(`Impor selesai: ${ringkas}.`);
+}
+async function kosongkanData() {
+  const jawab = prompt(`Hapus SEMUA rapor dan data perencanaan "${sekolah().nama}"?\nProfil sekolah dan akun pengguna tetap ada. Unduh cadangan dulu bila perlu.\n\nKetik HAPUS untuk melanjutkan.`);
+  if (String(jawab || '').trim().toUpperCase() !== 'HAPUS') return toast('Dibatalkan');
+  for (const t of ['rapor','rkt','benahi','rkjm']) {
+    if (IS_PREVIEW) hapusLokal(MEM, t, MEM[t].filter(r => r.sekolah_id === SID).map(r => r.id));
+    else cek(await sb.from(t).delete().eq('sekolah_id', SID));
+  }
+  await muatSekolah(SID);
+  toast('Data perencanaan dikosongkan');
+}
+
+/* ===== DATA CONTOH (HANYA dipakai saat IS_PREVIEW = true) ===== */
+function dataPreview() {
+  const s1 = 'pv-sekolah-1', s2 = 'pv-sekolah-2', r1 = 'pv-rapor-1', k1 = 'pv-rek-1', k2 = 'pv-rek-2', t1 = 'pv-rkt-1', t2 = 'pv-rkt-2';
+  return {
+    sekolah: [
+      { id:s1, npsn:'20500001', nama:'SMP Negeri Contoh 1', alamat:'Jl. Pendidikan No. 1', kepala:'Dra. Siti Aminah, M.Pd.', nip_kepala:'197001011995012001', komite:'H. Ahmad Fauzi', tim:'Budi Santoso - Wakasek Kurikulum', pagu_bos:250000000, logo:'',
+        dok:{ kabupaten:'Contoh', provinsi:'Jawa Tengah', pemda:'Pemerintah Kabupaten Contoh', dinas:'Dinas Pendidikan dan Kebudayaan', pengawas:'Drs. Hadi Prasetyo', tempat:'Contoh', visi:'Unggul dalam prestasi, berkarakter, dan peduli lingkungan', misi:'Menyelenggarakan pembelajaran yang berpihak pada murid\nMenumbuhkan budaya literasi dan numerasi', tujuan:'Meningkatkan kemampuan literasi dan numerasi murid' } },
+      { id:s2, npsn:'20500002', nama:'SD Negeri Contoh 2', alamat:'Jl. Merdeka No. 2', kepala:'', nip_kepala:'', komite:'', tim:'', pagu_bos:0, logo:'', dok:{ kabupaten:'Contoh' } }
+    ],
+    pengguna: [
+      { id:'pv-user-1', sekolah_id:s1, username:'operator', password:'operator123', nama:'Budi Santoso', peran:'operator', aktif:true },
+      { id:'pv-user-2', sekolah_id:s1, username:'viewer', password:'viewer123', nama:'Siti Aminah', peran:'viewer', aktif:true }
+    ],
+    rapor: [{ id:r1, sekolah_id:s1, tahun:2025, nama_file:'Rapor-PBD-20500001-2025.xlsx' }],
+    indikator: [
+      { id:'pv-ind-1', sekolah_id:s1, rapor_id:r1, urut:0, kode:'A.1', nama:'Kemampuan Literasi', capaian:'Sedang (Mencapai kompetensi minimum)', skor:'58,5', skor_lalu:'61,2', perubahan:'Turun 2,7' },
+      { id:'pv-ind-2', sekolah_id:s1, rapor_id:r1, urut:1, kode:'A.2', nama:'Kemampuan Numerasi', capaian:'Kurang (Di bawah kompetensi minimum)', skor:'42,1', skor_lalu:'40,0', perubahan:'Naik 2,1' }
+    ],
+    rekomendasi: [
+      { id:k1, sekolah_id:s1, rapor_id:r1, urut:0, identifikasi:'A.1 Kemampuan Literasi', capaian:'Sedang', skor:'58,5', akar_utama:'D.1 Kualitas Pembelajaran', akar:'D.1.2 Pembelajaran membaca belum terdiferensiasi', kegiatan:'Penguatan pembelajaran literasi lintas mata pelajaran', inspirasi:'1. Program membaca 15 menit sebelum pelajaran\n2. Pojok baca di setiap kelas', kegiatan_arkas:'- Pengembangan perpustakaan\n- Pelaksanaan kegiatan literasi', prioritas:true },
+      { id:k2, sekolah_id:s1, rapor_id:r1, urut:1, identifikasi:'A.2 Kemampuan Numerasi', capaian:'Kurang', skor:'42,1', akar_utama:'D.1 Kualitas Pembelajaran', akar:'D.1.3 Pembelajaran numerasi belum kontekstual', kegiatan:'Pelatihan guru tentang pembelajaran numerasi kontekstual', inspirasi:'1. Komunitas belajar guru matematika', kegiatan_arkas:'- Peningkatan kompetensi guru', prioritas:true }
+    ],
+    benahi: [{ id:'pv-benahi-1', sekolah_id:s1, awal:2026, urut:0, identifikasi:'A.1 Kemampuan Literasi', capaian:'Sedang (Mencapai kompetensi minimum)', skor:'58,5', akar:'D.1.2 Pembelajaran membaca belum terdiferensiasi', program:'Penguatan pembelajaran literasi lintas mata pelajaran', kegiatan:'Program membaca 15 menit sebelum pelajaran', th:'1111' }],
+    rkjm: [{ id:'pv-rkjm-1', sekolah_id:s1, awal:2026, indikator:'A.1 Kemampuan Literasi', program:'Penguatan Kemampuan Literasi melalui perbaikan pembelajaran membaca', baseline:58.5, target1:61.5, target2:64.5, target3:67.5, target4:70.5 }],
+    rkt: [
+      { id:t1, sekolah_id:s1, tahun:2026, urut:0, rekomendasi_id:k1, identifikasi:'A.1 Kemampuan Literasi', akar:'D.1.2 Pembelajaran membaca belum terdiferensiasi', kegiatan:'Penguatan pembelajaran literasi lintas mata pelajaran', inspirasi:'Penguatan pembelajaran literasi lintas mata pelajaran', implementasi:'Program membaca 15 menit sebelum pelajaran', sasaran:'Seluruh murid', pic:'Budi Santoso', waktu:'Juli 2025 \u2013 Juni 2026', sumber_daya:'BOS Reguler', berbiaya:'Ya', kegiatan_arkas:'- Pengembangan perpustakaan\n- Pelaksanaan kegiatan literasi' },
+      { id:t2, sekolah_id:s1, tahun:2026, urut:1, rekomendasi_id:k2, identifikasi:'A.2 Kemampuan Numerasi', akar:'D.1.3 Pembelajaran numerasi belum kontekstual', kegiatan:'Pelatihan guru tentang pembelajaran numerasi kontekstual', inspirasi:'Pelatihan guru tentang pembelajaran numerasi kontekstual', implementasi:'Komunitas belajar guru matematika setiap bulan', sasaran:'Guru matematika', pic:'Wakasek Kurikulum', waktu:'Agustus 2025', sumber_daya:'Guru inti', berbiaya:'Tidak', kegiatan_arkas:'' }
+    ],
+    arkas: [
+      { id:'pv-arkas-1', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pengembangan perpustakaan', uraian:'Buku bacaan nonteks', bulan:'Agustus', jumlah:100, satuan:'Eksemplar', harga:45000, total:4500000, sumber_dana:'BOS Reguler', kode_program:'05', program:'Pengembangan Standar Sarana dan Prasarana', kode_sub:'05.02', sub_program:'Pengadaan buku', kode_kegiatan:'05.02.01' },
+      { id:'pv-arkas-2', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pelaksanaan kegiatan literasi', uraian:'ATK dan bahan kegiatan', bulan:'September', jumlah:1, satuan:'Paket', harga:750000, total:750000, sumber_dana:'BOS Reguler', kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'' }
+    ]
+  };
+}
+
+/* ===== LOGIN & SESI ===== */
+// Ilustrasi isometrik orisinal (digambar dengan kode): layar dasbor, grafik batang, tumpukan rapor, gedung sekolah.
+function ilustrasiIso() {
+  const OX = 300, OY = 128;
+  const P = (x, y, z) => [OX + (x - y) * 0.866, OY + (x + y) * 0.5 - z];
+  const pts = a => a.map(p => P(...p).map(n => n.toFixed(1)).join(',')).join(' ');
+  const poly = (a, f, x = '') => `<polygon points="${pts(a)}" fill="${f}" ${x}/>`;
+  const box = (x, y, z, w, d, h, [t, a, b]) =>
+    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]], a) + poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]], b) + poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]], t);
+  const fA = (x, y, z, w, h, f) => poly([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]], f);   // bidang kiri (y tetap)
+  const fB = (x, y, z, d, h, f) => poly([[x,y,z],[x,y+d,z],[x,y+d,z+h],[x,y,z+h]], f);   // bidang kanan (x tetap)
+  const fT = (x, y, z, w, d, f, e) => poly([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]], f, e); // bidang atas (z tetap)
+  const U = ['#A78BFA','#7C3AED','#5B21B6'], L = ['#F5F3FF','#DDD6FE','#C4B5FD'], W = ['#FFFFFF','#EDE9FE','#DDD6FE'], M = ['#C4B5FD','#8B5CF6','#6D28D9'];
+  const kubus = (x, y, z, s, c) => fT(x - 6, y - 6, 0, s + 12, s + 12, '#C4B5FD', 'opacity=".35"') + box(x, y, z, s, s, s, c);
+  let g = '';
+  g += `<ellipse cx="300" cy="282" rx="272" ry="150" fill="#F3F0FF"/>`;
+  g += fT(0, 0, 0, 300, 300, '#EDE9FE') + fT(14, 14, 0.1, 272, 272, '#F5F3FF');
+  // layar dasbor + penyangga
+  g += box(112, 40, 0, 30, 20, 16, L) + box(40, 40, 16, 170, 8, 140, M);
+  g += fA(46, 48.2, 22, 158, 128, '#FFFFFF') + fA(54, 48.3, 136, 64, 7, '#7C3AED') + fA(124, 48.3, 136, 30, 7, '#DDD6FE');
+  [54, 100, 146].forEach((x, i) => { g += fA(x, 48.3, 98, 42, 28, '#F5F3FF') + fA(x + 5, 48.4, 106, 11, 11, ['#8B5CF6','#A78BFA','#7C3AED'][i]) + fA(x + 20, 48.4, 114, 18, 4, '#C4B5FD') + fA(x + 20, 48.4, 106, 12, 4, '#DDD6FE'); });
+  [[58,30],[72,44],[86,58],[100,38]].forEach(([x, h], i) => { g += fA(x, 48.4, 32, 10, h, ['#C4B5FD','#A78BFA','#7C3AED','#8B5CF6'][i]); });
+  g += fA(124, 48.3, 30, 74, 60, '#F5F3FF');
+  g += `<polyline points="${pts([[130,48.5,44],[144,48.5,58],[160,48.5,50],[176,48.5,72],[192,48.5,80]])}" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // kartu dan kubus melayang
+  g += kubus(300, 50, 118, 16, U) + kubus(22, 118, 150, 12, M);
+  g += box(232, -6, 176, 40, 40, 4, W) + fT(242, 4, 180.1, 8, 20, '#A78BFA') + fT(254, 4, 180.1, 8, 14, '#7C3AED') + fT(266, 4, 180.1, 4, 26, '#C4B5FD');
+  // grafik batang isometrik
+  g += box(196, 108, 0, 96, 72, 6, L);
+  [[206, 36],[228, 58],[250, 82],[272, 108]].forEach(([x, h], i) => { g += box(x, 130, 6, 14, 14, h, i === 3 ? ['#C4B5FD','#7C3AED','#4C1D95'] : U); });
+  // tumpukan rapor
+  g += fT(-4, 66, 0.2, 64, 50, '#C4B5FD', 'opacity=".35"');
+  for (let i = 0; i < 5; i++) g += box(0, 70, i * 11, 56, 42, 8, i % 2 ? M : U);
+  g += fT(8, 78, 55.1, 36, 4, '#EDE9FE') + fT(8, 88, 55.1, 26, 4, '#EDE9FE') + fT(8, 98, 55.1, 32, 4, '#EDE9FE');
+  // gedung sekolah
+  g += box(112, 200, 0, 78, 54, 40, W);
+  g += poly([[112,254,40],[190,254,40],[190,227,66],[112,227,66]], '#7C3AED') + poly([[190,200,40],[190,254,40],[190,227,66]], '#DDD6FE');
+  g += fA(143, 254.2, 0, 16, 24, '#8B5CF6') + fA(120, 254.2, 16, 14, 11, '#C4B5FD') + fA(168, 254.2, 16, 14, 11, '#C4B5FD') + fB(190.2, 210, 16, 12, 11, '#C4B5FD') + fB(190.2, 232, 16, 12, 11, '#C4B5FD');
+  g += `<line x1="${P(176,227,66)[0]}" y1="${P(176,227,66)[1]}" x2="${P(176,227,104)[0]}" y2="${P(176,227,104)[1]}" stroke="#4C1D95" stroke-width="2"/>`;
+  g += fA(176, 227, 96, 22, 8, '#E5484D') + fA(176, 227, 88, 22, 8, '#FFFFFF');
+  g += kubus(250, 210, 46, 13, ['#FDE68A','#F59E0B','#D97706']);
+  return `<svg viewBox="0 0 600 470" role="img" aria-label="Ilustrasi isometrik dasbor perencanaan sekolah" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+const SLIDE_LOGIN = [
+  ['Susun perencanaan sekolah dengan mudah', 'Dari Rapor Pendidikan langsung ke Benahi, RKJM, RKT, dan ARKAS dalam satu aplikasi.'],
+  ['Satu data untuk banyak sekolah', 'Admin mengelola semua sekolah; operator fokus menyusun rencana sekolahnya sendiri.'],
+  ['Dokumen PBD siap cetak', 'Dokumen lengkap tersusun otomatis per halaman A4, tinggal cetak atau simpan sebagai PDF.']
+];
+let slideLogin = 0, putarLogin = null;
+function gantiSlide(i) {
+  slideLogin = (i + SLIDE_LOGIN.length) % SLIDE_LOGIN.length;
+  const cap = $('.lcap'); if (!cap) return;
+  const [j, t] = SLIDE_LOGIN[slideLogin];
+  cap.innerHTML = `<h3>${esc(j)}</h3><p>${esc(t)}</p>`;
+  cap.classList.remove('anim'); void cap.offsetWidth; cap.classList.add('anim');
+  $$('.ldots button').forEach((b, n) => { b.classList.toggle('on', n === slideLogin); b.setAttribute('aria-selected', String(n === slideLogin)); });
+}
+function infoLogin(jenis) {
+  const isi = jenis === 'lupa'
+    ? ['Lupa password?', '<p><b>Operator atau viewer sekolah:</b> hubungi admin SIPBD. Admin membuat password baru lewat menu Pengguna \u2192 Ubah.</p><p><b>Admin:</b> atur ulang password di dashboard Supabase, menu Authentication \u2192 Users.</p>']
+    : ['Belum punya akun?', '<p>Akun SIPBD dibuat oleh admin, tidak bisa mendaftar sendiri. Minta admin sekolah atau dinas menambahkan akun Anda di menu Pengguna, lalu masuk dengan username dan password yang diberikan.</p>'];
+  $('.modal')?.remove();
+  root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack linfo" onsubmit="return false"><h2>${isi[0]}</h2>${isi[1]}<div class="row"><span></span>${act('close','Mengerti','','')}</div></form></div>`);
+}
+function tampilMemuat(pesan = 'Memuat...') { root.innerHTML = `<div class="loading"><div style="text-align:center"><div class="spin"></div><p>${esc(pesan)}</p></div></div>`; }
+// Satu formulir untuk semua peran: isian berisi "@" = admin (Supabase Auth), selain itu = username pengguna sekolah.
+function tampilLogin(pesan = '') {
+  me = null;
+  const [j, t] = SLIDE_LOGIN[slideLogin];
+  root.innerHTML = `<div class="lgn"><i class="lring r1"></i><i class="lring r2"></i>
+  <div class="lcard">
+    <section class="lside" aria-label="Tentang SIPBD">
+      <div class="lart">${ilustrasiIso()}</div>
+      <div class="lcaprow"><div class="lcap" aria-live="polite"><h3>${esc(j)}</h3><p>${esc(t)}</p></div>
+        <div class="ldots" role="tablist" aria-label="Pilih keterangan">${SLIDE_LOGIN.map((_, n) => `<button type="button" role="tab" data-act="slide" data-id="${n}" aria-label="Keterangan ${n + 1}" aria-selected="${n === slideLogin}" class="${n === slideLogin ? 'on' : ''}"></button>`).join('')}</div></div>
+    </section>
+    <section class="lform">
+      ${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh, tidak tersimpan ke Supabase</div>' : ''}
+      <h1>Halo,<br>Selamat Datang Kembali!</h1>
+      <p class="lsub">Masuk ke SIPBD untuk melanjutkan perencanaan sekolah Anda.</p>
+      <form id="fLogin" novalidate>
+        <label class="sr" for="lUser">Email atau username</label><input id="lUser" name="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Email atau username">
+        <label class="sr" for="lPass">Password</label><div class="lpw"><input id="lPass" name="pass" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="leye" data-act="lihat" aria-label="Tampilkan password" aria-pressed="false">${icon('eye')}</button></div>
+        <div class="lopt"><label class="lcek"><input type="checkbox" name="ingat" ${ingatSaya() ? 'checked' : ''}><span>Ingat saya</span></label><button type="button" class="llink" data-act="linfo" data-id="lupa">Lupa password?</button></div>
+        <p class="err" role="alert">${esc(pesan)}</p>
+        <button class="lbtn">Masuk</button>
+      </form>
+      <p class="lakun">Belum punya akun? <button type="button" class="llink b" data-act="linfo" data-id="akun">Klik di sini</button></p>
+      <div class="lfootrow">${IS_PREVIEW ? `<div class="lquick">${act('quick','Admin','admin','lchip')}${act('quick','Operator','operator','lchip')}${act('quick','Viewer','viewer','lchip')}</div>` : '<small>Admin: email \u00b7 Sekolah: username</small>'}<span class="llogo"><span class="lmark">${icon('chart')}</span>SIPBD</span></div>
+      ${IS_PREVIEW ? '<small class="lcred">admin@contoh.sch.id / admin123 \u00b7 operator / operator123 \u00b7 viewer / viewer123</small>' : ''}
+    </section>
+  </div></div>`;
+  $('#fLogin').onsubmit = ev => {
+    ev.preventDefault();
+    const v = Object.fromEntries(new FormData(ev.target)), user = String(v.user || '').trim();
+    if (!user || !v.pass) { $('#fLogin .err').textContent = 'Isi email/username dan password.'; return (user ? $('#lPass') : $('#lUser')).focus(); }
+    simpanLokal(KINGAT, v.ingat ? '1' : '0');
+    prosesLogin(user.includes('@') ? 'admin' : 'pengguna', user, v.pass, ev.target.querySelector('.lbtn'));
+  };
+  clearInterval(putarLogin);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) putarLogin = setInterval(() => $('.lgn') ? gantiSlide(slideLogin + 1) : clearInterval(putarLogin), 5000);
+}
+async function prosesLogin(jenis, user, pass, tombol) {
+  const kirim = $('#fLogin .lbtn'); if (kirim) { kirim.disabled = true; kirim.textContent = 'Memproses...'; }
+  if (tombol) tombol.disabled = true;
+  const err = $('.err'); if (err) err.textContent = '';
+  try {
+    user = String(user || '').trim();
+    if (!IS_PREVIEW) await initSupabase();
+    if (jenis === 'admin') {
+      if (IS_PREVIEW) {
+        if (user.toLowerCase() !== 'admin@contoh.sch.id' || pass !== 'admin123') throw new Error('Email atau password admin salah.');
+        return await masukAdmin({ email:'admin@contoh.sch.id' });
+      }
+      const { data, error } = await sb.auth.signInWithPassword({ email:user, password:pass });
+      if (error) throw dbErr(error);
+      setToken('');
+      if (!cek(await sb.rpc('saya_admin'))) { await sb.auth.signOut(); throw new Error('Akun ini belum terdaftar sebagai admin SIPBD.'); }
+      return await masukAdmin(data.user);
+    }
+    let s;
+    if (IS_PREVIEW) {
+      const p = MEM.pengguna.find(x => x.username === user.toLowerCase());
+      if (!p || p.password !== pass) throw new Error('Username atau password salah.');
+      if (!p.aktif) throw new Error('Akun ini sedang dinonaktifkan. Hubungi admin.');
+      s = { ...p, sekolah_nama: MEM.sekolah.find(x => x.id === p.sekolah_id)?.nama };
+    } else {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) await sb.auth.signOut();
+      s = cek(await sb.rpc('login_pengguna', { p_username:user, p_password:pass }));
+      if (!s?.ok) throw new Error(s?.pesan || 'Login gagal');
+      setToken(s.token);
+    }
+    await masukPengguna(s);
+  } catch (e) {
+    console.error(e);
+    const pesan = e?.message || String(e), el = $('#fLogin .err');
+    if (el) { el.textContent = pesan; if (tombol) tombol.disabled = false; const k = $('#fLogin .lbtn'); if (k) { k.disabled = false; k.textContent = 'Masuk'; } }
+    else { setToken(''); tampilLogin(pesan); }
+  }
+}
+async function masukAdmin(user) {
+  me = { tipe:'admin', peran:'admin', nama:user.email || 'Admin', email:user.email };
+  tampilMemuat('Memuat data sekolah...');
+  await muatDaftar();
+  const simpan = bacaLokal(KSEKOLAH);
+  await muatSekolah(daftarSekolah.find(s => s.id === simpan)?.id || daftarSekolah[0]?.id || null);
+  page = SID ? 'dashboard' : 'daftar';
+  render();
+  if (!SID) toast('Belum ada sekolah. Tambahkan sekolah pertama, atau impor cadangan SIPBD-Offline.');
+}
+async function masukPengguna(s) {
+  me = { tipe:'pengguna', peran:s.peran === 'viewer' ? 'viewer' : 'operator', nama:s.nama || s.username, username:s.username, sekolah_id:s.sekolah_id };
+  tampilMemuat('Memuat data ' + (s.sekolah_nama || 'sekolah') + '...');
+  await muatSekolah(s.sekolah_id);
+  page = 'dashboard';
+  render();
+}
+async function keluar(paksa = false) {
+  if (!paksa && !confirm('Keluar dari SIPBD?')) return;
+  const tipe = me?.tipe; me = null;
+  tampilMemuat('Keluar...');
+  if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
+  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; page = 'dashboard'; parsed = null; filterPengguna = '';
+  tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
+}
+
+/* ===== RENDER ===== */
+function render() {
+  if (!me) return tampilLogin();
+  const menu = MENU.filter(m => !m[3] || isAdmin());
+  if (!menu.some(m => m[0] === page)) page = 'dashboard';
+  if (!SID && !MENU.find(m => m[0] === page)[3]) page = isAdmin() ? 'daftar' : 'dashboard';
+  const halAdmin = !!MENU.find(m => m[0] === page)[3];
+  const nav = ([k,l,i]) => `<button class="nav ${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}<span>${l}</span></button>`;
+  const y = root.scrollTop, same = render.last === page; render.last = page;
+  const s = sekolah();
+  const pilihSekolah = isAdmin() && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
+  const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : page !== 'cadangan' ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const subjudul = halAdmin ? 'Kelola seluruh sekolah dan akun' : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
+  root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
+    ${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
+    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
+  <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
+  <div class="top"><div><h1>${MENU.find(m => m[0] === page)[1]}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${pilihSekolah}</div></div>${PAGES[page]()}</main>
+  <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
+  root.scrollTop = same ? y : 0;
+  const c = $('#cari'); if (c) c.oninput = ev => { q = ev.target.value; const p = ev.target.selectionStart; render(); const n = $('#cari'); n.focus(); try { n.setSelectionRange(p,p); } catch {} };
+  const sel = $('#pilihRapor'); if (sel) sel.onchange = ev => { tahunRapor = ev.target.value; render(); };
+  const ps = $('#pilihSekolah'); if (ps) ps.onchange = ev => ev.target.value && run(async () => { tampilMemuat('Memuat data sekolah...'); try { await muatSekolah(ev.target.value); } catch (er) { render(); throw er; } if (halAdmin && page !== 'cadangan') page = 'dashboard'; toast('Sekolah aktif: ' + sekolah().nama); });
+  const fpg = $('#filterPengguna'); if (fpg) fpg.onchange = ev => { filterPengguna = ev.target.value; render(); };
+  const fs = $('#fSekolah'); if (fs) fs.onsubmit = ev => { ev.preventDefault(); run(async () => { await saveSekolah(); toast('Data sekolah disimpan'); }); };
+  const fl = $('#fLogo'); if (fl) fl.onchange = () => fl.files[0] && run(async () => { await saveSekolah({ logo: await resizeLogo(fl.files[0]) }); toast('Logo disimpan'); });
+  if (page === 'dokumen') renderDokumen();
+  const fp = $('#fPlan'); if (fp) fp.onchange = () => fp.files[0] && run(async () => {
+    const p = JSON.parse(await fp.files[0].text());
+    if (!confirm(`Ganti data Benahi, RKJM, RKT, dan ARKAS periode ${ta(tahunRKT())} dengan isi file ini?`)) return;
+    await imporPlan(p); toast('Data perencanaan diimpor');
+  });
+  const fc = $('#fPulih'); if (fc) fc.onchange = () => { const f = fc.files[0], tujuan = $('#tujuanImpor')?.value || 'baru'; fc.value = ''; f && run(() => imporCadangan(f, tujuan)); };
+  const fr = $('#fRapor'); if (fr) {
+    const take = f => f && run(async () => { parsed = null; toast('Membaca file...'); parsed = await parseRapor(f); toast('File terbaca. Periksa lalu simpan.'); });
+    fr.onchange = ev => take(ev.target.files[0]);
+    const d = $('#drop'); d.ondragover = ev => ev.preventDefault(); d.ondrop = ev => { ev.preventDefault(); take(ev.dataTransfer.files[0]); };
+  }
+}
+
+/* ===== AKSI (klik) ===== */
+root.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'close') return $('.modal')?.remove();
+  if (!me) {
+    if (a === 'slide') return gantiSlide(Number(id));
+    if (a === 'linfo') return infoLogin(id);
+    if (a === 'lihat') { const pw = $('#lPass'), buka = pw.type === 'password'; pw.type = buka ? 'text' : 'password'; b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password'); return pw.focus(); }
+    if (a === 'quick' && IS_PREVIEW) { const k = { admin:['admin','admin@contoh.sch.id','admin123'], operator:['pengguna','operator','operator123'], viewer:['pengguna','viewer','viewer123'] }[id]; return k && prosesLogin(k[0], k[1], k[2], b); }
+    return;
+  }
+  if (a === 'go') {
+    $('.modal')?.remove();
+    if (!SID && !MENU.find(m => m[0] === id)?.[3]) return toast('Pilih atau tambahkan sekolah dulu di menu Data Sekolah');
+    page = id; filter = ''; q = ''; return render();
+  }
+  if (a === 'more') {
+    const rest = MENU.filter(m => !BOTTOM.includes(m[0]) && (!m[3] || isAdmin()));
+    return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(([k,l]) => act('go',l,k,'alt')).join('')}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
+  }
+  if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
+  if (a === 'tab') { filter = id; return render(); }
+  if (a === 'lap') { tabLap = id; return render(); }
+  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(printPage, false);
+  if (a === 'excel') return run(exportExcel, false);
+  if (isAdmin()) {
+    if (a === 'sekolah-baru') return formSekolahAdmin();
+    if (a === 'sekolah-ubah') return formSekolahAdmin(daftarSekolah.find(s => s.id === id));
+    if (a === 'sekolah-hapus') return run(() => hapusSekolah(id));
+    if (a === 'sekolah-buka') return run(async () => { await muatSekolah(id); page = 'dashboard'; toast('Sekolah aktif: ' + sekolah().nama); });
+    if (a === 'pengguna-baru') return formPengguna();
+    if (a === 'pengguna-ubah') return formPengguna(daftarPengguna.find(p => p.id === id));
+    if (a === 'pengguna-hapus') return run(() => hapusPengguna(id));
+    if (a === 'backup') return run(unduhCadangan, false);
+    if (a === 'reset') return run(kosongkanData);
+  }
+  if (!canEdit()) return toast('Akun ini hanya bisa membaca');
+  if (a === 'del-logo') return confirm('Hapus logo sekolah?') && run(() => saveSekolah({ logo:'' }));
+  if (a.startsWith('edit-')) { const t = a.slice(5); return FORMS[t] && FORMS[t](D[t]?.find(r => r.id === id)); }
+  if (a.startsWith('del-')) {
+    const t = a.slice(4); if (!TABLES.includes(t)) return;
+    if (!confirm('Hapus data ini?' + (t === 'rkt' ? ' Belanja ARKAS terkait ikut terhapus.' : t === 'rapor' ? ' Indikator dan rekomendasi dari rapor ini ikut terhapus.' : ''))) return;
+    return run(() => remove(t, [id]));
+  }
+  if (a === 'gen-rkt') return run(generateRKT);
+  if (a === 'gen-benahi') return run(generateBenahi);
+  if (a === 'gen-arkas') return run(generateARKAS);
+  if (a === 'gen-rkjm') return run(generateRKJM);
+  if (a === 'addrek') return run(() => addRKT([D.rekomendasi.find(r => r.id === id)]));
+  if (a === 'prio') {
+    const i = level1().find(x => x.kode === id), list = reks().filter(r => kode(r.identifikasi) === id);
+    if (!i) return;
+    if (list.length) return run(() => addRKT(list.filter(r => r.prioritas).length ? list.filter(r => r.prioritas) : list.slice(0,2)));
+    const sub = inds().filter(x => x.kode.startsWith(id + '.') && tone(x.capaian) === 'bad').map(x => x.kode + ' ' + x.nama);
+    page = 'rkt'; render();
+    return FORMS.rkt({ identifikasi:i.kode+' '+i.nama, akar: sub.slice(0,2).join('; '), berbiaya:'Ya' });
+  }
+  if (a === 'import') {
+    if (!parsed) return;
+    const s = sekolah(), npsnFile = parsed.nama_file.match(/(?:^|[-_ ])(\d{8})(?=[-_ .])/)?.[1];
+    if (npsnFile && s.npsn && npsnFile !== s.npsn && !confirm(`Nama file menunjukkan NPSN ${npsnFile}, sedangkan sekolah aktif NPSN ${s.npsn} (${s.nama}). Tetap simpan ke sekolah ini?`)) return;
+    b.disabled = true;
+    return run(async () => {
+      const lama = D.rapor.filter(r => r.tahun === parsed.tahun);
+      if (lama.length && !confirm(`Rapor ${parsed.tahun} sudah ada. Ganti dengan file ini?`)) { b.disabled = false; return; }
+      const r = buildImport(parsed);
+      await save('rapor', [r.rapor]); await save('indikator', r.indikator); await save('rekomendasi', r.rekomendasi);
+      await remove('rapor', lama.map(x => x.id));
+      const nama = parsed.nama_sekolah;
+      if ((!s.nama && nama) || (!s.npsn && npsnFile)) { try { await save('sekolah', [{ ...sekolah(), nama:s.nama || nama || '', npsn:s.npsn || npsnFile || '' }]); } catch (er) { console.warn(er); } }
+      tahunRapor = r.rapor.id; parsed = null; page = 'analisis'; toast('Rapor disimpan');
+    });
+  }
+});
+
+
+/* ===== PWA (manifest Data URI + service worker dari Blob) ===== */
+function pasangPWA() {
+  try {
+    const ikon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2D2459"/><path d="M144 368V256M240 368V160M336 368V224M112 384h288" stroke="#fff" stroke-width="36" stroke-linecap="round" fill="none"/></svg>');
+    const head = document.head || document.getElementsByTagName('head')[0];
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const manifest = { name:'SIPBD - Perencanaan Berbasis Data', short_name:'SIPBD', start_url:location.href.split('#')[0], scope:location.origin + '/', display:'standalone', background_color:'#FFFFFF', theme_color:'#2D2459', icons:[{ src:ikon, sizes:'any', type:'image/svg+xml', purpose:'any maskable' }] };
+      head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}">`);
+    }
+    if (!document.querySelector('meta[name="theme-color"]')) head.insertAdjacentHTML('beforeend', '<meta name="theme-color" content="#2D2459">');
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) head.insertAdjacentHTML('beforeend', `<link rel="apple-touch-icon" href="${ikon}">`);
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      // Menyimpan pustaka CDN (Supabase, SheetJS) di cache agar aplikasi lebih cepat dibuka ulang.
+      const kode = `const C='sipbd-cdn-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!/^https:\\/\\/(cdn\\.jsdelivr\\.net|cdn\\.sheetjs\\.com)\\//.test(r.url))return;e.respondWith(caches.open(C).then(c=>c.match(r).then(m=>m||fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x;}))));});`;
+      const url = URL.createObjectURL(new Blob([kode], { type:'text/javascript' }));
+      navigator.serviceWorker.register(url).catch(() => {}); // sebagian browser menolak SW dari Blob; aplikasi tetap berjalan normal
+    }
+  } catch {}
+}
+
+/* ===== MULAI ===== */
+async function mulai() {
+  document.body.appendChild(root);
+  pasangPWA();
+  tampilMemuat('Menyiapkan aplikasi...');
+  if (IS_PREVIEW) { MEM = dataPreview(); return tampilLogin(); }
+  try { await initSupabase(); } catch (e) { console.error(e); return tampilLogin(pesanError(e)); }
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me?.tipe === 'admin') { me = null; setTimeout(() => tampilLogin('Sesi admin berakhir. Silakan masuk lagi.'), 0); } });
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      if (cek(await sb.rpc('saya_admin'))) { setToken(''); return await masukAdmin(session.user); }
+      await sb.auth.signOut();
+    }
+    if (TOKEN) {
+      const s = cek(await sb.rpc('cek_sesi'));
+      if (s) return await masukPengguna(s);
+      setToken('');
+    }
+    tampilLogin();
+  } catch (e) { console.error(e); me = null; tampilLogin(e?.message || pesanError(e)); }
+}
+mulai();
+</script>
+</body>
+</html>
