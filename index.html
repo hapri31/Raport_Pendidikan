@@ -78,6 +78,11 @@
 #sk .info{background:rgba(232,240,255,.85);border:1px solid #CBD8FB;border-radius:12px;padding:12px}
 #sk .pd{display:none}
 #sk .logo{max-width:100%;max-height:100%;object-fit:contain}
+#sk .kpick{display:grid;gap:6px;padding:12px;border:1px dashed #C9C5F2;border-radius:12px;background:rgba(245,243,255,.7)}
+#sk .kpick label{margin:0}
+#sk .kpick select{padding:4px;font-size:12px;line-height:1.4}
+#sk .kpick optgroup{font-weight:700;color:var(--ink);font-style:normal}
+#sk .kpick option{padding:3px 6px;font-weight:400;white-space:normal}
 #sk .logobox{width:96px;height:96px;border:1px dashed #C9C5F2;border-radius:14px;display:grid;place-items:center;padding:6px;background:rgba(255,255,255,.8)}
 #sk .pv{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,140,0,.14));border:1px solid rgba(230,150,0,.45);color:#7A4A00;border-radius:12px;padding:8px 12px;font-weight:600;font-size:12px;margin-bottom:14px}
 #sk .pv b{background:#E08A00;color:#fff;border-radius:99px;padding:1px 8px;font-size:10px;letter-spacing:.04em}
@@ -624,7 +629,8 @@ async function generateARKAS() {
   const done = new Set(D.arkas.map(a => a.rkt_id));
   const rows = rkts().filter(r => r.berbiaya === 'Ya' && !done.has(r.id)).map(r => {
     const nama = arkasList(r.kegiatan_arkas)[0] || r.kegiatan, [uraian,satuan] = saran(nama);
-    return { id:uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:nama, uraian, bulan:'Januari', jumlah:1, satuan, harga:0, total:0, kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'', sumber_dana:'BOS Reguler' };
+    const k = cariKodeArkas(nama);   // kode terisi otomatis bila nama kegiatan sama dengan uraian di daftar kode ARKAS
+    return { id:uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:nama, uraian, bulan:'Januari', jumlah:1, satuan, harga:0, total:0, kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'', ...(k >= 0 ? isiKodeArkas(k) : {}), sumber_dana:'BOS Reguler' };
   });
   await save('arkas', rows);
   toast(rows.length ? rows.length + ' baris ARKAS dibuat. Lengkapi volume, bulan, dan harga.' : 'Tidak ada kegiatan berbiaya yang belum dianggarkan');
@@ -695,6 +701,211 @@ function area() {
   const v = BULAN.map(b => arkasRows().filter(a => a.bulan === b).reduce((s,a) => s + Number(a.total), 0)), max = Math.max(...v, 1);
   const p = v.map((x,i) => `${10+i*27},${100-x/max*85}`).join(' ');
   return `<svg viewBox="0 0 317 118" style="width:100%" role="img" aria-label="Anggaran per bulan"><polygon points="10,100 ${p} 307,100" fill="#C9D4FB"/><polyline points="${p}" fill="none" stroke="#5B4BFF" stroke-width="2"/>${BULAN.map((b,i) => `<text x="${10+i*27}" y="114" font-size="8" text-anchor="middle" fill="#7C7A92">${b.slice(0,3)}<title>${b}: ${rp(v[i])}</title></text>`).join('')}</svg>`;
+}
+
+/* ===== DAFTAR KODE KEGIATAN ARKAS (dari Daftar_Lengkap_Kode_Kegiatan_ARKAS.xlsx) ===== */
+// Baris: [kode kegiatan, uraian kegiatan, indeks program, indeks sub program, SNP, cocok referensi SD 2026 (1/0), catatan khusus]
+// Kode program = 2 digit awal, kode sub program = 5 karakter awal dari kode kegiatan.
+const ARKAS_PROGRAM = ["Pengembangan Standar Isi", "Pengembangan Standar Proses", "Pengembangan Pendidik dan Tenaga Kependidikan", "Pengembangan Sarana dan Prasarana Sekolah", "Pengembangan Standar Pengelolaan", "Pengembangan Standar Pembiayaan", "Pengembangan dan Implementasi Sistem Penilaian"];
+const ARKAS_SUB = ["Pengembangan Perpustakaan", "Pelaksanaan kegiatan pembelajaran dan ekstrakurikuler", "Pengembangan profesi guru dan tenaga kependidikan", "Penerimaan Peserta Didik Baru", "", "Pelaksanaan Kegiatan Asesmen dan Evaluasi Pembelajaran", "Pelaksanaan administrasi kegiatan sekolah", "Penyelenggaraan kegiatan peningkatan kompetensi keahlian", "Penyelenggaraan kegiatan dalam mendukung keterserapan lulusan", "Pemeliharaan Sarana dan Prasarana Sekolah", "Penyediaan alat multimedia pembelajaran", "Pembiayaan langganan daya dan jasa", "Pembayaran Honor"];
+const ARKAS_KODE = [
+["02.02.01", "Kegiatan pemberdayaan perpustakaan terutama untuk pengembangan minat baca peserta didik", 0, 0, "Isi", 1, ""],
+["02.03.01", "Penyusunan Kurikulum", 0, 1, "Isi", 1, ""],
+["02.03.02", "Penyusunan kurikulum kompetensi keahlian", 0, 1, "", 1, ""],
+["02.06.01", "Kegiatan diskusi kolaborasi pengembangan RPP dalam Komunitas Belajar (termasuk KKG/MGMP/MGMPS/MGPMPK)", 0, 2, "Isi", 1, ""],
+["03.01.01", "Pelaksanaan Pendaftaran Peserta Didik Baru (PPDB)", 1, 3, "Proses", 1, ""],
+["03.01.02", "Pendataan ulang bagi Peserta Didik lama", 1, 3, "Proses", 1, ""],
+["03.01.03", "Pelaksanaan kegiatan orientasi siswa baru yang bersifat akademik dan pengenalan lingkungan tanpa kekerasan", 1, 3, "Proses", 1, ""],
+["03.02.01", "Pelaksanaan kegiatan publikasi berkala sekolah (Majalah Sekolah, Majalah Dinding)", 1, 0, "Proses", 1, ""],
+["03.02.02", "Pembeliaan Buku Lembar Kerja Siswa", 1, 0, "Proses", 1, ""],
+["03.02.03", "Penyediaan atau pembiayaan langganan platform perpustakaan digital", 1, 0, "Proses", 1, ""],
+["03.03.01", "Penyusunan Silabus / Tujuan Pembelajaran", 1, 1, "Proses", 1, ""],
+["03.03.01", "Penyusunan Silabus / Tujuan Pembelajaran", 2, 1, "PTK", 1, ""],
+["03.03.02", "Pengembangan Kegiatan Literasi dan Numerasi", 1, 1, "Proses", 1, ""],
+["03.03.04", "Pengembangan pembelajaran berbasis projek (termasuk P5)", 1, 1, "Proses", 1, ""],
+["03.03.05", "Penyelenggaraan Perbaikan/Pengayaan (Remedial)", 1, 1, "Proses", 1, ""],
+["03.03.06", "Pelaksanaan Ekstrakurikuler Kepramukaan", 1, 1, "Proses", 1, ""],
+["03.03.06", "Pelaksanaan Ekstrakurikuler Kepramukaan", 2, 2, "PTK", 1, ""],
+["03.03.07", "Pelaksanaan Kegiatan Ekstrakurikuler (diluar Kepramukaan)", 1, 1, "Proses", 1, ""],
+["03.03.07", "Pelaksanaan Kegiatan Ekstrakurikuler (diluar Kepramukaan)", 2, 2, "PTK", 1, ""],
+["03.03.08", "Program Pembinaan Kesiswaan dan Kepemimpinan Siswa", 1, 1, "Proses", 1, ""],
+["03.03.10", "Pengembangan program pencegahan dan penanganan kekerasan di satuan pendidikan (termasuk Program Roots)", 1, 4, "", 1, ""],
+["03.03.11", "Penerapan Program Pencegahan Perundungan", 1, 1, "", 1, ""],
+["03.03.12", "Penyelenggaraan: pencegahan penyalahgunaan narkotika, psikotropika, zat adiktif (narkoba), minuman keras, merokok, dan HIV AIDS", 1, 1, "Proses", 1, ""],
+["03.03.13", "Konsultasi peningkatan mutu pendidikan (Konsultan & Psikolog)", 1, 1, "Proses", 1, ""],
+["03.03.14", "Penyelenggaraan Pesantren Kilat dan Kegiatan Keagamaan Sejenis", 1, 1, "Proses", 1, ""],
+["03.03.15", "Pengembangan kegiatan pelibatan orang tua/wali/keluarga di pembelajaran", 1, 1, "Proses", 1, ""],
+["03.03.16", "Penyusunan Pembagian Tugas Guru dan Jadwal Pelajaran", 1, 1, "Proses", 1, ""],
+["03.03.17", "Pembiayaan untuk partisipasi kegiatan berbagi praktik baik", 1, 1, "", 1, ""],
+["03.03.18", "Pengayaan TIK untuk memfasilitasi kegiatan pembelajaran", 1, 1, "Proses", 1, ""],
+["03.03.19", "Pelaksanaan Lomba Lomba", 1, 1, "Proses", 1, ""],
+["03.03.20", "Pelaksanaan Program-Program Sekolah Lainnya", 1, 1, "Proses", 1, ""],
+["03.03.21", "Perayaan Hari Besar Agama, Nasional, dan Daerah", 1, 1, "Proses", 1, ""],
+["03.03.22", "Penyelenggaraan Pembelajaran aktif, kreatif, efektif, dan nyaman", 1, 1, "Proses", 1, ""],
+["03.04.01", "Pelaksanaan supervisi pembelajaran semua mapel/guru di sekolah", 1, 5, "Proses", 1, ""],
+["03.04.02", "Pelaksanaan Evaluasi kegiatan ekstrakurikuler", 1, 5, "Proses", 1, ""],
+["03.05.01", "Kegiatan koordinasi dan pelaporan untuk mendukung Program Prioritas Pusat (Program Indonesia Pintar, BOSP, Sekolah Penggerak, dll.)", 1, 6, "", 1, ""],
+["03.05.02", "Penyelenggaraan UKS, penyediaan alat peralatan UKS dan bahan/obat-obatan penunjang kesehatan sekolah", 1, 6, "Proses", 1, ""],
+["03.10.01", "Pengembangan kerja sama industri dalam rangka peningkatan kompetensi keahlian di SMK atau SMALB", 1, 7, "Proses", 0, ""],
+["03.10.02", "Pengembangan Ruang Lingkup Skema Sertifikasi", 1, 7, "Proses", 0, ""],
+["03.11.01", "Pembelajaran terkait budaya kerja", 1, 8, "", 0, ""],
+["03.11.02", "Penyelenggaraan bursa kerja khusus SMK atau SMALB", 1, 8, "Proses", 0, ""],
+["03.11.03", "Pemantauan kebekerjaan lulusan (tracer study) SMK atau SMALB", 1, 8, "Proses", 0, ""],
+["03.11.04", "Penyelenggaraan Pendidikan Kejuruan bagi Peserta Didik SMK/SMALB", 1, 8, "Proses", 0, ""],
+["04.06.01", "Pelaksanaan kegiatan komunitas belajar di satuan pendidikan", 2, 2, "PTK", 1, ""],
+["04.06.02", "Kegiatan Komunitas Belajar antar sekolah (termasuk KKG, MGMP, MGMPS, MGMPK, KKKS, atau MKKS)", 2, 2, "PTK", 1, ""],
+["04.06.03", "Pengembangan diri guru dan tenaga kependidikan materi lain di luar GTK", 2, 2, "PTK", 0, ""],
+["04.06.04", "Pengembangan diri guru dan tenaga kependidikan materi lain melalui GTK", 2, 2, "PTK", 0, ""],
+["04.06.05", "Peningkatan Kompetensi Guru", 2, 2, "PTK", 1, ""],
+["04.06.06", "Peningkatan Kompetensi Kepala Sekolah", 2, 2, "PTK", 1, ""],
+["04.06.07", "Pembinaan dan Peningkatan Kompetensi Tenaga Pelaksana Sekolah (Tenaga Ekstrakurikuler, TU, Laboratorium, Perustakaan, dan UKS)", 2, 2, "PTK", 1, ""],
+["04.06.08", "Fasilitasi kepesertaan Guru dalam berbagai kegiatan prestasi guru", 2, 2, "PTK", 1, ""],
+["04.06.09", "Kegiatan Magang Guru di Sekolah Lain", 2, 2, "PTK", 1, ""],
+["04.06.11", "Peningkatan Kompetensi Guru untuk keterlibatan orangtua/wali dan masyarakat dalam pembelajaran", 2, 2, "PTK", 1, ""],
+["04.06.12", "Peningkatan Kompetensi Guru untuk pengelolaan lingkungan pembelajaran yang aman dan nyaman", 2, 2, "PTK", 1, ""],
+["04.06.13", "Peningkatan Kompetensi Guru untuk memperkuat numerasi", 2, 2, "PTK", 1, ""],
+["04.06.14", "Peningkatan Kompetensi Guru untuk memperkuat literasi", 2, 2, "PTK", 1, ""],
+["04.06.22", "Peningkatan Kompetensi Guru untuk memahami konten pembelajaran dan cara mengajarkannya", 2, 2, "PTK", 1, ""],
+["04.06.23", "Peningkatan Kompetensi Guru untuk memahami Kurikulum dan cara menggunakannya", 2, 2, "PTK", 0, ""],
+["04.06.24", "Peningkatan Kompetensi Guru untuk pengembangan diri melalui kebiasaan refleksi", 2, 2, "PTK", 1, ""],
+["04.06.25", "Peningkatan Kompetensi Guru untuk pembelajaran berorientasi pada peserta didik", 2, 2, "PTK", 1, ""],
+["04.06.26", "Peningkatan Kompetensi Guru untuk memahami kematangam moral, emosi, dan spiritual untuk berperilaku sesuai kode etik guru", 2, 2, "PTK", 0, ""],
+["04.06.27", "Peningkatan Kompetensi Guru untuk asesmen, umpan balik dan pelaporan yang berpusat pada peserta didik", 2, 2, "PTK", 1, ""],
+["04.06.31", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Bertakwa Kepada Tuhan YME dan Berakhlak Mulia", 2, 2, "PTK", 1, ""],
+["04.06.32", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Gotong Royong", 2, 2, "PTK", 1, ""],
+["04.06.33", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kreativitas", 2, 2, "PTK", 1, ""],
+["04.06.34", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Nalar Kritis", 2, 2, "PTK", 1, ""],
+["04.06.35", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kebinekaan Global", 2, 2, "PTK", 1, ""],
+["04.06.36", "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kemandirian", 2, 2, "PTK", 1, ""],
+["04.06.41", "Peningkatan Kompetensi Guru untuk memahami tentang perundungan, kekerasan, dan kekerasan seksual", 2, 2, "PTK", 1, ""],
+["04.06.42", "Peningkatan Kompetensi Guru untuk memahami tentang disiplin positif (dan menghindari hukuman fisik)", 2, 2, "PTK", 1, ""],
+["04.06.43", "Peningkatan Kompetensi Guru untuk memahami penyalahgunaan narkotika, psikotropika, zat adiktif (narkoba), minuman keras, merokok, dan HIV AIDS", 2, 2, "PTK", 1, ""],
+["04.06.44", "Peningkatan Kompetensi Guru untuk memahami toleransi/kesetaraan/moderasi beragama dan budaya", 2, 2, "PTK", 1, ""],
+["04.06.45", "Peningkatan Kompetensi Guru untuk memahami komitmen dan nilai-nilai kebangsaan", 2, 2, "PTK", 1, ""],
+["04.06.46", "Peningkatan Kompetensi Guru untuk memahami sikap inklusif, toleran, dan kesetaraan gender (termasuk pendidikan inklusif/disabilitas)", 2, 2, "PTK", 0, ""],
+["05.02.01", "Pemeliharaan buku/koleksi perpustakaan", 3, 0, "Sarpras", 1, ""],
+["05.02.02", "Pengadaan buku/koleksi perpustakaan (selain buku teks, pengayaan, dan referensi)", 3, 0, "Sarpras", 1, ""],
+["05.02.03", "Pengadaan Buku Teks Utama/Pendamping Peserta Didik", 3, 0, "Sarpras", 1, ""],
+["05.02.04", "Pengadaan Buku Teks Utama/Pendamping Guru", 3, 0, "Sarpras", 1, ""],
+["05.02.05", "Pengadaan buku pengayaan dan referensi", 3, 0, "Sarpras", 1, ""],
+["05.05.01", "Penyediaan atau pembuatan media pembelajaran", 3, 6, "Sarpras", 1, ""],
+["05.05.02", "Pengembangan sekolah sehat, sekolah aman, sekolah ramah anak, sekolah inklusi, sekolah adiwiyata dan sejenisnya", 3, 6, "Sarpras", 1, ""],
+["05.08.01", "Pemeliharaan Prasarana Lahan, Bangunan dan Ruang", 3, 9, "Sarpras", 1, ""],
+["05.08.02", "Pengadaan Peralatan Sekolah diluar diluar komponen penyediaan alat multimedia pembelajaran", 3, 9, "Sarpras", 1, ""],
+["05.08.03", "Pemeliharaan Peralatan Sekolah", 3, 9, "Sarpras", 1, ""],
+["05.08.04", "Pengadaan Perlengkapan Sekolah diluar komponen penyediaan alat multimedia pembelajaran", 3, 9, "Sarpras", 1, ""],
+["05.08.05", "Pemeliharaan Perlengkapan Sekolah", 3, 9, "Sarpras", 1, ""],
+["05.08.06", "Penyediaan prasarana akses/fasilitas bagi Peserta Didik Penyandang Disabilitas", 3, 9, "Sarpras", 1, ""],
+["05.08.07", "Pengadaan Peralatan untuk menunjang pembelajaran Peserta Didik Penyandang Disabilitas", 3, 9, "", 1, ""],
+["05.08.08", "Pengadaan Sarana Perlengkapan untuk mendukung Peserta Didik Disabilitas", 3, 9, "", 1, ""],
+["05.08.09", "Pengadaan Perlengkapan Daya dan Jasa Sekolah (instalasi air, listrik, telepon, internet, termasuk genset/panel surya)", 3, 9, "Sarpras", 1, ""],
+["05.08.10", "Pemeliharaan Perlengkapan Daya dan Jasa Sekolah (instalasi air, listrik, internet, termasuk genset/panel surya)", 3, 9, "Sarpras", 1, ""],
+["05.08.11", "Pengadaan seragam untuk peserta didik, pendidik, dan tenaga kependidikan yang menjadi inventaris sekolah", 3, 9, "Sarpras", 1, ""],
+["05.08.12", "Tindakan tanggap darurat dampak bencana (tidak termasuk perbaikan setelah lewat tanggap darurat)", 3, 9, "Sarpras", 1, ""],
+["05.09.01", "Pengadaan Komputer Desktop/Work-station untuk Pembelajaran, Administrasi dan Perpustakaan", 3, 10, "Sarpras", 1, ""],
+["05.09.02", "Pengadaan Komputer Laptop, Notebook untuk Pembelajaran, Administrasi dan Perpustakaan", 3, 10, "Sarpras", 1, ""],
+["05.09.04", "Pengadaan Printer, Printer+Scanner, dan Scanner", 3, 10, "Sarpras", 1, ""],
+["05.09.05", "Pengadaan Proyektor, Layar Proyektor, dan Layar LCD/LED >= 32\"", 3, 10, "Sarpras", 1, ""],
+["06.05.01", "Penyusunan perencanaan program satuan pendidikan (Visi Misi Sekolah, RKJM, RKT, RKAS)", 4, 6, "Pengelolaan", 1, ""],
+["06.05.02", "Pengembangan dan Pelaksanaan Program Kerja Kepala Sekolah", 4, 6, "Pengelolaan", 1, ""],
+["06.05.03", "Pendataan Dapodik", 4, 6, "Pengelolaan", 1, ""],
+["06.05.04", "Pelaksanaan Monitoring Program/Kegiatan Sekolah", 4, 6, "Pengelolaan", 1, ""],
+["06.05.05", "Pelaksanaan Supervisi Administrasi Tata Usaha", 4, 6, "Pengelolaan", 1, ""],
+["06.05.06", "Konsumsi Rapat Kedinasan dan Tamu Sekolah (diluar kegiatan lain)", 4, 6, "Pengelolaan", 1, ""],
+["06.05.07", "Pengadaan Bahan Pembelajaran dan Praktik (termasuk Kejuruan/Bengkel)", 4, 6, "Pengelolaan", 1, ""],
+["06.05.08", "Pembelian Bahan Habis Pakai untuk mendukung pembelajaran dan administrasi sekolah (termasuk ATK, Tinta Printer, Kabel Ekstension, dsb)", 4, 6, "Pengelolaan", 1, ""],
+["06.05.09", "Pembelian bahan habis pakai/alat penunjang kebersihan dan sanitasi sekolah", 4, 6, "Pengelolaan", 1, ""],
+["06.05.10", "Pembelian Bahan Habis Pakai (termasuk Suku Cadang Alat) untuk Kegiatan Rumah Tangga Sekolah", 4, 6, "Pengelolaan", 1, ""],
+["06.05.11", "Pengelolaan dan operasional rutin sekolah dalam pembelajaran jarak jauh", 4, 6, "Pengelolaan", 1, ""],
+["06.05.12", "Pengembangan dan pemeliharaan Website Sekolah (termasuk media sosial sekolah)", 4, 6, "Pengelolaan", 1, ""],
+["06.05.13", "Pengembangan Sistem Informasi untuk menunjang Manajemen Sekolah", 4, 6, "Pengelolaan", 1, ""],
+["06.05.14", "Transportasi atau perjalanan dinas dalam rangka koordinasi dan pelaporan ke Dinas Pendidikan", 4, 6, "Pengelolaan", 1, ""],
+["06.06.01", "Kegiatan kerjasama dengan sekolah bertaraf internasional untuk peningkatan kompetensi guru", 4, 2, "Pengelolaan", 1, ""],
+["06.07.01", "Pembayaran daya listrik", 4, 11, "Pengelolaan", 1, ""],
+["06.07.02", "Penambahan daya listrik", 4, 11, "Pengelolaan", 1, ""],
+["06.07.03", "Pembayaran langganan air", 4, 11, "Pengelolaan", 1, ""],
+["06.07.04", "Pembayaran biaya telepon", 4, 11, "Pengelolaan", 1, ""],
+["06.07.05", "Pembayaran jasa internet", 4, 11, "Pengelolaan", 1, ""],
+["06.07.06", "Penambahan daya internet", 4, 11, "Pengelolaan", 1, ""],
+["06.07.07", "Pembelian Bahan Bakar Minyak/Gas untuk keperluan pembelajaran/RT Sekolah", 4, 11, "Pengelolaan", 1, ""],
+["06.07.08", "Pembayaran Retribusi keamanan dan sampah", 4, 11, "Pengelolaan", 1, ""],
+["06.07.09", "Pembayaran langganan koran dan majalah", 4, 11, "Pengelolaan", 1, ""],
+["06.07.10", "Sewa genset", 4, 11, "Pengelolaan", 1, ""],
+["06.07.12", "Belanja Sewa Rumah/Gedung/Gudang/Parkir/tanah (diluar bangunan utama sekolah, kecuali untuk Sekolah Swasta)", 4, 11, "Pengelolaan", 1, ""],
+["07.05.01", "Bea materai, administrasi bank", 5, 6, "Pembiayaan", 1, ""],
+["07.05.02", "Penggandaan laporan dan/atau surat-menyurat", 5, 6, "Pembiayaan", 1, ""],
+["07.05.03", "Penyelenggaraan sosialisasi dan pelaporan program, kegiatan hasil-hasil, dan pengelolaan keuangan sekolah", 5, 6, "Pembiayaan", 1, ""],
+["07.05.04", "Penyelenggaraan kegiatan inventarisasi dan pendokumentasian nilai aset semua sarpras sekolah pada tahun berjalan", 5, 6, "Pembiayaan", 1, ""],
+["07.05.05", "Penggalangan, pengelolaan dan pelaporan pendanaan dari pihak ketiga (masyarakat umum, dunia industri, dan CSR)", 5, 6, "Pembiayaan", 1, ""],
+["07.05.06", "Perjalanan dinas dalam rangka mengambil dana BOS di Bank (untuk sekolah terpencil)", 5, 6, "Pembiayaan", 1, ""],
+["07.10.01", "Kegiatan pemagangan guru dan/atau Peserta Didik di industri", 5, 7, "Pembiayaan", 0, ""],
+["07.10.02", "Penyelenggaraan praktik kerja industri atau lapangan bagi Peserta Didik SMK atau SMALB", 5, 7, "", 0, ""],
+["07.10.03", "Penyelenggaraan kegiatan uji kompetensi kemampuan bahasa asing (termasuk bahasa inggris)", 5, 7, "Pembiayaan", 0, ""],
+["07.10.04", "Penyelenggaraan Lembaga Sertifikasi Profesi Pihak Pertama", 5, 7, "Pembiayaan", 0, ""],
+["07.10.05", "Penyelenggaraan kegiatan uji kompetensi keahlian, sertifikasi kejuruan Peserta Didik SMK atau SMALB", 5, 7, "Pembiayaan", 0, ""],
+["07.11.01", "Pengembangan Pembelajaran Teaching Factory", 5, 7, "", 0, ""],
+["07.11.02", "Penyelenggaraan Kegiatan Sertifikasi Kompetensi Peserta Didik", 5, 4, "", 0, ""],
+["07.12.01", "Pembayaran honor Guru/Pendidik", 5, 12, "Pembiayaan", 1, "Memunculkan data PTK dengan tipe guru"],
+["07.12.02", "Pembayaran honor Tenaga Kependidikan (selain pendidik)", 5, 12, "Pembiayaan", 1, ""],
+["07.12.03", "Pembayaran Honor tenaga administrasi", 5, 12, "Pembiayaan", 1, "Memunculkan data PTK dengan tipe tenaga perpustakaan"],
+["07.12.04", "Pembayaran honor Tenaga Penunjang atau pelaksana", 5, 12, "Pembiayaan", 1, "Memunculkan data PTK dengan tipe Penjaga kebun/keamanan sekolah (hanya berlaku untuk jenjang Kesetaraan)"],
+["08.03.01", "Seleksi Siswa Program Bilingual", 6, 1, "Penilaian", 1, ""],
+["08.03.02", "Seleksi Peserta Didik Program Kelas Akselerasi", 6, 1, "Penilaian", 1, ""],
+["08.04.01", "Persiapan, uji coba, simulasi, dan pelaksanaan Asesmen Nasional", 6, 5, "Penilaian", 1, ""],
+["08.04.02", "Penyiapan dan Pelaksanaan Asesmen di Awal Pembelajaran", 6, 5, "", 1, ""],
+["08.04.03", "Penyusunan kisi-kisi dan penyusunan soal penilaian formatif (ulangan harian)", 6, 5, "Penilaian", 1, ""],
+["08.04.04", "Pelaksanaan penilaian formatif (ulangan harian)", 6, 5, "Penilaian", 1, ""],
+["08.04.05", "Penyusunan kisi-kisi dan penyusunan soal penilaian sumatif (ulangan tengah semester/akhir semester/kenaikan kelas)", 6, 5, "Penilaian", 1, ""],
+["08.04.06", "Pelaksanaan penilaian sumatif (ulangan tengah semester/akhir semester/kenaikan kelas)", 6, 5, "Penilaian", 1, ""],
+["08.04.07", "Penyusunan Kisi-Kisi dan Penyusunan Soal Penilaian/Asesmen Sekolah (Akhir Sekolah)", 6, 5, "Penilaian", 1, ""],
+["08.04.08", "Penyiapan, Uji Coba, dan Pelaksanaan Penilaian/Asesmen Sekolah (Akhir Sekolah) - Termasuk Asesmen Sekolah Berbasis Komputer", 6, 5, "Penilaian", 1, ""],
+["08.04.09", "Penyusunan Kriteria Kenaikan Kelas", 6, 5, "Penilaian", 1, ""],
+["08.04.10", "Penyusunan Kompetensi Ketuntasan Minimal", 6, 5, "Penilaian", 1, ""],
+["08.04.11", "Pengembangan Perangkat Asesmen Kejuruan", 6, 5, "", 1, ""],
+["08.06.01", "Fasilitasi pengembangan kompetensi guru melalui diseminasi PSP (IHT, Pelatihan, Penugasan, Pengembangan Portofolio, Pelaksanaan P5, dan Workshop)", 6, 2, "Penilaian", 1, ""]
+];
+
+const kodeArkasBaris = i => { const [kode, uraian, ip, is, snp, cocok, catatan] = ARKAS_KODE[i]; return { kode, uraian, program: ARKAS_PROGRAM[ip], sub: ARKAS_SUB[is], kode_program: kode.slice(0, 2), kode_sub: kode.slice(0, 5), snp, cocok, catatan }; };
+const isiKodeArkas = i => { const k = kodeArkasBaris(i); return { kode_program: k.kode_program, program: k.program, kode_sub: k.kode_sub, sub_program: k.sub, kode_kegiatan: k.kode }; };
+const normTeks = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Nama kegiatan ARKAS (mis. dari rekomendasi Rapor) yang sama persis dengan uraian di daftar -> indeks kodenya, atau -1.
+const cariKodeArkas = nama => { const n = normTeks(nama); return n ? ARKAS_KODE.findIndex(r => normTeks(r[1]) === n) : -1; };
+
+// Pemilih kode di formulir Tambah/Ubah belanja: cari, pilih, lalu kolom kode & program terisi otomatis.
+function pasangPemilihKode() {
+  const kolom = $('#f_kode_program')?.parentElement; if (!kolom) return;
+  kolom.insertAdjacentHTML('beforebegin', `<div class="kpick"><label for="f_cari_kode">Pilih kode kegiatan ARKAS</label>
+    <input id="f_cari_kode" type="search" autocomplete="off" placeholder="Cari kode atau nama kegiatan, mis. 02.02.01 atau perpustakaan">
+    <select id="f_pilih_kode" size="7" aria-label="Daftar kode kegiatan ARKAS"></select>
+    <small id="f_kode_info" class="mut">Memilih kode mengisi Kode program, Program, Kode sub program, Sub program, dan Kode kegiatan secara otomatis.</small></div>`);
+  const cari = $('#f_cari_kode'), pilih = $('#f_pilih_kode'), info = $('#f_kode_info'), kg = $('#f_kegiatan_arkas');
+  const terpilih = () => { const kk = $('#f_kode_kegiatan').value.trim(), pr = $('#f_program').value.trim(); if (!kk) return -1; const i = ARKAS_KODE.findIndex(r => r[0] === kk && ARKAS_PROGRAM[r[2]] === pr); return i >= 0 ? i : ARKAS_KODE.findIndex(r => r[0] === kk); };
+  const gambar = teks => {
+    const tok = normTeks(teks).split(' ').filter(Boolean), sel = terpilih(), q = String(teks || '').trim();
+    // Isian berupa angka/titik dicari sebagai awalan kode (02.02 / 0202); selain itu dicari per kata
+    const kodeQ = /^[\d.\s]+$/.test(q) ? q.replace(/[^\d]/g, '') : null;
+    const hasil = ARKAS_KODE.map((r, i) => i).filter(i => { const r = ARKAS_KODE[i];
+      if (kodeQ !== null) return r[0].replace(/\./g, '').startsWith(kodeQ);
+      const isi = normTeks(`${r[1]} ${ARKAS_SUB[r[3]]} ${ARKAS_PROGRAM[r[2]]}`); return tok.every(t => isi.includes(t)); });
+    const grup = new Map();
+    hasil.forEach(i => { const r = ARKAS_KODE[i], g = `${r[0].slice(0, 5)}|${r[3]}|${r[2]}`; if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); });
+    pilih.innerHTML = hasil.length ? [...grup.values()].map(list => { const r = ARKAS_KODE[list[0]];
+      return `<optgroup label="${esc(`${r[0].slice(0, 5)} ${ARKAS_SUB[r[3]] || '-'} \u00b7 ${ARKAS_PROGRAM[r[2]]}`)}">${list.map(i => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(`${ARKAS_KODE[i][0]} \u00b7 ${ARKAS_KODE[i][1]}${ARKAS_KODE[i][5] ? '' : ' (varian)'}`)}</option>`).join('')}</optgroup>`; }).join('')
+      : '<option disabled>Tidak ada kode yang cocok dengan pencarian</option>';
+    return hasil.length;
+  };
+  const tampilInfo = i => { if (i < 0) return; const k = kodeArkasBaris(i); info.textContent = `Terpilih ${k.kode} \u00b7 ${k.uraian}. SNP: ${k.snp || '-'}${k.cocok ? '' : ' \u00b7 varian, tidak ada di referensi SD 2026'}${k.catatan ? ' \u00b7 Catatan: ' + k.catatan : ''}`; };
+  const pakai = i => { Object.entries(isiKodeArkas(i)).forEach(([f, v]) => { const el = $('#f_' + f); if (el) el.value = v; }); tampilInfo(i); };
+  pilih.onchange = () => { const i = Number(pilih.value); if (ARKAS_KODE[i]) pakai(i); };
+  cari.oninput = () => gambar(cari.value);
+  // Kegiatan ARKAS diganti: isi kode otomatis bila namanya sama persis dengan uraian di daftar dan kode belum diisi
+  kg?.addEventListener('change', () => { if ($('#f_kode_kegiatan').value.trim()) return; const i = cariKodeArkas(kg.value); if (i >= 0) { pakai(i); cari.value = ''; gambar(''); } });
+  const awal = terpilih();
+  if (awal >= 0) { gambar(''); tampilInfo(awal); return; }
+  const cocok = cariKodeArkas(kg?.value);
+  if (cocok >= 0) { pakai(cocok); gambar(''); return; }
+  // Belum ada kode: saring daftar memakai nama kegiatan ARKAS bila ada yang mirip
+  if (kg?.value && gambar(kg.value)) cari.value = kg.value; else gambar('');
 }
 
 
@@ -806,7 +1017,8 @@ const FORMS = {
     modal(x.id ? 'Ubah belanja' : 'Tambah belanja', [['rkt','Kegiatan RKT','select',cur.id,list.map(r => [r.id, label(r)])],['kegiatan_arkas','Kegiatan ARKAS','select',x.kegiatan_arkas || opsi(cur)[0],opsi(cur)],['uraian','Uraian barang/jasa','text',x.uraian],['bulan','Bulan dianggarkan','select',x.bulan || 'Januari',BULAN],['jumlah','Jumlah','number',x.jumlah ?? 1],['satuan','Satuan','text',x.satuan],['harga','Harga satuan (Rp)','number',x.harga ?? 0],['sumber_dana','Sumber dana','select',x.sumber_dana || 'BOS Reguler',['BOS Reguler','APBD II','Sumbangan Orang Tua']],['kode_program','Kode program','text',x.kode_program],['program','Program (SNP)','text',x.program],['kode_sub','Kode sub program','text',x.kode_sub],['sub_program','Sub program','text',x.sub_program],['kode_kegiatan','Kode kegiatan','text',x.kode_kegiatan]],
       v => { const r = list.find(r => r.id === v.rkt) || cur, j = Number(v.jumlah) || 0, h = Number(v.harga) || 0;
         return save('arkas', [{ sumber_dana:v.sumber_dana, kode_program:v.kode_program, program:v.program, kode_sub:v.kode_sub, sub_program:v.sub_program, kode_kegiatan:v.kode_kegiatan, id:x.id || uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:v.kegiatan_arkas, uraian:v.uraian, bulan:v.bulan, jumlah:j, satuan:v.satuan, harga:h, total:Math.round(j*h*100)/100 }]); });
-    const sel = $('#f_rkt'); sel.onchange = () => { const r = list.find(r => r.id === sel.value); $('#f_kegiatan_arkas').innerHTML = opsi(r).map(o => `<option>${esc(o)}</option>`).join(''); };
+    const sel = $('#f_rkt'); sel.onchange = () => { const r = list.find(r => r.id === sel.value); $('#f_kegiatan_arkas').innerHTML = opsi(r).map(o => `<option>${esc(o)}</option>`).join(''); $('#f_kegiatan_arkas').dispatchEvent(new Event('change')); };
+    pasangPemilihKode();
   }
 };
 async function addRKT(list) { let n = rkts().length; const have = new Set(rkts().map(r => r.identifikasi+'|'+r.akar)); const rows = list.filter(Boolean).filter(r => !have.has(r.identifikasi+'|'+r.akar)).map(r => rktFrom(r, n++)); await save('rkt', rows); toast(rows.length ? rows.length + ' kegiatan ditambahkan ke RKT' : 'Sudah ada di RKT'); }
@@ -1617,7 +1829,7 @@ function dataPreview() {
       { id:t2, sekolah_id:s1, tahun:2026, urut:1, rekomendasi_id:k2, identifikasi:'A.2 Kemampuan Numerasi', akar:'D.1.3 Pembelajaran numerasi belum kontekstual', kegiatan:'Pelatihan guru tentang pembelajaran numerasi kontekstual', inspirasi:'Pelatihan guru tentang pembelajaran numerasi kontekstual', implementasi:'Komunitas belajar guru matematika setiap bulan', sasaran:'Guru matematika', pic:'Wakasek Kurikulum', waktu:'Agustus 2025', sumber_daya:'Guru inti', berbiaya:'Tidak', kegiatan_arkas:'' }
     ],
     arkas: [
-      { id:'pv-arkas-1', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pengembangan perpustakaan', uraian:'Buku bacaan nonteks', bulan:'Agustus', jumlah:100, satuan:'Eksemplar', harga:45000, total:4500000, sumber_dana:'BOS Reguler', kode_program:'05', program:'Pengembangan Standar Sarana dan Prasarana', kode_sub:'05.02', sub_program:'Pengadaan buku', kode_kegiatan:'05.02.01' },
+      { id:'pv-arkas-1', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pengembangan perpustakaan', uraian:'Buku bacaan nonteks', bulan:'Agustus', jumlah:100, satuan:'Eksemplar', harga:45000, total:4500000, sumber_dana:'BOS Reguler', kode_program:'02', program:'Pengembangan Standar Isi', kode_sub:'02.02', sub_program:'Pengembangan Perpustakaan', kode_kegiatan:'02.02.01' },
       { id:'pv-arkas-2', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pelaksanaan kegiatan literasi', uraian:'ATK dan bahan kegiatan', bulan:'September', jumlah:1, satuan:'Paket', harga:750000, total:750000, sumber_dana:'BOS Reguler', kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'' }
     ]
   };
