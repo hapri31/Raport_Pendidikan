@@ -15,6 +15,7 @@
  position:fixed;inset:0;z-index:999999;overflow:auto;color:var(--ink);font:13px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;
  background:radial-gradient(900px 520px at 8% -6%,rgba(91,75,255,.13),transparent 60%),radial-gradient(760px 520px at 102% 12%,rgba(250,180,190,.20),transparent 60%),radial-gradient(800px 560px at 60% 110%,rgba(120,200,200,.16),transparent 60%),var(--bg);background-attachment:fixed}
 #sk *{box-sizing:border-box;margin:0;padding:0}
+#sk [hidden]{display:none!important}
 #sk h1{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em}#sk h2{font-size:15px;font-weight:700}#sk h3{font-size:13px;font-weight:700}
 #sk small,#sk .mut{color:var(--mut);font-size:11px}
 #sk a{color:var(--pri)}
@@ -292,14 +293,15 @@ const I = {
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
 const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
-  ['daftar','Data Sekolah','city',1],['pengguna','Pengguna','users',1],['cadangan','Cadangan & Migrasi','db',1]];
+  ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
+  ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
 
 /* ===== STATE ===== */
 const TABLES = ['sekolah','rapor','indikator','rekomendasi','benahi','rkjm','rkt','arkas'];
 const kosongkan = () => Object.fromEntries(TABLES.map(t => [t, []]));
 const COLS = {
-  sekolah: ['id','npsn','nama','alamat','kepala','nip_kepala','komite','tim','pagu_bos','logo','dok'],
+  sekolah: ['id','npsn','nama','alamat','kepala','nip_kepala','komite','tim','pagu_bos','logo','dok','gugus_id'],
   rapor: ['id','sekolah_id','tahun','nama_file'],
   indikator: ['id','sekolah_id','rapor_id','urut','kode','nama','capaian','skor','skor_lalu','perubahan'],
   rekomendasi: ['id','sekolah_id','rapor_id','urut','identifikasi','capaian','skor','akar_utama','akar','kegiatan','inspirasi','kegiatan_arkas','prioritas'],
@@ -311,18 +313,20 @@ const COLS = {
 // Kolom angka / boolean (lainnya disimpan sebagai teks, sesuai skema SQL)
 const ANGKA = new Set(['tahun','urut','awal','pagu_bos','jumlah','harga','total']);
 const ANGKA_NULL = new Set(['baseline','target1','target2','target3','target4']);
-const UUID_NULL = new Set(['rekomendasi_id']);
+const UUID_NULL = new Set(['rekomendasi_id','gugus_id']);
 let D = kosongkan();            // data sekolah aktif
 let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
 let me = null;                  // pengguna yang sedang login
 let SID = null;                 // id sekolah aktif
-let daftarSekolah = [], daftarPengguna = [];
+let daftarSekolah = [], daftarPengguna = [], daftarGugus = [], ringkasGugus = {};
 let page = 'dashboard', tahunRapor = null, q = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
 let sb = null, TOKEN = '';
 const KTOKEN = 'sipbd-token', KSEKOLAH = 'sipbd-sekolah-aktif';
 const isAdmin = () => me?.peran === 'admin';
-const canEdit = () => !!me && me.peran !== 'viewer';
-const PERAN = { admin:'Admin', operator:'Operator', viewer:'Viewer (baca saja)' };
+const isPengawas = () => me?.peran === 'pengawas';
+const canEdit = () => ['admin','operator'].includes(me?.peran);
+const bolehMenu = m => !m[3] || m[3] === me?.peran;
+const PERAN = { admin:'Admin', operator:'Operator', viewer:'Viewer (baca saja)', pengawas:'Pengawas (baca saja)' };
 
 /* ===== PUSTAKA EXCEL (dimuat dari CDN saat dibutuhkan) ===== */
 let janjiXLSX = null;
@@ -422,7 +426,7 @@ async function muatSekolah(id) {
   if (!D.sekolah.length) { SID = null; D = kosongkan(); throw Object.assign(new Error('Data sekolah tidak ditemukan atau sesi sudah berakhir.'), { sesi: true }); }
   D.sekolah[0].dok ||= {};
   SID = id;
-  if (isAdmin()) simpanLokal(KSEKOLAH, id);
+  if (isAdmin() || isPengawas()) simpanLokal(KSEKOLAH, id);
 }
 
 function pasangLokal(S, t, r) {
@@ -445,7 +449,7 @@ function hapusLokal(S, t, ids) {
 async function save(t, rows) {
   if (!rows.length) return;
   rows = rows.map(r => t === 'sekolah' ? { ...r } : { ...r, sekolah_id: r.sekolah_id || SID });
-  if (t === 'sekolah' && !isAdmin()) rows = rows.map(r => { const lama = D.sekolah.find(x => x.id === r.id) || {}; return { ...r, nama: lama.nama ?? '', npsn: lama.npsn ?? '' }; });
+  if (t === 'sekolah' && !isAdmin()) rows = rows.map(r => { const lama = D.sekolah.find(x => x.id === r.id) || {}; return { ...r, nama: lama.nama ?? '', npsn: lama.npsn ?? '', gugus_id: lama.gugus_id ?? null }; });
   if (IS_PREVIEW) rows.forEach(r => pasangLokal(MEM, t, { ...r, ...pick(t, r) }));
   else if (t === 'sekolah') {
     for (const r of rows) {
@@ -470,19 +474,44 @@ async function remove(t, ids) {
 }
 
 /* ===== DATA ADMIN (daftar sekolah & pengguna) ===== */
-const KOLOM_DAFTAR = 'id,npsn,nama,alamat,kepala,dok';
+const KOLOM_DAFTAR = 'id,npsn,nama,alamat,kepala,dok,gugus_id';
 async function muatDaftar() {
-  if (!isAdmin()) return;
+  if (!isAdmin() && !isPengawas()) return;
+  const urut = (a, b) => String(a.nama || a.username).localeCompare(String(b.nama || b.username));
   if (IS_PREVIEW) {
-    daftarSekolah = MEM.sekolah.map(s => structuredClone(s)).sort((a,b) => a.nama.localeCompare(b.nama));
-    daftarPengguna = MEM.pengguna.map(({ password, ...p }) => ({ ...p })).sort((a,b) => a.username.localeCompare(b.username));
+    daftarGugus = MEM.gugus.map(g => structuredClone(g)).filter(g => isAdmin() || g.id === me.gugus_id).sort(urut);
+    daftarSekolah = MEM.sekolah.filter(s => isAdmin() || s.gugus_id === me.gugus_id).map(s => structuredClone(s)).sort(urut);
+    daftarPengguna = isAdmin() ? MEM.pengguna.map(({ password, ...p }) => ({ ...p })).sort(urut) : [];
+    if (isPengawas()) { const ids = new Set(daftarSekolah.map(s => s.id)), f = t => MEM[t].filter(r => ids.has(r.sekolah_id)); ringkasGugus = hitungRingkas(f('rapor'), f('benahi'), f('rkt'), f('arkas')); }
     return;
   }
-  const [s, p] = await Promise.all([
+  const [s, g] = await Promise.all([
     ambilSemua(() => sb.from('sekolah').select(KOLOM_DAFTAR).order('nama').order('id')),
-    ambilSemua(() => sb.from('pengguna').select('id,sekolah_id,username,nama,peran,aktif,created_at').order('username').order('id'))
+    ambilSemua(() => sb.from('gugus').select('id,nama,kecamatan,kabupaten').order('nama').order('id'))
   ]);
-  daftarSekolah = s; daftarPengguna = p;
+  daftarSekolah = s; daftarGugus = g;
+  if (isAdmin()) daftarPengguna = await ambilSemua(() => sb.from('pengguna').select('id,sekolah_id,gugus_id,username,nama,peran,aktif,created_at').order('username').order('id'));
+  if (isPengawas()) {
+    const [rap, ben, rk, ark] = await Promise.all([
+      ambilSemua(() => sb.from('rapor').select('id,sekolah_id,tahun').order('id')),
+      ambilSemua(() => sb.from('benahi').select('id,sekolah_id,awal').order('id')),
+      ambilSemua(() => sb.from('rkt').select('id,sekolah_id,tahun').order('id')),
+      ambilSemua(() => sb.from('arkas').select('id,sekolah_id,rkt_id,total').order('id'))
+    ]);
+    ringkasGugus = hitungRingkas(rap, ben, rk, ark);
+  }
+}
+// Ringkasan kemajuan perencanaan tiap sekolah binaan (untuk pengawas)
+function hitungRingkas(rap, ben, rk, ark) {
+  const out = {};
+  daftarSekolah.forEach(s => {
+    const tahun = Math.max(0, ...rap.filter(r => r.sekolah_id === s.id).map(r => Number(r.tahun)));
+    const th = tahun ? tahun + 1 : null, rkt = rk.filter(r => r.sekolah_id === s.id && Number(r.tahun) === th), ids = new Set(rkt.map(r => r.id));
+    const benahi = ben.filter(r => r.sekolah_id === s.id && Number(r.awal) === th).length, anggaran = ark.filter(a => ids.has(a.rkt_id)).reduce((x, a) => x + Number(a.total || 0), 0);
+    const status = !tahun ? ['Belum unggah rapor','bad'] : !benahi ? ['Benahi belum disusun','mid'] : !rkt.length ? ['RKT belum disusun','mid'] : !anggaran ? ['ARKAS belum diisi','mid'] : ['Lengkap','ok'];
+    out[s.id] = { tahun, th, benahi, rkt: rkt.length, anggaran, status };
+  });
+  return out;
 }
 
 const TEKS = {"pengantar":[["p","Puji syukur kita panjatkan kepada Tuhan Yang Maha Esa karena atas penyertaannya tim dapat menyelesaikan dokumen perencanaan sekolah berbasis data rapor pendidikan."],["p","Dalam Peraturan Pemerintah Nomor 57 tahun 2021 tentang Standar Nasional Pendidikan, dalam pasal 27 ayat (2) disebutkan bahwa perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan pada pendidikan anak usia dini dan jenjang pendidikan dasar dan menengah menerapkan manajemen berbasis sekolah yang ditunjukkan dengan kemandirian, kemitraan, partisipasi, keterbukaan, dan akuntabilitas. Hal ini menunjukkan bahwa setiap sekolah memiliki kewajiban untuk melakukan perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan dengan menerapkan manajemen berbasis sekolah dan menjadi budaya kerja sekolah."],["p","Perencanaan kegiatan pendidikan bertujuan untuk peningkatan kualitas proses dan hasil belajar secara berkelanjutan berdasarkan evaluasi diri sekolah berdasarkan rapor pendidikan, yang dituangkan dalam rencana kerja jangka menengah untuk jangka waktu 4 tahun, dan dijabarkan secara rinci dalam rencana kerja jangka pendek atau rencana kerja tahunan."],["p","Dokumen ini diharapkan dapat menjadi pedoman dalam pelaksanaan kegiatan sekolah dan sekaligus sebagai bahan menyusun indikator dalam pengawasan kegiatan sekolah."]],"pengantar2":[["p","Kami menyadari dokumen yang kami susun ini masih banyak kekurangan dan kesalahan, oleh karena itu, kami sangat mengharapkan kritik, saran, masukan dan koreksi atas dokumen ini, untuk menjadi bahan penyempurnaan dokumen ini."]],"rasional":[["p","Perencanaan Berbasis Data adalah perencanaan yang dilakukan oleh satuan pendidikan, program pendidikan, lembaga pendidikan, maupun pemerintah daerah yang didasarkan pada data Rapor Pendidikan. Perencanaan berbasis data bertujuan untuk mencapai peningkatan dan perbaikan mutu pendidikan yang berkesinambungan."],["p","Perencanaan berbasis data sebelumnya telah dilakukan yaitu menggunakan data rapor mutu, akan tetapi program dan kegiatan belum berdampak kepada peningkatan mutu disebabkan perencanaan belum berbasis data sesuai dengan masalah yang dihadapi. Hal itu disebabkan data atau laporan yang tidak valid, analisis tidak sampai ke akar masalah, perencanaan tidak berdampak pada peningkatan mutu, kegiatan dan pengadaan tidak berdampak pada peningkatan mutu, dan dampak kegiatan tidak dievaluasi. Perencanaan Berbasis Data bertujuan memberikan perbaikan pembelanjaan anggaran yang efektif dan akuntabel sesuai dengan kebutuhan Dinas Pendidikan maupun Satuan Pendidikan."],["p","Satuan Pendidikan dan Pemerintah Daerah dapat melakukan refleksi diri dengan menganalisis data dalam Rapor Pendidikan, mengidentifikasi akar masalah, dan menyusun rencana kegiatan dalam RKAS atau RKPD untuk meningkatkan kualitas Pendidikan. Data yang digunakan dalam Perencanaan Berbasis Data berasal dari data Rapor Pendidikan. Rapor Pendidikan adalah platform yang menyediakan data laporan hasil evaluasi sistem pendidikan sebagai penyempurnaan rapor mutu sebelumnya. Kebijakan evaluasi sistem pendidikan yang baru lebih menekankan pada orientasi terhadap mutu pendidikan dan sistem yang terintegrasi."],["p","Rapor Pendidikan dapat dijadikan sebagai:"],["li","Referensi utama sebagai dasar analisis, perencanaan, dan tindak lanjut peningkatan kualitas pendidikan"],["li","Satu-satunya platform untuk melihat hasil Asesmen Nasional"],["li","Sumber data yang objektif dan andal di mana laporan disajikan secara otomatis dan terintegrasi"],["li","Instrumen pengukuran untuk evaluasi sistem pendidikan secara keseluruhan baik untuk evaluasi internal maupun eksternal"],["li","Alat ukur yang berorientasi pada mutu dan pemerataan hasil belajar (output),"],["li","Platform penyajian data yang terpusat, sehingga satuan pendidikan tidak perlu menggunakan beragam aplikasi sehingga diharapkan dapat meringankan beban administrasi"]],"dasar":[["n","Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan"],["h","Pasal 28"],["li","Perencanaan kegiatan Pendidikan bertujuan untuk peningkatan kualitas proses dan hasil belajar secara berkelanjutan berdasarkan evaluasi diri Satuan Pendidikan."],["li","Perencanaan kegiatan Pendidikan dituangkan dalam rencana kerja jangka pendek dan rencana kerja jangka menengah"],["h","Pasal 48"],["p","Evaluasi sistem Pendidikan oleh Pemerintah Daerah sebagaimana dimaksud pada ayat (1) dilaksanakan terhadap:"],["li","a. pendidikan anak usia dini; dan b. pendidikan dasar dan menengah."],["li","Evaluasi sistem Pendidikan oleh Pemerintah Daerah sebagaimana dimaksud pada ayat (1) bertujuan untuk perluasan akses dan peningkatan mutu layanan Pendidikan daerah sesuai kebutuhan Satuan Pendidikan dan program Pendidikan."],["n","Peraturan Menteri Pendidikan, Kebudayaan, Riset, Dan Teknologi Republik Indonesia Nomor 9 Tahun 2022 Tentang Evaluasi Sistem"],["n","Pendidikan Oleh Pemerintah Pusat Dan Pemerintah Daerah Terhadap Pendidikan Anak Usia Dini, Pendidikan Dasar, Dan Pendidikan Menengah"],["h","Pasal 24"],["li","Evaluasi Sistem Pendidikan oleh Pemerintah Daerah berdasarkan profil pendidikan daerah."],["li","Evaluasi sistem Pendidikan oleh Pemerintah Daerah dilaksanakan terhadap: a. pendidikan anak usia dini; dan b. pendidikan dasar dan menengah"],["h","Pasal 26"],["p","Hasil Evaluasi Sistem Pendidikan oleh Pemerintah Daerah dimanfaatkan oleh Pemerintah Daerah sebagai bahan untuk melakukan penyesuaian kebijakan dan perencanaan program dalam rangka peningkatan akses, mutu, relevansi, dan tata kelola penyelenggaraan pendidikan sesuai dengan kewenangannya"],["h","Pasal 28"],["p","Hasil Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah dimanfaatkan oleh Satuan Pendidikan untuk:"],["li","mengidentifikasi masalah pendidikan yang perlu mendapatkan prioritas berdasarkan indikator dalam profil Satuan Pendidikan atau profil program pendidikan kesetaraan;"],["li","mendalami hasil identifikasi masalah pendidikan untuk menemukan akar masalah dan merumuskan langkah perbaikan; dan"],["li","melakukan perencanaan program untuk mengatasi akar masalah"]],"bab2":[["p","Di dalam rapor pendidikan untuk satuan pendidikan terdapat 4 dimensi yaitu :"],["n","Dimensi A Mutu dan Relevansi Hasil Belajar Murid, dengan indikator level 1 nya :"],["li","Kemampuan Literasi"],["li","Kemampuan Numerasi"],["li","A.3 Karakter"],["n","Dimensi D Mutu dan Relevansi Pembelajaran, dengan indikator level 1 nya :"],["li","Kualitas Pembelajaran"],["li","Refleksi dan Perbaikan Pembelajaran oleh Guru"],["li","Kepemimpinan Instruksional"],["li","Iklim Keamanan Sekolah"],["li","D.6 Iklim Kesetaraan Gender"],["li","D.8 Iklim Kebinekaan"],["li","D.10 Iklim Inklusivitas"],["n","Dimensi E Pengelolaan Sekolah yang Partisipatif, Transparan, dan Akuntabel, dengan indikator level 1 nya :"],["li","E.1 Partisipasi Warga Sekolah"],["li","E.2.Proporsi Pemanfaatan Sumber Daya Sekolah untuk Peningkatan Mutu"],["li","E.3 Pemanfaatan TIK untuk Pengelolaan Anggaran"],["li","E.5 Program dan Kebijakan Sekolah"],["n","Dimensi C Kompetensi dan Kinerja PTK"],["li","Proporsi PTK bersertifikat"],["li","Proporsi PTK penggerak"],["li","Pengalaman Pelatihan PTK"],["p","Indikator level 1 yang capaiannya rendah menjadi masalah dan akar masalah terdapat dalam level 2. Prioritas rekomendasi pada jenjang SD, SMP dan SMA ada 6 yaitu Kemampuan Literasi, Kemampuan Numerasi, Karakter, Kualitas Pembelajaran, Iklim Keamanan Sekolah, Iklim Kebinekaan."],["p","Untuk mengenali kondisi sekolah yang lebih relevan dan dapat melakukan pembenahan sesuai kebutuhan, yang dilakukan sekolah adalah :"],["li","Mengidentifikasi permasalahan berdasarkan indikator yang ditampilkan di dalam Profil Pendidikan"],["li","Melakukan refleksi capaian, pemerataan, dan proses pembelajaran di satuan pendidikan dan daerah masing-masing untuk menemukan akar masalah"],["li","Melakukan pembenahan melalui perumusan kegiatan dalam bentuk rencana kegiatan dan anggaran satuan pendidikan (BOS dan BOP) dan daerah (APBD) untuk menyelesaikan akar masalah"],["p","Perencanaan Berbasis Data langkah penting dalam merencanakan kegiatan pembenahan mutu pembelajaran yang sesuai dengan kebutuhan masing-masing satuan Pendidikan. Ada 3 cara melakukan perencanaan berbasis data yaitu dengan melakukan eksplorasi dashboard platform Rapor Pendidikan, menggunakan unduhan rekomendasi PBD, menganalisis unduhan Laporan Rapor Pendidikan. Dalam menyusun PBD ini, kami dominan menggunakan cara ke-2 yaitu menggunakan unduhan rekomendasi PBD, dengan mempertimbangkan hasil eksplorasi dashboard platform Rapor Pendidikan dan analisis unduhan Laporan Rapor Pendidikan."],["p","Hasil identifikasi, benahi, dan refleksi dengan menggunakan Rapor Pendidikan tahun {tahun} sebagai berikut :"]],"prinsip":[["p","Prinsip penyusunan visi, misi, dan tujuan sekolah disesuaikan dengan Panduan Pengembangan Kurikulum Operasional Sekolah 2022, dengan konten mengikuti Permendikbudristek Nomor 5 Tahun 2022, khususnya dalam pasal 5 dan 7, dan disesuaikan dengan karakteristik sekolah serta pendapat para pemangku kepentingan."]],"visiIntro":[["p","Kurikulum Operasional Satuan Pendidikan disusun oleh Satuan Pendidikan untuk memungkinkan penyesuaian program pendidikan dengan kebutuhan dan potensi yang ada di sekolah. Sekolah sebagai unit penyelenggara pendidikan juga harus memperhatikan perkembangan dan tantangan masa depan diantaranya adalah: perkembangan ilmu pengetahuan dan teknologi, globalisasi yang memungkinkan sangat cepatnya arus perubahan dan mobilitas antar dan lintas sektor serta tempat, era informasi, pengaruh globalisasi terhadap perubahan perilaku dan moral manusia, berubahnya kesadaran masyarakat dan orang tua terhadap pendidikan, era perdagangan bebas."],["p","Tantangan dan peluang itu harus direspon oleh {sekolah}, sehingga visi sekolah diharapkan sesuai dengan arah perkembangan tersebut. Visi tidak lain merupakan cita-cita moral yang menggambarkan profil sekolah yang diinginkan di masa datang. Adapun visi {sekolah} adalah:"]],"misiIntro":[["p","Berdasarkan visi yang telah dirumuskan, untuk mewujudkannya diperlukan suatu misi berupa kegiatan-kegiatan yang dilaksanakan. Adapun Misi yang dirumuskan berdasar visi adalah sebagai berikut:"]],"tujuanIntro":[["p","Tujuan yang ingin dicapai {sekolah} sebagai bentuk untuk mewujudkan visi sekolah yang telah ditetapkan adalah sebagai berikut:"]],"tujuanSekolah":[["p","Tujuan pendidikan tingkat satuan pendidikan dasar dirumuskan mengacu kepada tujuan umum pendidikan sebagai berikut:"]],"rkjm":[["p","Berdasarkan Visi, Misi, dan Tujuan Sekolah yang disusun berdasarkan Kurikulum Satuan Pendidikan (KSP) dan kekhasan sekolah, serta berdasarkan hal yang harus dibenahi seperti yang telah ditentukan dalam Bab II, maka disusun Rencana Kerja Jangka Menengah untuk rencana kerja 4 (empat) tahun yang akan datang, yaitu tahun ajaran {periode}."],["p","Rencana Kerja Jangka Menengah ( RKJM ) ini disusun dengan mengacu pada Rapor Pendidikan {tahun} yang merupakan satu-satunya sumber data mutu sekolah, serta Kurikulum Satuan Pendidikan (KSP) {sekolah} Tahun Ajaran {ta}."],["p","Dalam tahap menyusun RKJM yang dilakukan adalah mengumpulkan rekomendasi program sesuai nomor/ kelompok benahi ( diambil data dari Bab II ), lalu menyusun perencanaan pelaksanaan dalam tahun pertama hingga tahun keempat. Sehingga dalam kurun waktu 4 (empat) tahun secara bertahap masalah dan akar masalah secara bertahap dapat teratasi. Pada tahun pertama prioritas kegiatan disesuaikan dengan prioritas rekomendasi, dan tahun berikutnya menyelesaikan rekomendasi yang dipilih dalam tahap benahi."]],"rkt":[["p","Rencana Kerja Tahunan ( RKT ) disusun dari rekomendasi program yang dipilih dalam RKJM tahun {periode}, yaitu seluruh program/ kegiatan yang akan dilakukan pada tahun ajaran {ta}. Dari rekomendasi yang dipilih dijabarkan dalam program sesuai SNP, sub program, dan kegiatan sesuai dengan kegiatan dalam ARKAS untuk kegiatan yang akan dibiayai dengan dana BOS dan sumber dana lainnya, dan rencana kerja/ kegiatan sekolah yang tidak ada biayanya."],["p","Jadi RKT terdiri dari rencana kerja/ kegiatan yang ada biayanya dan rencana kerja/ kegiatan yang tidak ada biayanya."],["p","RKT Tahun Ajaran {ta} disusun sebagai berikut :"]],"rkas":[["p","Rencana Kerja dan Anggaran Sekolah disusun berdasarkan RKT yang ada biayanya. Sehingga dalam dokumen PBD ini, untuk memperjelas anggaran, RKAS disusun menjadi 5 ( lima ) macam berdasarkan sumber dana dan prioritas rekomendasi, yaitu :"],["li","RKAS Tahun {ta} yang berisi seluruh Rencana Kerja dari gabungan seluruh sumber dana yang ada di sekolah, tujuannya sebagai pedoman umum pengelolaan keuangan sekolah, yang berisi seluruh kegiatan dan sumber dananya."],["li","RKAS BOS, rencana kerja sekolah yang dibiayai dari sumber dana BOS, sebagai bahan untuk mengisi ARKAS"],["li","RKAS APBD II, rencana kerja sekolah yang dibiayai dengan APBD Pemda {kabupaten}"],["li","RKAS Sumbangan Orang Tua, rencana kerja sekolah yang dibiayai dari hasil penggalangan dana Komite Sekolah"]],"monev1":[["p","Evaluasi Realisasi Pelaksanaan bertujuan untuk mengetahui kesesuaian antara rencana kerja dan pelaksanaan. Dalam monitoring dan evaluasi tahap 1 ini satuan pendidikan dapat melakukan langkah-langkah sebagai berikut:"]],"monev2":[["p","Pencatatan dan dokumentasi perubahan bertujuan untuk mengetahui Bukti-bukti Perubahan. Dalam monitoring dan evaluasi tahap 2 ini satuan pendidikan dapat melakukan langkah-langkah sebagai berikut:"]],"penutup":[["p","Upaya peningkatan mutu dan relevansi hasil belajar perlu diusahakan secara sungguh-sungguh baik di tingkat satuan pendidikan, pemerintah daerah, dan pemerintah pusat. Perubahan paradigma dalam pengelolaan pendidikan perlu dipahami oleh semua pihak. Semua pihak yang terlibat dalam pendidikan harus adaptif terhadap setiap perubahan. Perubahan perencanaan dalam pengelolaan sekolah perlu disikapi secara positif oleh semua pemangku kepentingan, dalam rangka mengejar ketertinggalan mutu dan relevansi hasil belajar. Perencanaan berbasis data profil dan rapor pendidikan beriringan dengan implementasi kurikulum merdeka. Semoga perencanaan berbasis data ini sungguh-sungguh bermanfaat bagi sekolah dalam upaya peningkatan mutu, bukan sebagai dokumen administratif belaka."]],"glosarium":[["h","Perencanaan Berbasis Data (PBD)"],["p","Perencanaan Berbasis Data adalah bentuk pemanfaatan data pada platform Rapor Pendidikan sebagai bentuk intervensi satuan maupun dinas pendidikan maupun pemerintah daerah terhadap mutu dan capaian pendidikannya dan bertujuan untuk mencapai peningkatan serta perbaikan mutu pendidikan yang berkesinambungan"],["h","Rapor Pendidikan"],["p","Rapor pendidikan adalah indikator terpilih dari Profil Pendidikan yang merefleksikan prioritas Kemendikbudristek dan digunakan untuk menilai kinerja daerah dan satuan pendidikan"],["h","Profil Pendidikan"],["p","Profil Pendidikan adalah Laporan Komprehensif mengenai layanan pendidikan mengenai hasil dari Evaluasi Sistem Pendidikan yang digunakan sebagai landasan untuk peningkatan mutu layanan pendidikan dan penetapan Rapor Pendidikan. Profil pendidikan juga dapat dijadikan alat bantu bagi satuan pendidikan dan dinas pendidikan untuk terus bersama memperbaiki kualitas layanan pendidikan dengan Perencanaan Berbasis Data (PBD)"],["h","Identifikasi"],["p","Identifikasi adalah suatu tindakan yang akan dilakukan dengan beberapa proses seperti mencari, menemukan, meneliti, mencatat data serta informasi tentang seseorang atau sesuatu."],["h","Refleksi"],["p","Refleksi adalah kegiatan yang dilakukan dalam proses belajar mengajar dalam bentuk penilaian secara tertulis maupun lisan (umumnya tertulis) oleh guru untuk siswa guna mengeskpresikan kesan konstruktif, harapan, pesan, dan kritik atas pembelajaran yang sudah diterima. Atau secara sederhana bahwa refleksi siswa tentang guru atau dosen sangat mirip dengan apa yang dialami di kelas dari awal pembelajaran hingga akhir."]],"pustaka":[["li","PP No 57 tahun 2021 tentang Standar Nasional Pendidikan"],["li","Permendikbudristek No 09 tahun 2022 tentang Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah terhadap PAUD, Dikdas, dan Dikmen"],["li","Buku Saku Rapor Pendidikan Indonesia untuk Satuan Pendidikan"],["li","Langkah Analisis Rapor Pendidikan"],["li","Modul Transformasi satuan pendidikan dan pendidikan daerah dalam kerangka Merdeka Belajar"],["li","Modul Rapor Pendidikan sebagai sumber utama dalam Perencanaan Berbasis Data"],["li","Modul Mekanisme perencanaan di satuan pendidikan"]]}; // teks baku dokumen PBD
@@ -812,13 +841,15 @@ function exportData() {
     case 'rkt': return [bagian('RKT (RKJP) ' + tahunRKT(), d.rkt)];
     case 'arkas': return [bagian('ARKAS ' + tahunRKT(), d.arkas), bagian('Rekap Bulanan', d.rekap)];
     case 'laporan': return [bagian('Sekolah', identitas, false), ...[['analisis','Analisis'],['rkjm','RKJM'],['rkt','RKT (RKJP)'],['arkas','ARKAS'],['rekap','Rekap Bulanan']].map(([k,n]) => bagian(n, d[k], tabLap === k))];
-    case 'daftar': return [bagian('Data Sekolah', daftarSekolah.map((x,n) => ({ No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, 'Kabupaten/Kota':x.dok?.kabupaten || '', Alamat:x.alamat, 'Kepala Sekolah':x.kepala, 'Jumlah Pengguna':daftarPengguna.filter(p => p.sekolah_id === x.id).length })))];
-    case 'pengguna': return [bagian('Pengguna', penggunaTampil().map((p,n) => ({ No:n+1, Username:p.username, Nama:p.nama, Sekolah:namaSekolah(p.sekolah_id), Peran:PERAN[p.peran] || p.peran, Status:p.aktif ? 'Aktif' : 'Nonaktif' })))];
+    case 'daftar': return [bagian('Data Sekolah', daftarSekolah.map((x,n) => ({ No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, Gugus:namaGugusId(x.gugus_id), 'Kabupaten/Kota':x.dok?.kabupaten || '', Alamat:x.alamat, 'Kepala Sekolah':x.kepala, 'Jumlah Pengguna':daftarPengguna.filter(p => p.sekolah_id === x.id).length }))),
+      bagian('Gugus', daftarGugus.map((g,n) => ({ No:n+1, Gugus:g.nama, Kecamatan:g.kecamatan, 'Kabupaten/Kota':g.kabupaten, 'Jumlah Sekolah':daftarSekolah.filter(x => x.gugus_id === g.id).length, Pengawas:daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === g.id).map(p => p.nama || p.username).join(', ') })))];
+    case 'binaan': return [bagian('Sekolah Binaan', daftarSekolah.map((x,n) => { const r = ringkasGugus[x.id] || {}; return { No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, 'Kepala Sekolah':x.kepala, 'Rapor Terakhir':r.tahun || '-', 'Benahi':r.benahi ?? 0, 'RKT':r.rkt ?? 0, 'Anggaran ARKAS (Rp)':r.anggaran ?? 0, Status:r.status?.[0] || '' }; }))];
+    case 'pengguna': return [bagian('Pengguna', penggunaTampil().map((p,n) => ({ No:n+1, Username:p.username, Nama:p.nama, 'Sekolah / Gugus':lingkupPengguna(p), Peran:PERAN[p.peran] || p.peran, Status:p.aktif ? 'Aktif' : 'Nonaktif' })))];
   }
   return [];
 }
 const judul = () => page === 'laporan' ? 'Laporan ' + { analisis:'Analisis', rkjm:'RKJM', rkt:'RKT', arkas:'ARKAS', rekap:'Rekap Bulanan' }[tabLap] : MENU.find(m => m[0] === page)[1];
-const kopUmum = () => ['daftar','pengguna'].includes(page);
+const kopUmum = () => ['daftar','pengguna','binaan'].includes(page);
 
 async function printPage() {
   const s = sekolah(), parts = exportData().filter(p => p.aktif);
@@ -1330,19 +1361,31 @@ async function simpanWord() {
 
 
 /* ===== HALAMAN KHUSUS ADMIN ===== */
-const penggunaTampil = () => daftarPengguna.filter(p => !filterPengguna || p.sekolah_id === filterPengguna);
 const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
+const namaGugusId = id => daftarGugus.find(g => g.id === id)?.nama || '';
+const lingkupPengguna = p => p.peran === 'pengawas' ? 'Gugus: ' + (namaGugusId(p.gugus_id) || '(gugus terhapus)') : namaSekolahId(p.sekolah_id);
+const penggunaTampil = () => daftarPengguna.filter(p => !filterPengguna || p.sekolah_id === filterPengguna || (p.peran === 'pengawas' && p.gugus_id && daftarSekolah.find(s => s.id === filterPengguna)?.gugus_id === p.gugus_id));
 Object.assign(PAGES, {
   daftar() {
-    return `<div class="stack"><div class="tools noprint">${act('sekolah-baru','Tambah sekolah','','')}</div>
+    const pengawasGugus = id => daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === id).map(p => esc(p.nama || p.username)).join(', ');
+    return `<div class="stack"><div class="tools noprint">${act('sekolah-baru','Tambah sekolah','','')}${act('gugus-baru','Tambah gugus','','alt')}</div>
     <div class="card stack"><div class="row"><h2>Sekolah terdaftar (${daftarSekolah.length})</h2><small>Tekan "Buka" untuk mengelola data sekolah tersebut.</small></div>
-    ${table(['NPSN','Nama sekolah','Kabupaten/Kota','Kepala sekolah','Pengguna','Aksi'], daftarSekolah.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}</small></td><td>${esc(s.dok?.kabupaten) || '-'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), 'Belum ada sekolah. Tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div></div>`;
+    ${table(['NPSN','Nama sekolah','Gugus','Kepala sekolah','Pengguna','Aksi'], daftarSekolah.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}${s.dok?.kabupaten ? ' \u00b7 ' + esc(s.dok.kabupaten) : ''}</small></td><td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), 'Belum ada sekolah. Tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div>
+    <div class="card stack"><div class="row"><h2>Gugus (${daftarGugus.length})</h2><small>Wilayah binaan pengawas. Pengawas hanya melihat sekolah di gugusnya.</small></div>
+    ${table(['Nama gugus','Kecamatan','Kabupaten/Kota','Sekolah','Pengawas','Aksi'], daftarGugus.map(g => `<tr><td><b>${esc(g.nama)}</b></td><td>${esc(g.kecamatan) || '-'}</td><td>${esc(g.kabupaten) || '-'}</td><td>${daftarSekolah.filter(s => s.gugus_id === g.id).length}</td><td>${pengawasGugus(g.id) || '<span class="mut">Belum ada</span>'}</td><td><div class="tools">${act('gugus-ubah','Ubah',g.id)}${act('gugus-hapus','Hapus',g.id,'sm del')}</div></td></tr>`), 'Belum ada gugus. Tekan "Tambah gugus", lalu pilih gugusnya saat mengubah data sekolah.')}</div></div>`;
   },
   pengguna() {
     const list = penggunaTampil();
     return `<div class="stack"><div class="tools noprint">${act('pengguna-baru','Tambah pengguna','','')}<select id="filterPengguna" aria-label="Saring sekolah"><option value="">Semua sekolah</option>${daftarSekolah.map(s => `<option value="${esc(s.id)}" ${filterPengguna === s.id ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}</select></div>
-    <div class="info">Operator boleh mengunggah rapor dan mengubah data perencanaan sekolahnya. Viewer hanya melihat, mencetak, dan mengunduh. Password disimpan terenkripsi; bila pengguna lupa, isi password baru di tombol "Ubah".</div>
-    <div class="card stack"><h2>Akun pengguna (${list.length})</h2>${table(['Username','Nama','Sekolah','Peran','Status','Aksi'], list.map(p => `<tr><td><b>${esc(p.username)}</b></td><td>${esc(p.nama) || '-'}</td><td>${esc(namaSekolahId(p.sekolah_id))}</td><td><span class="tag ${p.peran === 'operator' ? 'mid' : ''}">${esc(PERAN[p.peran] || p.peran)}</span></td><td><span class="tag ${p.aktif ? 'ok' : 'bad'}">${p.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td><div class="tools">${act('pengguna-ubah','Ubah',p.id)}${act('pengguna-hapus','Hapus',p.id,'sm del')}</div></td></tr>`), 'Belum ada pengguna. Tekan "Tambah pengguna".')}</div></div>`;
+    <div class="info">Operator boleh mengunggah rapor dan mengubah data perencanaan sekolahnya. Viewer hanya melihat, mencetak, dan mengunduh. Pengawas hanya melihat semua sekolah dalam gugus binaannya. Password disimpan terenkripsi; bila pengguna lupa, isi password baru di tombol "Ubah".</div>
+    <div class="card stack"><h2>Akun pengguna (${list.length})</h2>${table(['Username','Nama','Sekolah / Gugus','Peran','Status','Aksi'], list.map(p => `<tr><td><b>${esc(p.username)}</b></td><td>${esc(p.nama) || '-'}</td><td>${esc(lingkupPengguna(p))}</td><td><span class="tag ${p.peran === 'operator' ? 'mid' : p.peran === 'pengawas' ? 'ok' : ''}">${esc(PERAN[p.peran] || p.peran)}</span></td><td><span class="tag ${p.aktif ? 'ok' : 'bad'}">${p.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td><div class="tools">${act('pengguna-ubah','Ubah',p.id)}${act('pengguna-hapus','Hapus',p.id,'sm del')}</div></td></tr>`), 'Belum ada pengguna. Tekan "Tambah pengguna".')}</div></div>`;
+  },
+  binaan() {
+    const g = daftarGugus[0] || {}, rk = id => ringkasGugus[id] || {};
+    const lengkap = daftarSekolah.filter(s => rk(s.id).status?.[1] === 'ok').length, belumRapor = daftarSekolah.filter(s => !rk(s.id).tahun).length;
+    return `<div class="stack"><div class="g3"><div class="stat"><small>${esc(g.nama || 'Gugus binaan')}</small><b>${daftarSekolah.length} sekolah</b><small>${g.kecamatan ? 'Kec. ' + esc(g.kecamatan) : ''}${g.kabupaten ? ' \u00b7 ' + esc(g.kabupaten) : ''}</small></div><div class="stat"><small>Perencanaan lengkap</small><b>${lengkap} sekolah</b><small>Rapor, Benahi, RKT, dan ARKAS terisi</small></div><div class="stat"><small>Belum unggah rapor</small><b>${belumRapor} sekolah</b><small>Perlu didampingi</small></div></div>
+    <div class="card stack"><div class="row"><h2>Sekolah binaan</h2><small>Tekan "Lihat" untuk membuka data sekolah (hanya baca).</small></div>
+    ${table(['NPSN','Nama sekolah','Kepala sekolah','Rapor','Benahi','RKT','Anggaran ARKAS','Status','Aksi'], daftarSekolah.map(s => { const r = rk(s.id); return `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Dibuka</span>' : ''}</td><td>${esc(s.kepala) || '-'}</td><td>${r.tahun || '-'}</td><td class="num">${r.benahi ?? 0}</td><td class="num">${r.rkt ?? 0}</td><td class="num">${r.anggaran ? rp(r.anggaran) : '-'}</td><td><span class="tag ${r.status?.[1] || ''}">${esc(r.status?.[0] || '-')}</span></td><td>${s.id === SID ? act('go','Dashboard','dashboard') : act('sekolah-buka','Lihat',s.id,'sm')}</td></tr>`; }), 'Belum ada sekolah di gugus ini. Minta admin memasukkan sekolah ke gugus binaan Anda.')}</div></div>`;
   },
   cadangan() {
     const t = SID ? bacaLokal('sipbd-cadang-' + SID) : '';
@@ -1374,17 +1417,38 @@ async function ubahSekolahLain(row) {
   if (!cek(await sb.from('sekolah').update(isi).eq('id', id).select('id')).length) throw sesiErr();
 }
 function formSekolahAdmin(x = {}) {
-  modal(x.id ? 'Ubah data sekolah' : 'Tambah sekolah', [['npsn','NPSN (8 karakter)','text',x.npsn],['nama','Nama sekolah','text',x.nama],['alamat','Alamat','text',x.alamat],['kabupaten','Kabupaten/Kota','text',x.dok?.kabupaten]], async v => {
-    const npsn = v.npsn.trim().toUpperCase(), nama = v.nama.trim(), alamat = v.alamat.trim(), kabupaten = v.kabupaten.trim();
+  modal(x.id ? 'Ubah data sekolah' : 'Tambah sekolah', [['npsn','NPSN (8 karakter)','text',x.npsn],['nama','Nama sekolah','text',x.nama],['alamat','Alamat','text',x.alamat],['kabupaten','Kabupaten/Kota','text',x.dok?.kabupaten],
+    ['gugus_id','Gugus','select',x.gugus_id || '',[['','(Tanpa gugus)'], ...daftarGugus.map(g => [g.id, g.nama + (g.kecamatan ? ' \u00b7 Kec. ' + g.kecamatan : '')])]]], async v => {
+    const npsn = v.npsn.trim().toUpperCase(), nama = v.nama.trim(), alamat = v.alamat.trim(), kabupaten = v.kabupaten.trim(), gugus_id = v.gugus_id || null;
     if (!nama) throw new Error('Nama sekolah wajib diisi.');
     if (npsn && !/^[A-Z0-9]{8}$/.test(npsn)) throw new Error('NPSN harus 8 karakter (angka/huruf).');
     if (IS_PREVIEW && npsn && MEM.sekolah.some(s => s.npsn === npsn && s.id !== x.id)) throw new Error('NPSN sudah terdaftar pada sekolah lain.');
-    if (x.id === SID && SID) await save('sekolah', [{ ...sekolah(), npsn, nama, alamat, dok:{ ...dok(), kabupaten } }]);
-    else if (x.id) await ubahSekolahLain({ id:x.id, npsn, nama, alamat, dok:{ ...(x.dok || {}), kabupaten } });
-    else { const id = await buatSekolah({ npsn, nama, alamat, dok:{ kabupaten } }); if (!SID) await muatSekolah(id); }
+    if (x.id === SID && SID) await save('sekolah', [{ ...sekolah(), npsn, nama, alamat, gugus_id, dok:{ ...dok(), kabupaten } }]);
+    else if (x.id) await ubahSekolahLain({ id:x.id, npsn, nama, alamat, gugus_id, dok:{ ...(x.dok || {}), kabupaten } });
+    else { const id = await buatSekolah({ npsn, nama, alamat, gugus_id, dok:{ kabupaten } }); if (!SID) await muatSekolah(id); }
     await muatDaftar();
     toast(x.id ? 'Data sekolah disimpan' : 'Sekolah ditambahkan. Buat akun operatornya di menu Pengguna.');
   });
+}
+function formGugus(x = {}) {
+  modal(x.id ? 'Ubah gugus' : 'Tambah gugus', [['nama','Nama gugus (mis. Gugus 1 Banggae)','text',x.nama],['kecamatan','Kecamatan','text',x.kecamatan],['kabupaten','Kabupaten/Kota','text',x.kabupaten]], async v => {
+    const row = { nama:v.nama.trim(), kecamatan:v.kecamatan.trim(), kabupaten:v.kabupaten.trim() };
+    if (!row.nama) throw new Error('Nama gugus wajib diisi.');
+    if (IS_PREVIEW) pasangLokal(MEM, 'gugus', { ...(MEM.gugus.find(g => g.id === x.id) || { id: uid() }), ...row });
+    else if (x.id) { if (!cek(await sb.from('gugus').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
+    else cek(await sb.from('gugus').insert({ id: uid(), ...row }));
+    await muatDaftar();
+    toast(x.id ? 'Gugus disimpan' : 'Gugus ditambahkan. Pilih gugus ini di data sekolah, lalu buat akun pengawasnya di menu Pengguna.');
+  });
+}
+async function hapusGugus(id) {
+  const g = daftarGugus.find(x => x.id === id); if (!g) return;
+  const n = daftarSekolah.filter(s => s.gugus_id === id).length, p = daftarPengguna.filter(u => u.peran === 'pengawas' && u.gugus_id === id).length;
+  if (!confirm(`Hapus "${g.nama}"?\n${n} sekolah di dalamnya menjadi tanpa gugus (datanya tetap aman).${p ? `\n${p} akun pengawas gugus ini ikut terhapus.` : ''}`)) return;
+  if (IS_PREVIEW) { MEM.gugus = MEM.gugus.filter(x => x.id !== id); MEM.sekolah.forEach(s => { if (s.gugus_id === id) s.gugus_id = null; }); MEM.pengguna = MEM.pengguna.filter(u => u.gugus_id !== id); D.sekolah.forEach(s => { if (s.gugus_id === id) s.gugus_id = null; }); }
+  else { if (!cek(await sb.from('gugus').delete().eq('id', id).select('id')).length) throw sesiErr(); if (D.sekolah[0]?.gugus_id === id) D.sekolah[0].gugus_id = null; }
+  await muatDaftar();
+  toast('Gugus dihapus');
 }
 async function hapusSekolahDB(id) {
   if (IS_PREVIEW) {
@@ -1404,20 +1468,22 @@ async function hapusSekolah(id) {
   toast('Sekolah dihapus');
 }
 function formPengguna(x = {}) {
-  if (!daftarSekolah.length) return toast('Tambahkan sekolah dulu di menu Data Sekolah');
+  if (!daftarSekolah.length && !daftarGugus.length) return toast('Tambahkan sekolah atau gugus dulu di menu Data Sekolah');
   modal(x.id ? 'Ubah pengguna' : 'Tambah pengguna', [
-    ['sekolah_id','Sekolah','select', x.sekolah_id || filterPengguna || SID || daftarSekolah[0].id, daftarSekolah.map(s => [s.id, s.nama + (s.npsn ? ' \u00b7 ' + s.npsn : '')])],
+    ['peran','Peran','select',x.peran || 'operator',[['operator','Operator (boleh mengubah data sekolahnya)'],['viewer','Viewer (baca, cetak, unduh saja)'],['pengawas','Pengawas (baca semua sekolah di gugusnya)']]],
+    ['sekolah_id','Sekolah','select', x.sekolah_id || filterPengguna || SID || daftarSekolah[0]?.id || '', daftarSekolah.map(s => [s.id, s.nama + (s.npsn ? ' \u00b7 ' + s.npsn : '')])],
+    ['gugus_id','Gugus binaan','select', x.gugus_id || daftarSekolah.find(s => s.id === SID)?.gugus_id || daftarGugus[0]?.id || '', daftarGugus.map(g => [g.id, g.nama + (g.kecamatan ? ' \u00b7 Kec. ' + g.kecamatan : '')])],
     ['username','Username (huruf kecil, angka, titik, strip)','text',x.username],
     ['nama','Nama lengkap','text',x.nama],
-    ['peran','Peran','select',x.peran || 'operator',[['operator','Operator (boleh mengubah data)'],['viewer','Viewer (baca, cetak, unduh saja)']]],
     ['aktif','Status akun','select',x.id && !x.aktif ? 'tidak' : 'ya',[['ya','Aktif'],['tidak','Nonaktif']]],
     ['password', x.id ? 'Password baru (kosongkan bila tidak diganti)' : 'Password (minimal 6 karakter)','password','']
   ], async v => {
-    const username = v.username.trim().toLowerCase();
+    const username = v.username.trim().toLowerCase(), peran = ['viewer','pengawas'].includes(v.peran) ? v.peran : 'operator';
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error('Username 3\u201340 karakter: huruf kecil, angka, titik, garis bawah, atau strip.');
     if ((!x.id || v.password) && v.password.length < 6) throw new Error('Password minimal 6 karakter.');
-    if (!daftarSekolah.some(s => s.id === v.sekolah_id)) throw new Error('Pilih sekolah.');
-    const row = { sekolah_id:v.sekolah_id, username, nama:v.nama.trim(), peran:v.peran === 'viewer' ? 'viewer' : 'operator', aktif:v.aktif === 'ya' };
+    if (peran === 'pengawas' && !daftarGugus.some(g => g.id === v.gugus_id)) throw new Error('Pilih gugus binaan. Buat gugus dulu di menu Data Sekolah bila belum ada.');
+    if (peran !== 'pengawas' && !daftarSekolah.some(s => s.id === v.sekolah_id)) throw new Error('Pilih sekolah.');
+    const row = { sekolah_id: peran === 'pengawas' ? null : v.sekolah_id, gugus_id: peran === 'pengawas' ? v.gugus_id : null, username, nama:v.nama.trim(), peran, aktif:v.aktif === 'ya' };
     if (v.password) row.password_hash = v.password;   // di-hash bcrypt oleh trigger database
     if (IS_PREVIEW) {
       if (MEM.pengguna.some(p => p.username === username && p.id !== x.id)) throw new Error('Username sudah dipakai.');
@@ -1428,10 +1494,13 @@ function formPengguna(x = {}) {
     await muatDaftar();
     toast(x.id ? 'Pengguna diperbarui' + (v.password ? '; sesi lamanya ditutup' : '') : `Pengguna "${username}" ditambahkan`);
   });
+  // Tampilkan pilihan Sekolah atau Gugus sesuai peran
+  const atur = () => { const pengawas = $('#f_peran').value === 'pengawas'; $('#f_sekolah_id').parentElement.hidden = pengawas; $('#f_gugus_id').parentElement.hidden = !pengawas; };
+  $('#f_peran').onchange = atur; atur();
 }
 async function hapusPengguna(id) {
   const p = daftarPengguna.find(x => x.id === id); if (!p) return;
-  if (!confirm(`Hapus akun "${p.username}" (${namaSekolahId(p.sekolah_id)})?`)) return;
+  if (!confirm(`Hapus akun "${p.username}" (${lingkupPengguna(p)})?`)) return;
   if (IS_PREVIEW) MEM.pengguna = MEM.pengguna.filter(x => x.id !== id);
   else if (!cek(await sb.from('pengguna').delete().eq('id', id).select('id')).length) throw sesiErr();
   await muatDaftar();
@@ -1478,7 +1547,7 @@ async function imporCadangan(file, tujuan) {
   const raporAda = new Set(data.rapor.map(r => r.id));
   const rek = data.rekomendasi.filter(r => raporAda.has(r.rapor_id)), rekAda = new Set(rek.map(r => r.id));
   const rktAda = new Set(data.rkt.map(r => r.id));
-  const profil = Object.fromEntries(COLS.sekolah.filter(k => k !== 'id' && isiAda(sumber[k])).map(k => [k, sumber[k]]));
+  const profil = Object.fromEntries(COLS.sekolah.filter(k => k !== 'id' && k !== 'gugus_id' && isiAda(sumber[k])).map(k => [k, sumber[k]]));
   let sid = SID, sekolahBaru = null;
   if (tujuan === 'baru') { sid = sekolahBaru = await buatSekolah({ nama:'Sekolah hasil impor', ...profil }); }
   else await save('sekolah', [{ ...sekolah(), ...profil, dok:{ ...dok(), ...Object.fromEntries(Object.entries(profil.dok || {}).filter(([,v]) => isiAda(v))) }, id:SID }]);
@@ -1520,15 +1589,17 @@ async function kosongkanData() {
 /* ===== DATA CONTOH (HANYA dipakai saat IS_PREVIEW = true) ===== */
 function dataPreview() {
   const s1 = 'pv-sekolah-1', s2 = 'pv-sekolah-2', r1 = 'pv-rapor-1', k1 = 'pv-rek-1', k2 = 'pv-rek-2', t1 = 'pv-rkt-1', t2 = 'pv-rkt-2';
+  const g1 = 'pv-gugus-1';
   return {
+    gugus: [{ id:g1, nama:'Gugus 1 Banggae', kecamatan:'Banggae', kabupaten:'Majene' }],
     sekolah: [
       { id:s1, npsn:'20500001', nama:'SMP Negeri Contoh 1', alamat:'Jl. Pendidikan No. 1', kepala:'Dra. Siti Aminah, M.Pd.', nip_kepala:'197001011995012001', komite:'H. Ahmad Fauzi', tim:'Budi Santoso - Wakasek Kurikulum', pagu_bos:250000000, logo:'',
-        dok:{ kabupaten:'Contoh', provinsi:'Jawa Tengah', pemda:'Pemerintah Kabupaten Contoh', dinas:'Dinas Pendidikan dan Kebudayaan', pengawas:'Drs. Hadi Prasetyo', tempat:'Contoh', visi:'Unggul dalam prestasi, berkarakter, dan peduli lingkungan', misi:'Menyelenggarakan pembelajaran yang berpihak pada murid\nMenumbuhkan budaya literasi dan numerasi', tujuan:'Meningkatkan kemampuan literasi dan numerasi murid' } },
-      { id:s2, npsn:'20500002', nama:'SD Negeri Contoh 2', alamat:'Jl. Merdeka No. 2', kepala:'', nip_kepala:'', komite:'', tim:'', pagu_bos:0, logo:'', dok:{ kabupaten:'Contoh' } }
+        dok:{ kabupaten:'Contoh', provinsi:'Jawa Tengah', pemda:'Pemerintah Kabupaten Contoh', dinas:'Dinas Pendidikan dan Kebudayaan', pengawas:'Drs. Hadi Prasetyo', tempat:'Contoh', visi:'Unggul dalam prestasi, berkarakter, dan peduli lingkungan', misi:'Menyelenggarakan pembelajaran yang berpihak pada murid\nMenumbuhkan budaya literasi dan numerasi', tujuan:'Meningkatkan kemampuan literasi dan numerasi murid' }, gugus_id:g1 },
+      { id:s2, npsn:'20500002', nama:'SD Negeri Contoh 2', alamat:'Jl. Merdeka No. 2', kepala:'', nip_kepala:'', komite:'', tim:'', pagu_bos:0, logo:'', dok:{ kabupaten:'Contoh' }, gugus_id:g1 }
     ],
     pengguna: [
-      { id:'pv-user-1', sekolah_id:s1, username:'operator', password:'operator123', nama:'Budi Santoso', peran:'operator', aktif:true },
-      { id:'pv-user-2', sekolah_id:s1, username:'viewer', password:'viewer123', nama:'Siti Aminah', peran:'viewer', aktif:true }
+      { id:'pv-user-1', sekolah_id:s1, gugus_id:null, username:'operator', password:'operator123', nama:'Budi Santoso', peran:'operator', aktif:true },
+      { id:'pv-user-2', sekolah_id:null, gugus_id:g1, username:'pengawas', password:'pengawas123', nama:'Pengawas Gugus 1 Banggae', peran:'pengawas', aktif:true }
     ],
     rapor: [{ id:r1, sekolah_id:s1, tahun:2025, nama_file:'Rapor-PBD-20500001-2025.xlsx' }],
     indikator: [
@@ -1640,8 +1711,8 @@ function tampilLogin(pesan = '') {
         <button class="lbtn">Masuk</button>
       </form>
       <p class="lakun">Belum punya akun? <button type="button" class="llink b" data-act="linfo" data-id="akun">Klik di sini</button></p>
-      <div class="lfootrow">${IS_PREVIEW ? `<div class="lquick">${act('quick','Admin','admin','lchip')}${act('quick','Operator','operator','lchip')}${act('quick','Viewer','viewer','lchip')}</div>` : '<small>Admin: email \u00b7 Sekolah: username</small>'}<span class="llogo"><span class="lmark">${icon('chart')}</span>SIPBD</span></div>
-      ${IS_PREVIEW ? '<small class="lcred">admin@contoh.sch.id / admin123 \u00b7 operator / operator123 \u00b7 viewer / viewer123</small>' : ''}
+      <div class="lfootrow">${IS_PREVIEW ? `<div class="lquick">${act('quick','Admin','admin','lchip')}${act('quick','Operator','operator','lchip')}${act('quick','Pengawas','pengawas','lchip')}</div>` : '<small>Admin: email \u00b7 Sekolah: username</small>'}<span class="llogo"><span class="lmark">${icon('chart')}</span>SIPBD</span></div>
+      ${IS_PREVIEW ? '<small class="lcred">admin@contoh.sch.id / admin123 \u00b7 operator / operator123 \u00b7 pengawas / pengawas123</small>' : ''}
     </section>
   </div></div>`;
   $('#fLogin').onsubmit = ev => {
@@ -1677,7 +1748,7 @@ async function prosesLogin(jenis, user, pass, tombol) {
       const p = MEM.pengguna.find(x => x.username === user.toLowerCase());
       if (!p || p.password !== pass) throw new Error('Username atau password salah.');
       if (!p.aktif) throw new Error('Akun ini sedang dinonaktifkan. Hubungi admin.');
-      s = { ...p, sekolah_nama: MEM.sekolah.find(x => x.id === p.sekolah_id)?.nama };
+      s = { ...p, sekolah_nama: MEM.sekolah.find(x => x.id === p.sekolah_id)?.nama, gugus_nama: MEM.gugus.find(g => g.id === p.gugus_id)?.nama };
     } else {
       const { data: { session } } = await sb.auth.getSession();
       if (session) await sb.auth.signOut();
@@ -1704,7 +1775,16 @@ async function masukAdmin(user) {
   if (!SID) toast('Belum ada sekolah. Tambahkan sekolah pertama, atau impor cadangan SIPBD-Offline.');
 }
 async function masukPengguna(s) {
-  me = { tipe:'pengguna', peran:s.peran === 'viewer' ? 'viewer' : 'operator', nama:s.nama || s.username, username:s.username, sekolah_id:s.sekolah_id };
+  const peran = ['viewer','pengawas'].includes(s.peran) ? s.peran : 'operator';
+  me = { tipe:'pengguna', peran, nama:s.nama || s.username, username:s.username, sekolah_id:s.sekolah_id, gugus_id:s.gugus_id, gugus_nama:s.gugus_nama };
+  if (peran === 'pengawas') {
+    tampilMemuat('Memuat sekolah binaan ' + (s.gugus_nama || '') + '...');
+    await muatDaftar();
+    const simpan = bacaLokal(KSEKOLAH);
+    await muatSekolah(daftarSekolah.find(x => x.id === simpan)?.id || daftarSekolah[0]?.id || null);
+    page = 'binaan';
+    return render();
+  }
   tampilMemuat('Memuat data ' + (s.sekolah_nama || 'sekolah') + '...');
   await muatSekolah(s.sekolah_id);
   page = 'dashboard';
@@ -1715,27 +1795,27 @@ async function keluar(paksa = false) {
   const tipe = me?.tipe; me = null;
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
-  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; page = 'dashboard'; parsed = null; filterPengguna = '';
+  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
 
 /* ===== RENDER ===== */
 function render() {
   if (!me) return tampilLogin();
-  const menu = MENU.filter(m => !m[3] || isAdmin());
-  if (!menu.some(m => m[0] === page)) page = 'dashboard';
-  if (!SID && !MENU.find(m => m[0] === page)[3]) page = isAdmin() ? 'daftar' : 'dashboard';
-  const halAdmin = !!MENU.find(m => m[0] === page)[3];
+  const menu = MENU.filter(bolehMenu), awal = isAdmin() ? 'daftar' : isPengawas() ? 'binaan' : 'dashboard';
+  if (!menu.some(m => m[0] === page)) page = isPengawas() ? 'binaan' : 'dashboard';
+  if (!SID && !MENU.find(m => m[0] === page)[3]) page = awal;
+  const halAdmin = !!MENU.find(m => m[0] === page)[3];   // halaman khusus admin/pengawas (tidak butuh sekolah aktif)
   const nav = ([k,l,i]) => `<button class="nav ${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}<span>${l}</span></button>`;
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const pilihSekolah = isAdmin() && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
+  const pilihSekolah = (isAdmin() || isPengawas()) && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
   const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : page !== 'cadangan' ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
-  const subjudul = halAdmin ? 'Kelola seluruh sekolah dan akun' : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
+  const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
-    ${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
-    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
+    ${isPengawas() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
+    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
   <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
   <div class="top"><div><h1>${MENU.find(m => m[0] === page)[1]}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${pilihSekolah}</div></div>${PAGES[page]()}</main>
   <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
@@ -1770,16 +1850,18 @@ root.addEventListener('click', ev => {
     if (a === 'slide') return gantiSlide(Number(id));
     if (a === 'linfo') return infoLogin(id);
     if (a === 'lihat') { const pw = $('#lPass'), buka = pw.type === 'password'; pw.type = buka ? 'text' : 'password'; b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password'); return pw.focus(); }
-    if (a === 'quick' && IS_PREVIEW) { const k = { admin:['admin','admin@contoh.sch.id','admin123'], operator:['pengguna','operator','operator123'], viewer:['pengguna','viewer','viewer123'] }[id]; return k && prosesLogin(k[0], k[1], k[2], b); }
+    if (a === 'quick' && IS_PREVIEW) { const k = { admin:['admin','admin@contoh.sch.id','admin123'], operator:['pengguna','operator','operator123'], pengawas:['pengguna','pengawas','pengawas123'] }[id]; return k && prosesLogin(k[0], k[1], k[2], b); }
     return;
   }
   if (a === 'go') {
     $('.modal')?.remove();
-    if (!SID && !MENU.find(m => m[0] === id)?.[3]) return toast('Pilih atau tambahkan sekolah dulu di menu Data Sekolah');
-    page = id; filter = ''; q = ''; return render();
+    if (!SID && !MENU.find(m => m[0] === id)?.[3]) return toast(isPengawas() ? 'Belum ada sekolah di gugus binaan Anda' : 'Pilih atau tambahkan sekolah dulu di menu Data Sekolah');
+    filter = ''; q = '';
+    if (id === 'binaan') return run(async () => { await muatDaftar(); page = id; });
+    page = id; return render();
   }
   if (a === 'more') {
-    const rest = MENU.filter(m => !BOTTOM.includes(m[0]) && (!m[3] || isAdmin()));
+    const rest = MENU.filter(m => !BOTTOM.includes(m[0]) && bolehMenu(m));
     return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(([k,l]) => act('go',l,k,'alt')).join('')}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
   }
   if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
@@ -1788,11 +1870,14 @@ root.addEventListener('click', ev => {
   if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(printPage, false);
   if (a === 'excel') return run(exportExcel, false);
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
+  if (a === 'sekolah-buka' && (isAdmin() || isPengawas())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPengawas() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (isAdmin()) {
+    if (a === 'gugus-baru') return formGugus();
+    if (a === 'gugus-ubah') return formGugus(daftarGugus.find(g => g.id === id));
+    if (a === 'gugus-hapus') return run(() => hapusGugus(id));
     if (a === 'sekolah-baru') return formSekolahAdmin();
     if (a === 'sekolah-ubah') return formSekolahAdmin(daftarSekolah.find(s => s.id === id));
     if (a === 'sekolah-hapus') return run(() => hapusSekolah(id));
-    if (a === 'sekolah-buka') return run(async () => { await muatSekolah(id); page = 'dashboard'; toast('Sekolah aktif: ' + sekolah().nama); });
     if (a === 'pengguna-baru') return formPengguna();
     if (a === 'pengguna-ubah') return formPengguna(daftarPengguna.find(p => p.id === id));
     if (a === 'pengguna-hapus') return run(() => hapusPengguna(id));
