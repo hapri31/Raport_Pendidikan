@@ -1390,6 +1390,41 @@ async function imporKodeArkas(file) {
   await muatReferensi(true);
   toast(`Kode kegiatan ARKAS diperbarui: ${fmt(d.rows.length)} kode. Daftar lama sudah dihapus.`);
 }
+// Template impor kode kegiatan ARKAS: berisi daftar yang sedang aktif, siap diubah lalu diimpor ulang.
+async function templateKodeArkas() {
+  toast('Menyiapkan template kode kegiatan ARKAS...');
+  const E = await muatExcelJS(), wb = new E.Workbook(); wb.creator = 'SIPBD';
+  const ws = wb.addWorksheet('Data Kode Kegiatan', { views: [{ state: 'frozen', ySplit: 1 }] });
+  const kolom = [['No', 6], ['Kode program', 13], ['Program (SNP)', 40], ['Kode sub program', 16], ['Sub program', 42], ['Kode kegiatan', 14], ['Uraian kegiatan', 72], ['SNP (Sumber)', 18], ['Cocok dg Referensi SD 2026', 16], ['Catatan Khusus', 40]];
+  ws.columns = kolom.map(([header, width]) => ({ header, width }));
+  const GARIS = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+  ws.getRow(1).height = 30;
+  ws.getRow(1).eachCell(c => { c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4C3F91' } }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = GARIS; });
+  ARKAS_KODE.forEach((_, i) => { const k = kodeArkasBaris(i); ws.addRow([i + 1, k.kode_program, k.program, k.kode_sub, k.sub, k.kode, k.uraian, k.snp, k.cocok ? 'Ya' : 'Tidak', k.catatan]); });
+  const akhir = ARKAS_KODE.length + 1, batas = akhir + 300;
+  for (let r = 2; r <= batas; r++) {
+    // Kolom kode diformat Teks agar 02 / 02.02 / 02.02.01 tidak berubah menjadi angka saat diketik
+    [2, 4, 6].forEach(c => { ws.getCell(r, c).numFmt = '@'; });
+    ws.getCell(r, 9).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Ya,Tidak"'], showErrorMessage: true, errorTitle: 'Pilihan tidak sah', error: 'Isi Ya atau Tidak' };
+    if (r <= akhir) for (let c = 1; c <= 10; c++) { const x = ws.getCell(r, c); x.border = GARIS; x.font = { name: 'Arial', size: 10 }; x.alignment = { vertical: 'top', wrapText: [3, 5, 7, 10].includes(c), horizontal: [1, 2, 4, 6, 9].includes(c) ? 'center' : 'left' }; }
+  }
+  ws.autoFilter = { from: 'A1', to: 'J1' };
+  const p = wb.addWorksheet('Petunjuk');
+  p.columns = [{ width: 4 }, { width: 110 }];
+  [['Template impor kode kegiatan ARKAS BOS (SIPBD)', true], [''],
+   ['1', 'Isi atau ubah baris di sheet "Data Kode Kegiatan". Satu baris = satu kode kegiatan.'],
+   ['2', 'Kode kegiatan wajib berpola 00.00.00 (contoh 03.03.02), dan Uraian kegiatan wajib diisi. Baris lain dilewati saat impor.'],
+   ['3', 'Kode program (contoh 03) dan Kode sub program (contoh 03.03) boleh dikosongkan; akan diambil dari awal Kode kegiatan.'],
+   ['4', 'Program (SNP) dan Sub program dipakai untuk mengelompokkan pilihan di form ARKAS. Tulis nama yang sama persis untuk kode yang satu kelompok.'],
+   ['5', 'Cocok dg Referensi SD 2026: Ya atau Tidak. Kode "Tidak" diberi label (varian) di daftar pilihan.'],
+   ['6', 'Jangan mengubah nama kolom di baris pertama. Kolom No boleh dibiarkan atau dikosongkan.'],
+   ['7', 'Impor file ini di menu Referensi SSH > Kode kegiatan ARKAS BOS. Daftar lama dihapus otomatis setelah daftar baru tersimpan.'],
+   ['8', 'Kode yang sudah tercatat di belanja ARKAS dan RKAS sekolah tidak ikut berubah.']]
+    .forEach(([a, b]) => { const r = p.addRow(b === true ? [a] : [a, b]); if (b === true) { p.mergeCells(r.number, 1, r.number, 2); r.font = { name: 'Arial', size: 12, bold: true }; } else { r.font = { name: 'Arial', size: 10 }; r.alignment = { vertical: 'top', wrapText: true }; } });
+  const buf = await wb.xlsx.writeBuffer();
+  unduhBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Template_Kode_Kegiatan_ARKAS.xlsx');
+  toast(`Template diunduh (${fmt(ARKAS_KODE.length)} kode aktif). Ubah isinya, lalu impor di kartu ini.`);
+}
 async function kembalikanKodeArkas() {
   if (!confirm(`Hapus daftar kode ARKAS hasil impor (${fmt(KARKAS.jumlah)} kode) dan kembali memakai daftar bawaan aplikasi (${fmt(ARKAS_BAWAAN.kode.length)} kode)?`)) return;
   if (IS_PREVIEW) MEM.ref_arkas = []; else cek(await sb.rpc('kosongkan_kode_arkas'));
@@ -1601,8 +1636,8 @@ function kartuKodeArkas() {
     <p class="mut">Dipakai di form belanja ARKAS (kode program, sub program, dan kegiatan) dan sebagai kode program di RKAS semua sekolah. Impor file terbaru setiap ada perubahan kode ARKAS; daftar lama dihapus otomatis setelah daftar baru tersimpan. Kode yang sudah tercatat di belanja sekolah tidak berubah.</p>
     ${table(['Kode','Program','Sub program','Kegiatan'], baris, 'Belum ada kode kegiatan.')}
     <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:12px"><div><label for="fARKAS">File kode kegiatan ARKAS (.xlsx)</label><input type="file" id="fARKAS" accept=".xlsx,.xls,.csv" style="max-width:360px"></div>
-    ${KARKAS.jumlah ? act('arkas-bawaan','Kembalikan ke daftar bawaan','','alt') : ''}</div>
-    <small class="mut">Kolom yang dikenali: Kode program, Program (SNP), Kode sub program, Sub program, Kode kegiatan, Uraian kegiatan, SNP, Cocok dg Referensi, Catatan.</small></div>`;
+    <div class="tools">${act('arkas-template','Unduh template (.xlsx)','','alt')}${KARKAS.jumlah ? act('arkas-bawaan','Kembalikan ke daftar bawaan','','alt') : ''}</div></div>
+    <small class="mut">Template berisi daftar kode yang sedang aktif beserta sheet Petunjuk: ubah, tambah, atau hapus barisnya, lalu impor kembali. Kolom yang dikenali: Kode program, Program (SNP), Kode sub program, Sub program, Kode kegiatan, Uraian kegiatan, SNP, Cocok dg Referensi, Catatan.</small></div>`;
 }
 
 /* ----- Formulir rincian RKAS ----- */
@@ -2746,6 +2781,7 @@ root.addEventListener('click', ev => {
   if (a === 'excel') return run(page === 'rkas' ? excelRKAS : exportExcel, false);
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
+  if (a === 'arkas-template' && isAdmin()) return run(templateKodeArkas, false);
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPengawas())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPengawas() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (isAdmin()) {
