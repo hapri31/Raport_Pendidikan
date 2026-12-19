@@ -453,6 +453,8 @@ async function muatSekolah(id) {
     D = hasil;
   }
   TABLES.forEach(t => D[t].forEach(rapikanBaris));
+  // Daftar kode kegiatan ARKAS terbaru (hasil impor admin); gagal dimuat = tetap memakai daftar bawaan
+  await muatKodeArkas().catch(() => {});
   if (!D.sekolah.length) { SID = null; D = kosongkan(); throw Object.assign(new Error('Data sekolah tidak ditemukan atau sesi sudah berakhir.'), { sesi: true }); }
   D.sekolah[0].dok ||= {};
   SID = id;
@@ -892,7 +894,18 @@ const ARKAS_KODE = [
 ["08.06.01", "Fasilitasi pengembangan kompetensi guru melalui diseminasi PSP (IHT, Pelatihan, Penugasan, Pengembangan Portofolio, Pelaksanaan P5, dan Workshop)", 6, 2, "Penilaian", 1, ""]
 ];
 
-const kodeArkasBaris = i => { const [kode, uraian, ip, is, snp, cocok, catatan] = ARKAS_KODE[i]; return { kode, uraian, program: ARKAS_PROGRAM[ip], sub: ARKAS_SUB[is], kode_program: kode.slice(0, 2), kode_sub: kode.slice(0, 5), snp, cocok, catatan }; };
+// Daftar bawaan disimpan agar bisa dipakai lagi bila admin menghapus daftar hasil impor.
+const ARKAS_BAWAAN = { program: [...ARKAS_PROGRAM], sub: [...ARKAS_SUB], kode: ARKAS_KODE.map(r => [...r]) };
+// Ganti isi daftar kode ARKAS dengan baris dari tabel ref_arkas (kosong = kembali ke daftar bawaan).
+// Baris: [kode, uraian, iProgram, iSub, snp, cocok, catatan, kode_program?, kode_sub?]
+function terapkanKodeArkas(rows = []) {
+  ARKAS_PROGRAM.length = 0; ARKAS_SUB.length = 0; ARKAS_KODE.length = 0;
+  if (!rows.length) { ARKAS_PROGRAM.push(...ARKAS_BAWAAN.program); ARKAS_SUB.push(...ARKAS_BAWAAN.sub); ARKAS_BAWAAN.kode.forEach(r => ARKAS_KODE.push([...r])); return; }
+  const ip = new Map(), is = new Map(), idx = (m, arr, v) => { if (!m.has(v)) { m.set(v, arr.length); arr.push(v); } return m.get(v); };
+  [...rows].sort((a, b) => (a.urut ?? 0) - (b.urut ?? 0)).forEach(r => ARKAS_KODE.push([r.kode, r.uraian, idx(ip, ARKAS_PROGRAM, r.program || ''), idx(is, ARKAS_SUB, r.sub_program || ''), r.snp || '', r.cocok === false ? 0 : 1, r.catatan || '', r.kode_program || '', r.kode_sub || '']));
+}
+const kodeSubArkas = r => r[8] || r[0].slice(0, 5);
+const kodeArkasBaris = i => { const [kode, uraian, ip, is, snp, cocok, catatan, kp, ks] = ARKAS_KODE[i]; return { kode, uraian, program: ARKAS_PROGRAM[ip], sub: ARKAS_SUB[is], kode_program: kp || kode.slice(0, 2), kode_sub: ks || kode.slice(0, 5), snp, cocok, catatan }; };
 const isiKodeArkas = i => { const k = kodeArkasBaris(i); return { kode_program: k.kode_program, program: k.program, kode_sub: k.kode_sub, sub_program: k.sub, kode_kegiatan: k.kode }; };
 const normTeks = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Nama kegiatan ARKAS (mis. dari rekomendasi Rapor) yang sama persis dengan uraian di daftar -> indeks kodenya, atau -1.
@@ -912,9 +925,9 @@ function htmlDaftarKode(teks, sel = -1, saran = [], judulSaran = 'Dipakai di ARK
   const opsi = i => { const r = ARKAS_KODE[i], on = i === sel && !ditandai; if (on) ditandai = true;
     return `<option value="${i}" ${on ? 'selected' : ''}>${esc(`${r[0]} \u00b7 ${r[1]}${r[5] ? '' : ' (varian)'}`)}</option>`; };
   const grup = new Map();
-  hasil.forEach(i => { const r = ARKAS_KODE[i], g = `${r[0].slice(0, 5)}|${r[3]}|${r[2]}`; if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); });
+  hasil.forEach(i => { const r = ARKAS_KODE[i], g = `${kodeSubArkas(r)}|${r[3]}|${r[2]}`; if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); });
   const html = (atas.length ? `<optgroup label="${esc(judulSaran)}">${atas.map(opsi).join('')}</optgroup>` : '') + [...grup.values()].map(list => { const r = ARKAS_KODE[list[0]];
-    return `<optgroup label="${esc(`${r[0].slice(0, 5)} ${ARKAS_SUB[r[3]] || '-'} \u00b7 ${ARKAS_PROGRAM[r[2]]}`)}">${list.map(opsi).join('')}</optgroup>`; }).join('');
+    return `<optgroup label="${esc(`${kodeSubArkas(r)} ${ARKAS_SUB[r[3]] || '-'} \u00b7 ${ARKAS_PROGRAM[r[2]]}`)}">${list.map(opsi).join('')}</optgroup>`; }).join('');
   return { html: hasil.length ? html : '<option disabled>Tidak ada kode yang cocok dengan pencarian</option>', n: hasil.length };
 }
 
@@ -1306,13 +1319,82 @@ function muatReferensi(paksa = false) {
   return janji;
 }
 // Halaman yang butuh referensi menampilkan tanda memuat, lalu digambar ulang setelah selesai.
-function tungguReferensi() {
-  if (REF.galat) return `<div class="warn stack"><b>Daftar kode rekening gagal dimuat.</b><span>${esc(REF.galat)}</span><div>${act('ref-muat','Coba lagi','','')}</div></div>`;
+function tungguReferensi(denganArkas = false) {
+  if (REF.galat) return `<div class="warn stack"><b>Daftar referensi gagal dimuat.</b><span>${esc(REF.galat)}</span><div>${act('ref-muat','Coba lagi','','')}</div></div>`;
   const hal = page;
   // Gambar ulang hanya setelah pemuatan benar-benar selesai (berhasil atau gagal), agar tidak berulang tanpa henti.
-  const ulang = () => { if (me && page === hal && (REF.siap || REF.galat) && !$('.modal')) render(); };
-  muatReferensi().then(ulang, ulang);
-  return '<div class="card"><p class="mut">Memuat daftar kode rekening dan SSH...</p></div>';
+  const ulang = () => { if (me && page === hal && ((REF.siap && (!denganArkas || KARKAS.siap)) || REF.galat) && !$('.modal')) render(); };
+  Promise.all([muatReferensi(), denganArkas ? muatKodeArkas().catch(e => { REF.galat = 'Daftar kode ARKAS: ' + (e?.message || e); throw e; }) : null]).then(ulang, ulang);
+  return '<div class="card"><p class="mut">Memuat daftar referensi...</p></div>';
+}
+
+/* ----- Kode kegiatan ARKAS BOS (impor admin, menggantikan daftar bawaan) ----- */
+let KARKAS = { siap: false, janji: null, jumlah: 0, file: '', diimpor: null };
+function muatKodeArkas(paksa = false) {
+  if (KARKAS.siap && !paksa) return Promise.resolve();
+  if (KARKAS.janji && !paksa) return KARKAS.janji;
+  const janji = (async () => {
+    const rows = IS_PREVIEW ? MEM.ref_arkas.map(r => ({ ...r }))
+      : await ambilSemua(() => sb.from('ref_arkas').select('id,urut,kode,uraian,kode_program,program,kode_sub,sub_program,snp,cocok,catatan,nama_file,diimpor').order('id'));
+    terapkanKodeArkas(rows);
+    KARKAS = { siap: true, janji: null, jumlah: rows.length, file: rows[0]?.nama_file || '', diimpor: rows[0]?.diimpor || null };
+  })();
+  KARKAS.janji = janji;
+  janji.then(() => {}, () => {}).then(() => { if (KARKAS.janji === janji) KARKAS.janji = null; });
+  return janji;
+}
+// Baca file daftar kode kegiatan ARKAS (kolom: Kode program, Program, Kode sub program, Sub program, Kode kegiatan, Uraian kegiatan, ...)
+async function bacaFileArkas(file) {
+  const X = await xlsx(), wb = X.read(await file.arrayBuffer(), { type: 'array' });
+  const teks = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  for (const nama of wb.SheetNames) {
+    const rows = X.utils.sheet_to_json(wb.Sheets[nama], { header: 1, defval: '', raw: false });
+    const hi = rows.slice(0, 15).findIndex(r => r.some(c => /^kode\s*kegiatan$/i.test(teks(c))));
+    if (hi < 0) continue;
+    const head = rows[hi].map(c => teks(c).toLowerCase()), kol = re => head.findIndex(h => re.test(h));
+    const c = { kode: kol(/^kode\s*kegiatan$/), uraian: kol(/^(uraian|nama)(\s*kegiatan)?$/), kp: kol(/^kode\s*program$/), program: kol(/^program\b/),
+      ks: kol(/^kode\s*sub/), sub: kol(/^sub\s*program/), snp: kol(/^snp/), cocok: kol(/^cocok/), catatan: kol(/^catatan/) };
+    if (c.uraian < 0) continue;
+    const isi = (r, i) => i >= 0 ? teks(r[i]) : '', hasil = [], kunci = new Set();
+    let salah = 0;
+    rows.slice(hi + 1).forEach(r => {
+      const kode = segRek(isi(r, c.kode)).join('.'), uraian = isi(r, c.uraian);
+      if (!kode && !uraian) return;
+      if (!/^\d{2}\.\d{2}\.\d{2,3}$/.test(kode) || !uraian) { salah++; return; }
+      const program = isi(r, c.program), k = `${kode}|${program}|${uraian.toLowerCase()}`;
+      if (kunci.has(k)) return;   // baris kembar dilewati
+      kunci.add(k);
+      const kp = isi(r, c.kp), ks = isi(r, c.ks);
+      hasil.push({ urut: hasil.length, kode, uraian, kode_program: /^\d{1,2}$/.test(kp) ? kp.padStart(2, '0') : kode.slice(0, 2), program,
+        kode_sub: /^\d{2}\.\d{2}$/.test(ks) ? ks : kode.slice(0, 5), sub_program: isi(r, c.sub), snp: isi(r, c.snp),
+        cocok: !/^(tidak|varian|no\b)/i.test(isi(r, c.cocok)), catatan: isi(r, c.catatan) });
+    });
+    if (hasil.length) return { rows: hasil, salah, sheet: nama, nama_file: file.name };
+  }
+  throw new Error('Kolom "Kode kegiatan" dan "Uraian kegiatan" tidak ditemukan. Gunakan file daftar kode kegiatan ARKAS (kolom Kode program, Program, Kode sub program, Sub program, Kode kegiatan, Uraian kegiatan).');
+}
+async function imporKodeArkas(file) {
+  toast('Membaca file kode kegiatan ARKAS...');
+  const d = await bacaFileArkas(file);
+  const prog = new Set(d.rows.map(r => r.program)).size, sub = new Set(d.rows.map(r => `${r.kode_sub}|${r.sub_program}`)).size;
+  const lama = KARKAS.jumlah ? `${fmt(KARKAS.jumlah)} kode hasil impor sebelumnya` : `${fmt(ARKAS_BAWAAN.kode.length)} kode bawaan aplikasi`;
+  if (!confirm(`File ${d.nama_file} (sheet ${d.sheet}) berisi ${fmt(d.rows.length)} kode kegiatan dari ${prog} program dan ${sub} sub program.${d.salah ? `\n${d.salah} baris dilewati karena kodenya tidak berpola 00.00.00 atau uraiannya kosong.` : ''}\n\nDaftar lama (${lama}) dihapus setelah daftar baru tersimpan. Kode yang sudah tercatat di belanja ARKAS dan RKAS sekolah tidak berubah. Lanjutkan?`)) return;
+  const batch = uid(), baris = d.rows.map(r => ({ ...r, batch, nama_file: d.nama_file }));
+  if (IS_PREVIEW) { const waktu = new Date().toISOString(); MEM.ref_arkas = baris.map((r, i) => ({ id: i + 1, ...r, diimpor: waktu })); }
+  else {
+    try { for (const c of potongan(baris, 500)) cek(await sb.from('ref_arkas').insert(c)); }
+    catch (e) { try { await sb.from('ref_arkas').delete().eq('batch', batch); } catch {} throw e; }   // gagal: daftar lama tetap dipakai
+    cek(await sb.rpc('ganti_kode_arkas', { p_batch: batch }));   // daftar baru lengkap -> daftar lama dihapus
+  }
+  await muatKodeArkas(true);
+  await muatReferensi(true);
+  toast(`Kode kegiatan ARKAS diperbarui: ${fmt(d.rows.length)} kode. Daftar lama sudah dihapus.`);
+}
+async function kembalikanKodeArkas() {
+  if (!confirm(`Hapus daftar kode ARKAS hasil impor (${fmt(KARKAS.jumlah)} kode) dan kembali memakai daftar bawaan aplikasi (${fmt(ARKAS_BAWAAN.kode.length)} kode)?`)) return;
+  if (IS_PREVIEW) MEM.ref_arkas = []; else cek(await sb.rpc('kosongkan_kode_arkas'));
+  await muatKodeArkas(true);
+  toast('Kembali memakai daftar kode ARKAS bawaan aplikasi');
 }
 const teksSSH = s => `${s.kode_rekening} ${s.kode_rekening.replace(/\./g, '')} ${s.uraian} ${s.spesifikasi} ${s.kelompok} ${s.jenis}`.toLowerCase();
 // Cari standar harga: semua kata harus ada. Harga khusus kecamatan lain ("Kec. ...") disembunyikan bila kecamatan diisi.
@@ -1498,16 +1580,30 @@ Object.assign(PAGES, {
       : `<p class="mut">Belum ada rincian RKAS ${tahunRKT()}. ${canEdit() ? 'Tekan "Ambil dari ARKAS" untuk menyalin belanja ARKAS, atau "Tambah rincian".' : ''}</p>`}</div></div>`;
   },
   referensi() {
-    if (!REF.siap) return tungguReferensi();
+    if (!REF.siap || !KARKAS.siap) return tungguReferensi(true);
     const i = REF.info || {}, jenis = Object.entries(i.jenis || {}).sort((a, b) => b[1] - a[1]);
     const waktu = i.diimpor ? new Date(i.diimpor).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'belum pernah';
     return `<div class="stack"><div class="info">Referensi ini dipakai semua sekolah di menu <b>RKAS</b>: operator mencari barang/jasa dari Standar Harga, lalu kode rekening, satuan, dan harganya terisi otomatis. Impor ulang setiap ada SSH terbaru; isi lama diganti, rincian RKAS sekolah tidak berubah.</div>
     <div class="g3"><div class="stat"><small>Item standar harga</small><b>${fmt(i.ssh || 0)}</b><small>SSH, HSPK, SBU, ASB</small></div><div class="stat"><small>Kode rekening belanja</small><b>${fmt(i.rekening || 0)}</b><small>Rekening Belanja Daerah</small></div><div class="stat"><small>Terakhir diimpor</small><b style="font-size:16px">${esc(waktu)}</b></div></div>
     <div class="card stack"><h2>Isi per jenis standar harga</h2>${table(['Jenis','Jumlah item'], jenis.map(([j, n]) => `<tr><td>${esc(j)}</td><td class="num">${fmt(n)}</td></tr>`), 'Belum ada data. Impor file SSH di bawah.')}</div>
     <div class="card stack"><h2>Impor file SSH</h2><p class="mut">Pilih file Excel <b>SSH TAHUN ... dan REKENING BELANJA DAERAH</b>. Semua sheet dibaca: SSH Barang dan Jasa, SSH Belanja Modal, HSPK, SBU, ASB, dan Kode Belanja. Kolom yang dikenali: KODE REKENING, URAIAN KELOMPOK BARANG, ID STANDAR HARGA, URAIAN BARANG, SPESIFIKASI, SATUAN, HARGA SATUAN.</p>
-      <div><label for="fSSH">File SSH (.xlsx)</label><input type="file" id="fSSH" accept=".xlsx,.xls" style="max-width:360px"></div></div></div>`;
+      <div><label for="fSSH">File SSH (.xlsx)</label><input type="file" id="fSSH" accept=".xlsx,.xls" style="max-width:360px"></div></div>
+    ${kartuKodeArkas()}</div>`;
   }
 });
+
+// Kartu "Kode kegiatan ARKAS BOS" di halaman Referensi SSH
+function kartuKodeArkas() {
+  const waktu = KARKAS.diimpor ? new Date(KARKAS.diimpor).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const sumber = KARKAS.jumlah ? `Hasil impor ${KARKAS.file || 'file'} \u00b7 ${waktu}` : 'Daftar bawaan aplikasi';
+  const baris = ARKAS_PROGRAM.map((p, i) => { const list = ARKAS_KODE.filter(r => r[2] === i); return list.length ? `<tr><td>${esc(list[0][7] || list[0][0].slice(0, 2))}</td><td>${esc(p || '-')}</td><td class="num">${fmt(new Set(list.map(kodeSubArkas)).size)}</td><td class="num">${fmt(list.length)}</td></tr>` : ''; });
+  return `<div class="card stack"><div class="row"><h2>Kode kegiatan ARKAS BOS</h2><small>${esc(sumber)} \u00b7 ${fmt(ARKAS_KODE.length)} kode</small></div>
+    <p class="mut">Dipakai di form belanja ARKAS (kode program, sub program, dan kegiatan) dan sebagai kode program di RKAS semua sekolah. Impor file terbaru setiap ada perubahan kode ARKAS; daftar lama dihapus otomatis setelah daftar baru tersimpan. Kode yang sudah tercatat di belanja sekolah tidak berubah.</p>
+    ${table(['Kode','Program','Sub program','Kegiatan'], baris, 'Belum ada kode kegiatan.')}
+    <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:12px"><div><label for="fARKAS">File kode kegiatan ARKAS (.xlsx)</label><input type="file" id="fARKAS" accept=".xlsx,.xls,.csv" style="max-width:360px"></div>
+    ${KARKAS.jumlah ? act('arkas-bawaan','Kembalikan ke daftar bawaan','','alt') : ''}</div>
+    <small class="mut">Kolom yang dikenali: Kode program, Program (SNP), Kode sub program, Sub program, Kode kegiatan, Uraian kegiatan, SNP, Cocok dg Referensi, Catatan.</small></div>`;
+}
 
 /* ----- Formulir rincian RKAS ----- */
 FORMS.rkas = (x = {}) => {
@@ -2391,6 +2487,7 @@ function dataPreview() {
       { kode:'5.1.02.01.01.0024', uraian:'Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor', level:6, ket:'Sub Rincian Objek' },
       { kode:'5.1.02.01.01.0026', uraian:'Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak', level:6, ket:'Sub Rincian Objek' }
     ],
+    ref_arkas: [],   // kosong = memakai daftar kode ARKAS bawaan
     ref_ssh: [
       { id:1, jenis:'SSH Barang dan Jasa', kode_rekening:'5.1.02.01.01.0024', kelompok:'Alat Tulis Kantor', id_standar:'5685458', uraian:'PULPEN', spesifikasi:'SNOWMAN V5', satuan:'Lusin', harga:14500 },
       { id:2, jenis:'SSH Barang dan Jasa', kode_rekening:'5.1.02.01.01.0026', kelompok:'Bahan Cetak', id_standar:'5699593', uraian:'Foto Copy', spesifikasi:'Ukuran Folio', satuan:'Lembar', harga:500 }
@@ -2570,7 +2667,7 @@ async function keluar(paksa = false) {
   const tipe = me?.tipe; me = null;
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
-  REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = '';
+  REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = ''; KARKAS.siap = false;
   setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
@@ -2610,6 +2707,7 @@ function render() {
     await imporPlan(p); toast('Data perencanaan diimpor');
   });
   const fssh = $('#fSSH'); if (fssh) fssh.onchange = () => { const f = fssh.files[0]; fssh.value = ''; f && run(() => imporReferensi(f)); };
+  const fark = $('#fARKAS'); if (fark) fark.onchange = () => { const f = fark.files[0]; fark.value = ''; f && run(() => imporKodeArkas(f)); };
   const fc = $('#fPulih'); if (fc) fc.onchange = () => { const f = fc.files[0], tujuan = $('#tujuanImpor')?.value || 'baru'; fc.value = ''; f && run(() => imporCadangan(f, tujuan)); };
   const fr = $('#fRapor'); if (fr) {
     const take = f => f && run(async () => { parsed = null; toast('Membaca file...'); parsed = await parseRapor(f); toast('File terbaca. Periksa lalu simpan.'); });
@@ -2647,6 +2745,7 @@ root.addEventListener('click', ev => {
   if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : printPage, false);
   if (a === 'excel') return run(page === 'rkas' ? excelRKAS : exportExcel, false);
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
+  if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPengawas())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPengawas() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (isAdmin()) {
