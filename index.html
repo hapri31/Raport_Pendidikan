@@ -83,6 +83,17 @@
 #sk .kpick select{padding:4px;font-size:12px;line-height:1.4}
 #sk .kpick optgroup{font-weight:700;color:var(--ink);font-style:normal}
 #sk .kpick option{padding:3px 6px;font-weight:400;white-space:normal}
+#sk .kpick .kcari{display:flex;gap:8px}#sk .kpick .kcari input{flex:1;min-width:0}#sk .kpick .kcari select{width:auto;max-width:45%;padding:8px}
+#sk .kpick .kcek{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:500;color:var(--mut)}#sk .kpick .kcek input{width:auto;margin:0}
+#sk .kpick .tools{gap:6px}#sk .merah{color:#B3261E}
+#sk .warn ul{margin:6px 0 0;padding-left:18px}#sk .warn li{margin:2px 0}
+#sk table.rk td{padding:7px 9px}
+#sk table.rk tr.rkh td{background:rgba(246,245,252,.8);font-weight:600;color:var(--ink)}
+#sk table.rk tr.rkh.l1 td,#sk table.rk tr.rkh.l2 td{background:rgba(218,226,253,.7)}
+#sk table.rk tr.rkh.l6 td{background:rgba(246,245,252,.45)}
+#sk table.rk tr.rkh.kh td{background:rgba(255,246,232,.9)}
+#sk table.rk td:nth-child(3){min-width:230px}#sk table.rk td:last-child .tools{flex-wrap:nowrap}
+#sk table.rk td.rkg{min-width:180px;border-right:1px solid var(--line);background:rgba(255,255,255,.45)}
 #sk .logobox{width:96px;height:96px;border:1px dashed #C9C5F2;border-radius:14px;display:grid;place-items:center;padding:6px;background:rgba(255,255,255,.8)}
 #sk .pv{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,140,0,.14));border:1px solid rgba(230,150,0,.45);color:#7A4A00;border-radius:12px;padding:8px 12px;font-weight:600;font-size:12px;margin-bottom:14px}
 #sk .pv b{background:#E08A00;color:#fff;border-radius:99px;padding:1px 8px;font-size:10px;letter-spacing:.04em}
@@ -176,6 +187,17 @@ body *{visibility:hidden}
 #sk .kop .side-logo{width:64px;height:64px;display:grid;place-items:center}
 #sk .kop div:nth-child(2){flex:1;text-align:center}
 #sk .ttd{display:flex;justify-content:space-between;margin-top:28px;text-align:center;break-inside:avoid}
+#sk .pd.rkp{font-family:Arial,Helvetica,sans-serif;font-size:9.5px;color:#000}
+#sk .pd.rkp h2{font-size:13px;margin:0}#sk .pd.rkp h3{font-size:11px;margin:2px 0 10px}#sk .pd.rkp p{margin:6px 0 2px}
+#sk .pd.rkp .c{text-align:center}#sk .pd.rkp .n{text-align:right;white-space:nowrap}
+#sk .pd.rkp table.idn{width:auto;margin:0 0 6px}#sk .pd.rkp table.idn td{border:none;padding:1px 10px 1px 0}
+#sk .pd.rkp table.trm{width:58%}
+#sk .pd.rkp table.rkt{table-layout:fixed;width:100%;font-size:8.5px}
+#sk .pd.rkp table.rkt col.k{width:2%}#sk .pd.rkp table.rkt col.k6{width:3.8%}#sk .pd.rkp table.rkt col.g{width:15%}#sk .pd.rkp table.rkt col.u{width:27.2%}#sk .pd.rkp table.rkt col.v{width:5%}#sk .pd.rkp table.rkt col.s{width:6%}#sk .pd.rkp table.rkt col.m{width:8.25%}
+#sk .pd.rkp th,#sk .pd.rkp td{padding:2px 3px;border-color:#555;vertical-align:top;overflow-wrap:anywhere}#sk .pd.rkp th{text-align:center;vertical-align:middle}
+#sk .pd.rkp thead{display:table-header-group}#sk .pd.rkp tr.h td{font-weight:700}#sk .pd.rkp tr.no th{font-weight:400;padding:1px}
+#sk .pd.rkp .ttd3{display:flex;justify-content:space-between;gap:24px;margin-top:18px;text-align:center;break-inside:avoid}#sk .pd.rkp .ttd3>div{flex:1}
+#sk .pd.rkp .sah{text-align:center;margin-top:16px;break-inside:avoid}
 }
 
 /* Dokumen PBD (halaman A4) */
@@ -293,17 +315,19 @@ const I = {
  out:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
  lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
  eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+ sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 9v11',
+ tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
  eyeoff:'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2'
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
-const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
-  ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
+const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
+  ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
   ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
 
 /* ===== STATE ===== */
-const TABLES = ['sekolah','rapor','indikator','rekomendasi','benahi','rkjm','rkt','arkas'];
+const TABLES = ['sekolah','rapor','indikator','rekomendasi','benahi','rkjm','rkt','arkas','rkas'];
 const kosongkan = () => Object.fromEntries(TABLES.map(t => [t, []]));
 const COLS = {
   sekolah: ['id','npsn','nama','alamat','kepala','nip_kepala','komite','tim','pagu_bos','logo','dok','gugus_id'],
@@ -313,12 +337,13 @@ const COLS = {
   benahi: ['id','sekolah_id','awal','urut','identifikasi','capaian','skor','akar','program','kegiatan','th'],
   rkjm: ['id','sekolah_id','awal','indikator','program','baseline','target1','target2','target3','target4'],
   rkt: ['id','sekolah_id','tahun','urut','rekomendasi_id','identifikasi','akar','kegiatan','inspirasi','implementasi','sasaran','pic','waktu','sumber_daya','berbiaya','kegiatan_arkas'],
-  arkas: ['id','sekolah_id','rkt_id','kegiatan_arkas','uraian','bulan','jumlah','satuan','harga','total','sumber_dana','kode_program','program','kode_sub','sub_program','kode_kegiatan']
+  arkas: ['id','sekolah_id','rkt_id','kegiatan_arkas','uraian','bulan','jumlah','satuan','harga','total','sumber_dana','kode_program','program','kode_sub','sub_program','kode_kegiatan'],
+  rkas: ['id','sekolah_id','tahun','urut','kode_rekening','kode_kegiatan','kegiatan','uraian','spesifikasi','volume','satuan','harga','jumlah','tahap1','tahap2','ssh_id','arkas_id']
 };
 // Kolom angka / boolean (lainnya disimpan sebagai teks, sesuai skema SQL)
-const ANGKA = new Set(['tahun','urut','awal','pagu_bos','jumlah','harga','total']);
+const ANGKA = new Set(['tahun','urut','awal','pagu_bos','jumlah','harga','total','volume','tahap1','tahap2']);
 const ANGKA_NULL = new Set(['baseline','target1','target2','target3','target4']);
-const UUID_NULL = new Set(['rekomendasi_id','gugus_id']);
+const UUID_NULL = new Set(['rekomendasi_id','gugus_id','arkas_id']);
 let D = kosongkan();            // data sekolah aktif
 let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
 let me = null;                  // pengguna yang sedang login
@@ -448,6 +473,8 @@ function hapusLokal(S, t, ids) {
   }
   if (t === 'rkt') S.arkas = S.arkas.filter(r => !set.has(r.rkt_id));
   S[t] = S[t].filter(r => !set.has(r.id));
+  // Rincian RKAS yang berasal dari belanja ARKAS terhapus tetap ada, hanya tautannya dilepas (sama seperti database).
+  if ((t === 'rkt' || t === 'arkas') && S.rkas) { const ada = new Set(S.arkas.map(a => a.id)); S.rkas.forEach(r => { if (r.arkas_id && !ada.has(r.arkas_id)) r.arkas_id = null; }); }
 }
 
 // Simpan (tambah/ubah) baris ke Supabase lalu perbarui memori kerja.
@@ -530,7 +557,7 @@ function bersihkan(data) {
   const aman = v => v == null || v === '' || /^[\w-]{1,64}$/.test(v);
   TABLES.forEach(t => out[t].forEach(r => {
     rapikanBaris(r);
-    if (!aman(r.id) || !aman(r.rkt_id) || !aman(r.rapor_id) || !aman(r.rekomendasi_id)) throw new Error('File cadangan rusak');
+    if (!aman(r.id) || !aman(r.rkt_id) || !aman(r.rapor_id) || !aman(r.rekomendasi_id) || !aman(r.arkas_id)) throw new Error('File cadangan rusak');
     ['tahun','awal','urut'].forEach(k => { if (k in r) r[k] = Number(r[k]) || 0; });
     if ('berbiaya' in r) r.berbiaya = r.berbiaya === 'Tidak' ? 'Tidak' : 'Ya';
     if ('prioritas' in r) r.prioritas = r.prioritas === true || r.prioritas === 'true';
@@ -871,6 +898,26 @@ const normTeks = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').
 // Nama kegiatan ARKAS (mis. dari rekomendasi Rapor) yang sama persis dengan uraian di daftar -> indeks kodenya, atau -1.
 const cariKodeArkas = nama => { const n = normTeks(nama); return n ? ARKAS_KODE.findIndex(r => normTeks(r[1]) === n) : -1; };
 
+// Daftar <optgroup> kode ARKAS yang cocok dengan teks pencarian (dipakai form ARKAS dan RKAS).
+// sel = indeks terpilih; saran = indeks yang ditampilkan paling atas (mis. kode yang dipakai di ARKAS sekolah).
+function htmlDaftarKode(teks, sel = -1, saran = [], judulSaran = 'Dipakai di ARKAS sekolah') {
+  const tok = normTeks(teks).split(' ').filter(Boolean), q = String(teks || '').trim();
+  // Isian berupa angka/titik dicari sebagai awalan kode (02.02 / 0202); selain itu dicari per kata
+  const kodeQ = /^[\d.\s]+$/.test(q) ? q.replace(/[^\d]/g, '') : null;
+  const cocok = i => { const r = ARKAS_KODE[i];
+    if (kodeQ !== null) return r[0].replace(/\./g, '').startsWith(kodeQ);
+    const isi = normTeks(`${r[1]} ${ARKAS_SUB[r[3]]} ${ARKAS_PROGRAM[r[2]]}`); return tok.every(t => isi.includes(t)); };
+  const hasil = ARKAS_KODE.map((r, i) => i).filter(cocok), atas = [...new Set(saran)].filter(i => ARKAS_KODE[i] && cocok(i));
+  let ditandai = false;
+  const opsi = i => { const r = ARKAS_KODE[i], on = i === sel && !ditandai; if (on) ditandai = true;
+    return `<option value="${i}" ${on ? 'selected' : ''}>${esc(`${r[0]} \u00b7 ${r[1]}${r[5] ? '' : ' (varian)'}`)}</option>`; };
+  const grup = new Map();
+  hasil.forEach(i => { const r = ARKAS_KODE[i], g = `${r[0].slice(0, 5)}|${r[3]}|${r[2]}`; if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); });
+  const html = (atas.length ? `<optgroup label="${esc(judulSaran)}">${atas.map(opsi).join('')}</optgroup>` : '') + [...grup.values()].map(list => { const r = ARKAS_KODE[list[0]];
+    return `<optgroup label="${esc(`${r[0].slice(0, 5)} ${ARKAS_SUB[r[3]] || '-'} \u00b7 ${ARKAS_PROGRAM[r[2]]}`)}">${list.map(opsi).join('')}</optgroup>`; }).join('');
+  return { html: hasil.length ? html : '<option disabled>Tidak ada kode yang cocok dengan pencarian</option>', n: hasil.length };
+}
+
 // Pemilih kode di formulir Tambah/Ubah belanja: cari, pilih, lalu kolom kode & program terisi otomatis.
 function pasangPemilihKode() {
   const kolom = $('#f_kode_program')?.parentElement; if (!kolom) return;
@@ -880,20 +927,7 @@ function pasangPemilihKode() {
     <small id="f_kode_info" class="mut">Memilih kode mengisi Kode program, Program, Kode sub program, Sub program, dan Kode kegiatan secara otomatis.</small></div>`);
   const cari = $('#f_cari_kode'), pilih = $('#f_pilih_kode'), info = $('#f_kode_info'), kg = $('#f_kegiatan_arkas');
   const terpilih = () => { const kk = $('#f_kode_kegiatan').value.trim(), pr = $('#f_program').value.trim(); if (!kk) return -1; const i = ARKAS_KODE.findIndex(r => r[0] === kk && ARKAS_PROGRAM[r[2]] === pr); return i >= 0 ? i : ARKAS_KODE.findIndex(r => r[0] === kk); };
-  const gambar = teks => {
-    const tok = normTeks(teks).split(' ').filter(Boolean), sel = terpilih(), q = String(teks || '').trim();
-    // Isian berupa angka/titik dicari sebagai awalan kode (02.02 / 0202); selain itu dicari per kata
-    const kodeQ = /^[\d.\s]+$/.test(q) ? q.replace(/[^\d]/g, '') : null;
-    const hasil = ARKAS_KODE.map((r, i) => i).filter(i => { const r = ARKAS_KODE[i];
-      if (kodeQ !== null) return r[0].replace(/\./g, '').startsWith(kodeQ);
-      const isi = normTeks(`${r[1]} ${ARKAS_SUB[r[3]]} ${ARKAS_PROGRAM[r[2]]}`); return tok.every(t => isi.includes(t)); });
-    const grup = new Map();
-    hasil.forEach(i => { const r = ARKAS_KODE[i], g = `${r[0].slice(0, 5)}|${r[3]}|${r[2]}`; if (!grup.has(g)) grup.set(g, []); grup.get(g).push(i); });
-    pilih.innerHTML = hasil.length ? [...grup.values()].map(list => { const r = ARKAS_KODE[list[0]];
-      return `<optgroup label="${esc(`${r[0].slice(0, 5)} ${ARKAS_SUB[r[3]] || '-'} \u00b7 ${ARKAS_PROGRAM[r[2]]}`)}">${list.map(i => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(`${ARKAS_KODE[i][0]} \u00b7 ${ARKAS_KODE[i][1]}${ARKAS_KODE[i][5] ? '' : ' (varian)'}`)}</option>`).join('')}</optgroup>`; }).join('')
-      : '<option disabled>Tidak ada kode yang cocok dengan pencarian</option>';
-    return hasil.length;
-  };
+  const gambar = teks => { const h = htmlDaftarKode(teks, terpilih()); pilih.innerHTML = h.html; return h.n; };
   const tampilInfo = i => { if (i < 0) return; const k = kodeArkasBaris(i); info.textContent = `Terpilih ${k.kode} \u00b7 ${k.uraian}. SNP: ${k.snp || '-'}${k.cocok ? '' : ' \u00b7 varian, tidak ada di referensi SD 2026'}${k.catatan ? ' \u00b7 Catatan: ' + k.catatan : ''}`; };
   const pakai = i => { Object.entries(isiKodeArkas(i)).forEach(([f, v]) => { const el = $('#f_' + f); if (el) el.value = v; }); tampilInfo(i); };
   pilih.onchange = () => { const i = Number(pilih.value); if (ARKAS_KODE[i]) pakai(i); };
@@ -907,6 +941,12 @@ function pasangPemilihKode() {
   // Belum ada kode: saring daftar memakai nama kegiatan ARKAS bila ada yang mirip
   if (kg?.value && gambar(kg.value)) cari.value = kg.value; else gambar('');
 }
+
+
+/* ===== NAMA INDUK KODE REKENING (cadangan tampilan) ===== */
+// Level 1-5 Rekening Belanja Daerah untuk Belanja Barang/Jasa dan Belanja Modal, dari sheet "Kode Belanja".
+// Dipakai bila referensi lengkap belum diimpor admin; daftar lengkap tetap dibaca dari tabel ref_rekening.
+const REK_INDUK = new Map([["5","BELANJA DAERAH"],["5.1","BELANJA OPERASI"],["5.1.02","Belanja Barang dan Jasa"],["5.1.02.01","Belanja Barang"],["5.1.02.01.01","Belanja Barang Pakai Habis"],["5.1.02.01.02","Belanja Barang Tak Habis Pakai"],["5.1.02.01.03","Belanja Barang Bekas Dipakai"],["5.1.02.02","Belanja Jasa"],["5.1.02.02.01","Belanja Jasa Kantor"],["5.1.02.02.02","Belanja Iuran Jaminan/Asuransi"],["5.1.02.02.03","Belanja Sewa Tanah"],["5.1.02.02.04","Belanja Sewa Peralatan dan Mesin"],["5.1.02.02.05","Belanja Sewa Gedung dan Bangunan"],["5.1.02.02.06","Belanja Sewa Jalan, Jaringan dan Irigasi"],["5.1.02.02.07","Belanja Sewa Aset Tetap Lainnya"],["5.1.02.02.08","Belanja Jasa Konsultansi Konstruksi"],["5.1.02.02.09","Belanja Jasa Konsultansi Non Konstruksi"],["5.1.02.02.10","Belanja Jasa Ketersediaan Layanan (Availibility Payment)"],["5.1.02.02.11","Belanja Beasiswa Pendidikan PNS"],["5.1.02.02.12","Belanja Kursus/Pelatihan, Sosialisasi, Bimbingan Teknis serta Pendidikan dan Pelatihan"],["5.1.02.02.13","Belanja Jasa Insentif bagi Pegawai Non ASN atas Pemungutan Pajak Daerah"],["5.1.02.02.14","Belanja Jasa Insentif bagi Pegawai Non ASN atas Pemungutan Retribusi Daerah"],["5.1.02.03","Belanja Pemeliharaan"],["5.1.02.03.01","Belanja Pemeliharaan Tanah"],["5.1.02.03.02","Belanja Pemeliharaan Peralatan dan Mesin"],["5.1.02.03.03","Belanja Pemeliharaan Gedung dan Bangunan"],["5.1.02.03.04","Belanja Pemeliharaan Jalan, Jaringan, dan Irigasi"],["5.1.02.03.05","Belanja Pemeliharaan Aset Tetap Lainnya"],["5.1.02.04","Belana Perjalanan Dinas"],["5.1.02.04.01","Belanja Perjalanan Dinas Dalam Negeri"],["5.1.02.04.02","Belanja Perjalanan Dinas Luar Negeri"],["5.1.02.05","Belanja Uang dan/atau Jasa untuk Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat"],["5.1.02.05.01","Belanja Uang yang Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat"],["5.1.02.05.02","Belanja Jasa yang Diberikan kepada Pihak Ketiga/Pihak Lain/Masyarakat"],["5.2","BELANJA MODAL"],["5.2.01","Belanja Modal Tanah"],["5.2.01.01","Belanja Modal Tanah"],["5.2.01.01.01","Belanja Modal Tanah Persil"],["5.2.01.01.02","Belanja Modal Tanah Non Persil"],["5.2.01.01.03","Belanja Modal Lapangan"],["5.2.02","Belanja Modal Peralatan dan Mesin"],["5.2.02.01","Belanja Modal Alat Besar"],["5.2.02.01.01","Belanja Modal Alat Besar Darat"],["5.2.02.01.02","Belanja Modal Alat Besar Apung"],["5.2.02.01.03","Belanja Modal Alat Bantu"],["5.2.02.02","Belanja Modal Alat Angkutan"],["5.2.02.02.01","Belanja Modal Alat Angkutan Darat Bermotor"],["5.2.02.02.02","Belanja Modal Alat Angkutan Darat Tak Bermotor"],["5.2.02.02.03","Belanja Modal Alat Angkutan Apung Bermotor"],["5.2.02.02.04","Belanja Modal Alat Angkutan Apung Tak Bermotor"],["5.2.02.02.05","Belanja Modal Alat Angkutan Bermotor Udara"],["5.2.02.03","Belanja Modal Alat Bengkel dan Alat Ukur"],["5.2.02.03.01","Belanja Modal Alat Bengkel Bermesin"],["5.2.02.03.02","Belanja Modal Alat Bengkel Tak Bermesin"],["5.2.02.03.03","Belanja Modal Alat Ukur"],["5.2.02.04","Belanja Modal Alat Pertanian"],["5.2.02.04.01","Belanja Modal Alat Pengolahan"],["5.2.02.05","Belanja Modal Alat Kantor dan Rumah Tangga"],["5.2.02.05.01","Belanja Modal Alat Kantor"],["5.2.02.05.02","Belanja Modal Alat Rumah Tangga"],["5.2.02.05.03","Belanja Modal Meja dan Kursi Kerja/Rapat Pejabat"],["5.2.02.06","Belanja Modal Alat Studio, Komunikasi, dan Pemancar"],["5.2.02.06.01","Belanja Modal Alat Studio"],["5.2.02.06.02","Belanja Modal Alat Komunikasi"],["5.2.02.06.03","Belanja Modal Peralatan Pemancar"],["5.2.02.06.04","Belanja Modal Peralatan Komunikasi Navigasi"],["5.2.02.07","Belanja Modal Alat Kedokteran dan Kesehatan"],["5.2.02.07.01","Belanja Modal Alat Kedokteran"],["5.2.02.07.02","Belanja Modal Alat Kesehatan Umum"],["5.2.02.08","Belanja Modal Alat Laboratorium"],["5.2.02.08.01","Belanja Modal Unit Alat Laboratorium"],["5.2.02.08.02","Belanja Modal Unit Alat Laboratorium Kimia Nuklir"],["5.2.02.08.03","Belanja Modal Alat Peraga Praktek Sekolah"],["5.2.02.08.04","Belanja Modal Alat Laboratorium Fisika Nuklir/Elektronika"],["5.2.02.08.05","Belanja Modal Alat Proteksi Radiasi/Proteksi Lingkungan"],["5.2.02.08.06","Belanja Modal Radiation Application and Non Destructive Testing Laboratory Lainnya"],["5.2.02.08.07","Belanja Modal Alat Laboratorium Lingkungan Hidup"],["5.2.02.08.08","Belanja Modal Peralatan Laboratorium Hydrodinamica"],["5.2.02.08.09","Belanja Modal Alat Laboratorium Standarisasi Kalibrasi dan Instrumentasi"],["5.2.02.10","Belanja Modal Komputer"],["5.2.02.10.01","Belanja Modal Komputer Unit"],["5.2.02.10.02","Belanja Modal Peralatan Komputer"],["5.2.02.11","Belanja Modal Alat Eksplorasi"],["5.2.02.11.01","Belanja Modal Alat Eksplorasi Topografi"],["5.2.02.11.02","Belanja Modal Alat Eksplorasi Geofisika"],["5.2.02.12","Belanja Modal Alat Pengeboran"],["5.2.02.12.01","Belanja Modal Alat Pengeboran Mesin"],["5.2.02.12.02","Belanja Modal Alat Pengeboran Non Mesin"],["5.2.02.13","Belanja Modal Alat Produksi, Pengolahan, dan Pemurnian"],["5.2.02.13.01","Belanja Modal Sumur"],["5.2.02.13.02","Belanja Modal Produksi"],["5.2.02.13.03","Belanja Modal Pengolahan dan Pemurnian"],["5.2.02.14","Belanja Modal Alat Bantu Eksplorasi"],["5.2.02.14.01","Belanja Modal Alat Bantu Eksplorasi"],["5.2.02.14.02","Belanja Modal Alat Bantu Produksi"],["5.2.02.15","Belanja Modal Alat Keselamatan Kerja"],["5.2.02.15.01","Belanja Modal Alat Deteksi"],["5.2.02.15.02","Belanja Modal Alat Pelindung"],["5.2.02.15.03","Belanja Modal Alat SAR"],["5.2.02.15.04","Belanja Modal Alat Kerja Penerbangan"],["5.2.02.16","Belanja Modal Alat Peraga"],["5.2.02.16.01","Belanja Modal Alat Peraga Pelatihan dan Percontohan"],["5.2.02.17","Belanja Modal Peralatan Proses/Produksi"],["5.2.02.17.01","Belanja Modal Unit Peralatan Proses/Produksi"],["5.2.02.18","Belanja Modal Rambu-Rambu"],["5.2.02.18.01","Belanja Modal Rambu-Rambu Lalu Lintas Darat"],["5.2.02.18.02","Belanja Modal Rambu-Rambu Lalu Lintas Udara"],["5.2.02.18.03","Belanja Modal Rambu-Rambu Lalu Lintas Laut"],["5.2.02.19","Belanja Modal Peralatan Olahraga"],["5.2.02.19.01","Belanja Modal Peralatan Olahraga"],["5.2.03","Belanja Modal Gedung dan Bangunan"],["5.2.03.01","Belanja Modal Bangunan Gedung"],["5.2.03.01.01","Belanja Modal Bangunan Gedung Tempat Kerja"],["5.2.03.01.02","Belanja Modal Bangunan Gedung Tempat Tinggal"],["5.2.03.02","Belanja Modal Monumen"],["5.2.03.02.01","Belanja Modal Candi/Tugu Peringatan/Prasasti"],["5.2.03.03","Belanja Modal Bangunan Menara"],["5.2.03.03.01","Belanja Modal Bangunan Menara Perambuan"],["5.2.03.04","Belanja Modal Tugu Titik Kontrol/Pasti"],["5.2.03.04.01","Belanja Modal Tugu/Tanda Batas"],["5.2.04","Belanja Modal Jalan, Jaringan, dan Irigasi"],["5.2.04.01","Belanja Modal Jalan dan Jembatan"],["5.2.04.01.01","Belanja Modal Jalan"],["5.2.04.01.02","Belanja Modal Jembatan"],["5.2.04.02","Belanja Modal Bangunan Air"],["5.2.04.02.01","Belanja Modal Bangunan Air Irigasi"],["5.2.04.02.02","Belanja Modal Bangunan Pengairan Pasang Surut"],["5.2.04.02.03","Belanja Modal Bangunan Pengembangan Rawa dan Polder"],["5.2.04.02.04","Belanja Modal Bangunan Pengaman Sungai/Pantai dan Penanggulangan Bencana Alam"],["5.2.04.02.05","Belanja Modal Bangunan Pengembangan Sumber Air dan Air Tanah"],["5.2.04.02.06","Belanja Modal Bangunan Air Bersih/Air Baku"],["5.2.04.02.07","Belanja Modal Bangunan Air Kotor"],["5.2.04.03","Belanja Modal Instalasi"],["5.2.04.03.01","Belanja Modal Instalasi Air Bersih/Air Baku"],["5.2.04.03.02","Belanja Modal Instalasi Air Kotor"],["5.2.04.03.03","Belanja Modal Instalasi Pengolahan Sampah"],["5.2.04.03.04","Belanja Modal Instalasi Pengolahan Bahan Bangunan"],["5.2.04.03.05","Belanja Modal Instalasi Pembangkit Listrik"],["5.2.04.03.06","Belanja Modal Instalasi Gardu Listrik"],["5.2.04.03.07","Belanja Modal Instalasi Pertahanan"],["5.2.04.03.08","Belanja Modal Instalasi Gas"],["5.2.04.03.09","Belanja Modal Instalasi Pengaman"],["5.2.04.03.10","Belanja Modal Instalasi Lain"],["5.2.04.04","Belanja Modal Jaringan"],["5.2.04.04.01","Belanja Modal Jaringan Air Minum"],["5.2.04.04.02","Belanja Modal Jaringan Listrik"],["5.2.04.04.03","Belanja Modal Jaringan Telepon"],["5.2.04.04.04","Belanja Modal Jaringan Gas"],["5.2.05","Belanja Modal Aset Tetap Lainnya"],["5.2.05.01","Belanja Modal Bahan Perpustakaan"],["5.2.05.01.01","Belanja Modal Bahan Perpustakaan Tercetak"],["5.2.05.01.02","Belanja Modal Bahan Perpustakaan Terekam dan Bentuk Mikro"],["5.2.05.01.03","Belanja Modal Kartografi, Naskah, dan Lukisan"],["5.2.05.01.04","Belanja Modal Musik"],["5.2.05.01.05","Belanja Modal Karya Grafika (Graphic Material)"],["5.2.05.01.06","Belanja Modal Three Dimensional Artifacts and Realita"],["5.2.05.01.07","Belanja Modal Tarscalt"],["5.2.05.02","Belanja Modal Barang Bercorak Kesenian/Kebudayaan/Olahraga"],["5.2.05.02.01","Belanja Modal Barang Bercorak Kesenian"],["5.2.05.02.02","Belanja Modal Alat Bercorak Kebudayaan"],["5.2.05.02.03","Belanja Modal Tanda Penghargaan"],["5.2.05.03","Belanja Modal Hewan"],["5.2.05.03.01","Belanja Modal Hewan Piaraan"],["5.2.05.03.02","Belanja Modal Ternak"],["5.2.05.03.03","Belanja Modal Hewan Lainnya"],["5.2.05.04","Belanja Modal Biota Perairan"],["5.2.05.04.01","Belanja Modal Ikan Bersirip (A'sces/Ikan Bersirip)"],["5.2.05.04.02","Belanja Modal Crustea (Udang, Rajungan, Kepiting, dan Sebangsanya)"],["5.2.05.04.03","Belanja Modal Mollusca (Kerang, Tiram, Cumi-cumi, Gurita, Siput, dan Sebangsanya)"],["5.2.05.04.04","Belanja Modal Coelenterata (Ubur-ubur dan Sebangsanya)"],["5.2.05.04.05","Belanja Modal Echinodermata (Tripang, Bulu Babi, dan Sebangsanya)"],["5.2.05.04.06","Belanja Modal Amphibia (Kodok dan Sebangsanya)"],["5.2.05.04.07","Belanja Modal Reptilia (Buaya, Penyu, Kura-kura, Biawak, Ular Air, dan Sebangsanya)"],["5.2.05.04.08","Belanja Modal Mammalia (Paus, Lumba-lumba, Pesut, Duyung, dan Sebangsanya)"],["5.2.05.04.09","Belanja Modal Algae (Rumput Laut dan Tumbuh-Tumbuhan Lain yang Hidup di Dalam Air)"],["5.2.05.04.10","Belanja Modal Biota Perairan Lainnya"],["5.2.05.05","Belanja Modal Tanaman"],["5.2.05.05.01","Belanja Modal Tanaman"],["5.2.05.06","Belanja Modal Barang Koleksi Non Budaya"],["5.2.05.06.01","Belanja Modal Barang Koleksi Non Budaya"],["5.2.05.07","Belanja Modal Aset Tetap Dalam Renovasi"],["5.2.05.07.01","Belanja Modal Aset Tetap Dalam Renovasi"],["5.2.05.08","Belanja Modal Aset Tidak Berwujud"],["5.2.05.08.01","Belanja Modal Aset Tidak Berwujud"]]);
 
 
 /* ===== HALAMAN PERENCANAAN ===== */
@@ -925,7 +965,7 @@ dashboard() {
   </div><div class="stack">
   <div class="card stack"><h2>Sebaran capaian</h2>${dist.map(([c,n]) => `<div><div class="row">${badge(c)}<b>${n} indikator</b></div><div style="height:8px;border-radius:9px;background:#EEEDF7;margin-top:5px"><div style="height:8px;border-radius:9px;background:#5B4BFF;width:${n/Math.max(1,dist.reduce((s,d) => s+d[1],0))*100}%"></div></div></div>`).join('')}</div>
   <div class="card stack" style="background:rgba(218,226,253,.7)"><h2>Anggaran ARKAS ${tahunRKT()}</h2><div><small>Total direncanakan</small><h1>${rp(tot)}</h1><small>${pagu ? `Pagu BOS ${rp(pagu)} \u00b7 sisa ${rp(pagu-tot)}` : 'Pagu BOS belum diisi di menu Sekolah'}</small></div>${area()}</div>
-  <div class="card stack" style="background:rgba(218,234,234,.75)"><h3>Status dokumen</h3>${[['Rapor',D.rapor.length],['Benahi',benahis().length],['RKJM',D.rkjm.length],['RKT',rkts().length],['ARKAS',arkasRows().length]].map(([n,c]) => `<div class="row"><span>${n}</span><span class="tag ${c ? 'ok' : 'mid'}">${c ? c + ' data' : 'Belum'}</span></div>`).join('')}</div>
+  <div class="card stack" style="background:rgba(218,234,234,.75)"><h3>Status dokumen</h3>${[['Rapor',D.rapor.length],['Benahi',benahis().length],['RKJM',D.rkjm.length],['RKT',rkts().length],['ARKAS',arkasRows().length],['RKAS',rkasRows().length]].map(([n,c]) => `<div class="row"><span>${n}</span><span class="tag ${c ? 'ok' : 'mid'}">${c ? c + ' data' : 'Belum'}</span></div>`).join('')}</div>
   </div></div>`;
 },
 sekolah() { return formSekolah(); },
@@ -1052,6 +1092,8 @@ function exportData() {
     case 'rkjm': return [bagian('RKJM', d.rkjm)];
     case 'rkt': return [bagian('RKT (RKJP) ' + tahunRKT(), d.rkt)];
     case 'arkas': return [bagian('ARKAS ' + tahunRKT(), d.arkas), bagian('Rekap Bulanan', d.rekap)];
+    case 'rkas': return [bagian('RKAS ' + tahunRKT(), susunRKAS().map(b => b.jenis === 'h' ? { 'Kode Rekening':b.kode, 'Kode Program':'', Uraian:b.nama, Volume:'', Satuan:'', 'Harga Satuan':'', Jumlah:b.jumlah, 'Tahap I':b.t1, 'Tahap II':b.t2 }
+      : { 'Kode Rekening':'', 'Kode Program':labelKeg(b.r), Uraian:uraianCetak(b.r), Volume:Number(b.r.volume), Satuan:b.r.satuan, 'Harga Satuan':Number(b.r.harga), Jumlah:Number(b.r.jumlah), 'Tahap I':Number(b.r.tahap1), 'Tahap II':Number(b.r.tahap2) }))];
     case 'laporan': return [bagian('Sekolah', identitas, false), ...[['analisis','Analisis'],['rkjm','RKJM'],['rkt','RKT (RKJP)'],['arkas','ARKAS'],['rekap','Rekap Bulanan']].map(([k,n]) => bagian(n, d[k], tabLap === k))];
     case 'daftar': return [bagian('Data Sekolah', daftarSekolah.map((x,n) => ({ No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, Gugus:namaGugusId(x.gugus_id), 'Kabupaten/Kota':x.dok?.kabupaten || '', Alamat:x.alamat, 'Kepala Sekolah':x.kepala, 'Jumlah Pengguna':daftarPengguna.filter(p => p.sekolah_id === x.id).length }))),
       bagian('Gugus', daftarGugus.map((g,n) => ({ No:n+1, Gugus:g.nama, Kecamatan:g.kecamatan, 'Kabupaten/Kota':g.kabupaten, 'Jumlah Sekolah':daftarSekolah.filter(x => x.gugus_id === g.id).length, Pengawas:daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === g.id).map(p => p.nama || p.username).join(', ') })))];
@@ -1095,7 +1137,7 @@ async function exportExcel() {
 /* ===== PROFIL SEKOLAH LENGKAP ===== */
 const PROFIL = [
  ['Identitas satuan pendidikan', [['nama','Nama satuan pendidikan'],['npsn','NPSN'],['nss','NSS'],['akreditasi','Akreditasi'],['alamat','Alamat jalan'],['desa','Desa/Kelurahan'],['kecamatan','Kecamatan'],['kabupaten','Kabupaten/Kota'],['provinsi','Provinsi'],['kode_pos','Kode pos'],['telepon','Telepon'],['email','Email','email'],['website','Website']]],
- ['Instansi pembina', [['pemda','Nama pemerintah daerah'],['dinas','Nama dinas'],['kadin','Kepala Dinas'],['ucapan','Ucapan terima kasih (satu pihak per baris)','area']]],
+ ['Instansi pembina', [['pemda','Nama pemerintah daerah'],['dinas','Nama dinas'],['kadin','Kepala Dinas'],['pangkat_kadin','Pangkat/golongan Kepala Dinas'],['nip_kadin','NIP Kepala Dinas'],['ucapan','Ucapan terima kasih (satu pihak per baris)','area']]],
  ['Penanda tangan dan tim', [['kepala','Kepala sekolah'],['nip_kepala','NIP kepala sekolah'],['pengawas','Pengawas pembina'],['nip_pengawas','NIP pengawas'],['komite','Ketua komite'],['bendahara','Bendahara BOS'],['nip_bendahara','NIP bendahara'],['tim','Tim penyusun (Nama - Jabatan, satu per baris)','area']]],
  ['Pengesahan dan verifikasi', [['tempat','Tempat pengesahan'],['tgl_pengesahan','Tanggal pengesahan','date'],['tgl_verif_mulai','Verifikasi mulai','date'],['tgl_verif_selesai','Verifikasi selesai','date']]],
  ['Visi, misi, dan tujuan', [['visi','Visi','area'],['misi','Misi (satu butir per baris)','area'],['tujuan','Tujuan sekolah (satu butir per baris)','area'],['target_tujuan','Target capaian tujuan (satu butir per baris)','area']]],
@@ -1206,6 +1248,512 @@ function analisisNarasi() {
   const turun = [...l].sort((a,b) => (a.b-a.a) - (b.b-b.a))[0];
   return [`Berdasarkan data di atas, indikator yang mengalami kenaikan adalah ${nama(x => x.b > x.a)}.`, `Indikator yang mengalami penurunan adalah ${nama(x => x.b < x.a)}.`,
     ...(turun && turun.b < turun.a ? [`Penurunan terbesar terjadi pada ${turun.i.nama} (${fmt(turun.b - turun.a)}), sehingga menjadi salah satu dasar prioritas benahi pada RKT Tahun Ajaran ${ta(tahunRKT())}.`] : [])];
+}
+
+
+/* =====================================================================
+   RKAS (format Dinas)
+   Kode rekening belanja diambil dari daftar SSH & Rekening Belanja Daerah
+   (diimpor admin di menu Referensi SSH). Kode program diambil dari kode
+   kegiatan ARKAS. Nilai belanja dibagi Tahap I (Jan\u2013Jun) dan Tahap II (Jul\u2013Des).
+   ===================================================================== */
+let REF = { rek: new Map(), info: null, siap: false, janji: null, galat: '' };
+const segRek = k => String(k || '').split('.').map(x => x.trim()).filter(Boolean);
+const indukRek = k => { const s = segRek(k); return s.map((_, i) => s.slice(0, i + 1).join('.')); };
+const namaRek = k => REF.rek.get(k)?.uraian || REK_INDUK.get(k) || '';
+// Kode format panjang di SSH Belanja Modal (5.2.02.05.001.00005) -> format Rekening Belanja Daerah (5.2.02.05.01.0005)
+const normKodeRek = k => { const p = segRek(k); return p.length === 6 && /^0\d\d$/.test(p[4]) && /^0\d{4}$/.test(p[5]) ? [...p.slice(0, 4), p[4].slice(1), p[5].slice(1)].join('.') : p.join('.'); };
+const bandingKode = (a, b) => {
+  const x = segRek(a), y = segRek(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if (x[i] == null) return -1; if (y[i] == null) return 1;
+    const d = (Number(x[i]) - Number(y[i])) || x[i].localeCompare(y[i]); if (d) return d;
+  }
+  return 0;
+};
+const bulat = n => Math.round(Number(n || 0) * 100) / 100;
+const pendek = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '\u2026' : t; };
+const kecSekolah = () => String(dok().kecamatan || '').replace(/^kec(amatan)?\.?\s*/i, '').trim();
+const rkasRows = () => D.rkas.filter(r => Number(r.tahun) === tahunRKT());
+const jumlahkan = list => list.reduce((s, r) => ({ jumlah: s.jumlah + Number(r.jumlah || 0), t1: s.t1 + Number(r.tahap1 || 0), t2: s.t2 + Number(r.tahap2 || 0) }), { jumlah: 0, t1: 0, t2: 0 });
+const labelKeg = r => [r.kode_kegiatan, r.kegiatan].filter(Boolean).join(' ');
+const uraianCetak = r => r.uraian + (r.spesifikasi ? ` (${r.spesifikasi})` : '');
+const idxKodeArkas = (kode, program) => { if (!kode) return -1; const i = ARKAS_KODE.findIndex(r => r[0] === kode && (!program || ARKAS_PROGRAM[r[2]] === program)); return i >= 0 ? i : ARKAS_KODE.findIndex(r => r[0] === kode); };
+function unduhBlob(blob, nama) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* ----- Referensi (kode rekening & SSH) ----- */
+const infoPreview = () => { const jenis = {}; MEM.ref_ssh.forEach(s => { jenis[s.jenis] = (jenis[s.jenis] || 0) + 1; }); return { rekening: MEM.ref_rekening.length, ssh: MEM.ref_ssh.length, jenis, diimpor: MEM.ref_waktu || null }; };
+function muatReferensi(paksa = false) {
+  if (REF.siap && !paksa) return Promise.resolve();
+  if (REF.janji && !paksa) return REF.janji;
+  REF.galat = '';
+  const janji = (async () => {
+    try {
+      const [list, info] = IS_PREVIEW
+        ? [MEM.ref_rekening.map(r => ({ ...r })), infoPreview()]
+        : await Promise.all([ambilSemua(() => sb.from('ref_rekening').select('kode,uraian,level').order('kode')), sb.rpc('info_referensi').then(cek)]);
+      REF.rek = new Map(list.map(r => [r.kode, r]));
+      REF.info = info || { rekening: 0, ssh: 0, jenis: {} };
+      REF.siap = true;
+    } catch (e) { REF.galat = e?.message || String(e); throw e; }
+  })();
+  REF.janji = janji;
+  janji.then(() => {}, () => {}).then(() => { if (REF.janji === janji) REF.janji = null; });
+  return janji;
+}
+// Halaman yang butuh referensi menampilkan tanda memuat, lalu digambar ulang setelah selesai.
+function tungguReferensi() {
+  if (REF.galat) return `<div class="warn stack"><b>Daftar kode rekening gagal dimuat.</b><span>${esc(REF.galat)}</span><div>${act('ref-muat','Coba lagi','','')}</div></div>`;
+  const hal = page;
+  // Gambar ulang hanya setelah pemuatan benar-benar selesai (berhasil atau gagal), agar tidak berulang tanpa henti.
+  const ulang = () => { if (me && page === hal && (REF.siap || REF.galat) && !$('.modal')) render(); };
+  muatReferensi().then(ulang, ulang);
+  return '<div class="card"><p class="mut">Memuat daftar kode rekening dan SSH...</p></div>';
+}
+const teksSSH = s => `${s.kode_rekening} ${s.kode_rekening.replace(/\./g, '')} ${s.uraian} ${s.spesifikasi} ${s.kelompok} ${s.jenis}`.toLowerCase();
+// Cari standar harga: semua kata harus ada. Harga khusus kecamatan lain ("Kec. ...") disembunyikan bila kecamatan diisi.
+async function cariSSH(kata, { kecamatan = '', jenis = '', batas = 80 } = {}) {
+  if (!IS_PREVIEW) return cek(await sb.rpc('cari_ssh', { p_kata: kata, p_kecamatan: kecamatan, p_jenis: jenis, p_batas: batas })) || [];
+  const w = String(kata || '').toLowerCase().trim().split(/\s+/).filter(Boolean), kec = kecamatan.toLowerCase().trim();
+  const awal = s => w[0] && s.uraian.toLowerCase().startsWith(w[0]) ? 0 : 1, kena = (s, k) => w.filter(x => String(s[k]).toLowerCase().includes(x)).length;
+  return MEM.ref_ssh.filter(s => (!jenis || s.jenis === jenis) && w.every(t => teksSSH(s).includes(t)) && (!kec || !/^\s*kec\./i.test(s.spesifikasi) || s.spesifikasi.toLowerCase().includes(kec)))
+    .sort((a, b) => kena(b, 'uraian') - kena(a, 'uraian') || kena(b, 'spesifikasi') - kena(a, 'spesifikasi') || awal(a) - awal(b) || a.kode_rekening.localeCompare(b.kode_rekening) || a.uraian.localeCompare(b.uraian) || a.harga - b.harga || a.id - b.id)
+    .slice(0, batas).map(s => ({ ...s }));
+}
+
+// Baca file Excel "SSH TAHUN ... dan REKENING BELANJA DAERAH": semua sheet standar harga + sheet Kode Belanja.
+async function bacaFileSSH(file) {
+  const X = await xlsx(), wb = X.read(await file.arrayBuffer(), { type: 'array' });
+  const teks = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const harga = v => typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
+  const namaJenis = n => n.trim().split(/\s+/).map(w => /^(SSH|HSPK|SBU|ASB)$/i.test(w) ? w.toUpperCase() : /^(dan|atau)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  const kodeSah = k => /^\d+(\.\d+)*$/.test(k);
+  const rek = new Map(), ssh = [];
+  for (const nama of wb.SheetNames) {
+    const rows = X.utils.sheet_to_json(wb.Sheets[nama], { header: 1, defval: '', raw: true });
+    const hi = rows.slice(0, 15).findIndex(r => r.some(c => /^kode\s*rekening$/i.test(teks(c))));
+    if (hi < 0) continue;
+    const head = rows[hi].map(c => teks(c).toLowerCase()), kol = re => head.findIndex(h => re.test(h));
+    const cKode = kol(/^kode\s*rekening$/), cBarang = kol(/^uraian\s*barang$/), cHarga = kol(/^harga/);
+    if (cBarang >= 0 && cHarga >= 0) {
+      const cKel = kol(/kelompok/), cId = kol(/^id/), cSpek = kol(/^spesifikasi/), cSat = kol(/^satuan/), jenis = namaJenis(nama);
+      for (const r of rows.slice(hi + 1)) {
+        const uraian = teks(r[cBarang]); if (!uraian) continue;
+        // Satu sel kadang berisi dua kode ("5.1.02.01.01.0076, 5.1.02.01.01.0012"): barang dicatat di tiap kode.
+        const kode = [...new Set(teks(r[cKode]).split(/[,;]/).map(k => segRek(k).join('.')).filter(kodeSah))];
+        const spek = cSpek >= 0 ? teks(r[cSpek]).slice(0, 500) : '';
+        kode.forEach(k => ssh.push({ jenis, kode_rekening: k, kelompok: cKel >= 0 ? teks(r[cKel]) : '', id_standar: cId >= 0 ? teks(r[cId]) : '', uraian, spesifikasi: /^[-\u2013.\s]*$/.test(spek) ? '' : spek, satuan: cSat >= 0 ? teks(r[cSat]) : '', harga: harga(r[cHarga]) }));
+      }
+    } else {
+      const cUr = kol(/^uraian$/), cLv = kol(/^level$/), cKet = kol(/^keterangan$/);
+      if (cUr < 0) continue;
+      for (const r of rows.slice(hi + 1)) {
+        const k = segRek(teks(r[cKode])).join('.'); if (!kodeSah(k)) continue;
+        rek.set(k, { kode: k, uraian: teks(r[cUr]), level: Number(r[cLv]) || segRek(k).length, ket: cKet >= 0 ? teks(r[cKet]) : '' });
+      }
+    }
+  }
+  ssh.forEach(s => { if (!rek.has(s.kode_rekening) && rek.has(normKodeRek(s.kode_rekening))) s.kode_rekening = normKodeRek(s.kode_rekening); });
+  // Kode di SSH yang belum ada di daftar rekening: namanya diambil dari kelompok barang SSH
+  ssh.forEach(s => { if (!rek.has(s.kode_rekening)) rek.set(s.kode_rekening, { kode: s.kode_rekening, uraian: s.kelompok, level: segRek(s.kode_rekening).length, ket: 'Dari SSH' }); });
+  const kunci = new Set(), unik = ssh.filter(s => { const k = [s.jenis, s.kode_rekening, s.id_standar, s.uraian, s.spesifikasi, s.satuan, s.harga].join('|'); if (kunci.has(k)) return false; kunci.add(k); return true; });
+  return { rek: [...rek.values()], ssh: unik, nama_file: file.name };
+}
+async function imporReferensi(file) {
+  toast('Membaca file SSH...');
+  const data = await bacaFileSSH(file);
+  if (!data.ssh.length || !data.rek.length) throw new Error('Sheet standar harga (SSH/HSPK/SBU/ASB) atau sheet "Kode Belanja" tidak ditemukan di file ini.');
+  const jenis = {}; data.ssh.forEach(s => { jenis[s.jenis] = (jenis[s.jenis] || 0) + 1; });
+  if (!confirm(`File ${data.nama_file} berisi:\n${Object.entries(jenis).map(([j, n]) => `\u2022 ${j}: ${fmt(n)} item`).join('\n')}\n\u2022 Kode rekening: ${fmt(data.rek.length)}\n\nReferensi lama diganti dengan isi file ini. Rincian RKAS sekolah tidak berubah. Lanjutkan?`)) return;
+  if (IS_PREVIEW) {
+    MEM.ref_rekening = data.rek; MEM.ref_ssh = data.ssh.map((s, i) => ({ id: i + 1, ...s })); MEM.ref_waktu = new Date().toISOString();
+  } else {
+    cek(await sb.rpc('kosongkan_referensi'));
+    for (const c of potongan(data.rek, 500)) cek(await sb.from('ref_rekening').insert(c));
+    let n = 0;
+    for (const c of potongan(data.ssh, 500)) { cek(await sb.from('ref_ssh').insert(c)); n += c.length; toast(`Mengimpor standar harga ${fmt(n)} dari ${fmt(data.ssh.length)}...`); }
+  }
+  REF.siap = false;
+  await muatReferensi(true);
+  toast(`Referensi diperbarui: ${fmt(data.ssh.length)} item standar harga dan ${fmt(data.rek.length)} kode rekening.`);
+}
+
+/* ----- Penerimaan ----- */
+function pendapatanRKAS() {
+  const x = dok().rkas?.[tahunRKT()] || {}, n = k => Number(x[k]) || 0;
+  const siswa = n('siswa'), biaya = n('biaya'), pagu = Number(sekolah().pagu_bos || 0), bos = siswa && biaya ? siswa * biaya : pagu;
+  let t1 = n('t1'), t2 = n('t2');
+  if (bulat(t1 + t2) !== bulat(bos)) { t1 = Math.round(bos / 2); t2 = bos - t1; }
+  const lain1 = n('lain1'), lain2 = n('lain2'), saldo = n('saldo');
+  return { siswa, biaya, bos, t1, t2, lain1, lain2, saldo, dariPagu: !(siswa && biaya) && pagu > 0, diatur: !!(siswa && biaya),
+    kode: x.kode || '4.3.1.01.', sumber: x.sumber || 'BOS Reguler', tahap: x.tahap || 'I dan II', tanggal: x.tanggal || '',
+    total: bos + lain1 + lain2 + saldo, tot1: t1 + lain1 + saldo, tot2: t2 + lain2 };
+}
+function formPenerimaan() {
+  const p = pendapatanRKAS(), th = tahunRKT();
+  modal(`Penerimaan RKAS ${th}`, [['sumber','Sumber dana','text',p.sumber],['kode','Kode penerimaan','text',p.kode],
+    ['siswa','Jumlah siswa','number',p.siswa || ''],['biaya','Satuan biaya per siswa (Rp)','number',p.biaya || ''],
+    ['t1','Pendapatan Tahap I (Rp)','number',p.t1],['t2','Pendapatan Tahap II (Rp)','number',p.t2],
+    ['lain1','Lain-lain pendapatan yang sah, Tahap I (Rp)','number',p.lain1],['lain2','Lain-lain pendapatan yang sah, Tahap II (Rp)','number',p.lain2],
+    ['saldo','Saldo tahun lalu, masuk Tahap I (Rp)','number',p.saldo],['tahap','Tahap (tertulis di kop)','text',p.tahap],['tanggal','Tanggal penandatanganan','date',p.tanggal]],
+    async v => {
+      const siswa = Number(v.siswa) || 0, biaya = Number(v.biaya) || 0, bos = siswa * biaya, t1 = Number(v.t1) || 0, t2 = Number(v.t2) || 0;
+      if (bos && bulat(t1 + t2) !== bulat(bos)) throw new Error(`Tahap I + Tahap II (${rp(t1 + t2)}) harus sama dengan jumlah siswa \u00d7 satuan biaya (${rp(bos)}).`);
+      const rkas = { ...(dok().rkas || {}), [th]: { sumber: v.sumber.trim() || 'BOS Reguler', kode: v.kode.trim() || '4.3.1.01.', siswa, biaya, t1, t2,
+        lain1: Number(v.lain1) || 0, lain2: Number(v.lain2) || 0, saldo: Number(v.saldo) || 0, tahap: v.tahap.trim() || 'I dan II', tanggal: v.tanggal || '' } };
+      await save('sekolah', [{ ...sekolah(), dok: { ...dok(), rkas } }]);
+      toast('Penerimaan RKAS disimpan');
+    });
+  $('#f_biaya').parentElement.insertAdjacentHTML('afterend', `<small class="mut">Pendapatan = jumlah siswa \u00d7 satuan biaya, dibagi dua tahap otomatis (bisa diubah). Bila dikosongkan, dipakai Pagu BOS dari menu Sekolah${Number(sekolah().pagu_bos) ? ' (' + rp(sekolah().pagu_bos) + ')' : ''}.</small>`);
+  const bos = () => (Number($('#f_siswa').value) || 0) * (Number($('#f_biaya').value) || 0);
+  const bagi = () => { const b = bos(); if (!b) return; const t1 = Math.round(b / 2); $('#f_t1').value = t1; $('#f_t2').value = b - t1; };
+  $('#f_siswa').oninput = bagi; $('#f_biaya').oninput = bagi;
+  $('#f_t1').oninput = () => { const b = bos(); if (b) $('#f_t2').value = Math.max(0, b - (Number($('#f_t1').value) || 0)); };
+  $('#f_t2').oninput = () => { const b = bos(); if (b) $('#f_t1').value = Math.max(0, b - (Number($('#f_t2').value) || 0)); };
+}
+
+/* ----- Ambil belanja dari ARKAS ----- */
+async function ambilDariArkas() {
+  const sudah = new Set(D.rkas.map(r => r.arkas_id).filter(Boolean));
+  let n = rkasRows().length;
+  const rows = arkasRows().filter(a => !sudah.has(a.id)).map(a => {
+    const k = a.kode_kegiatan ? idxKodeArkas(a.kode_kegiatan, a.program) : cariKodeArkas(a.kegiatan_arkas);
+    const total = bulat(a.total), awal = BULAN.indexOf(a.bulan) < 6;
+    return { id: uid(), sekolah_id: SID, tahun: tahunRKT(), urut: n++, kode_rekening: '', kode_kegiatan: a.kode_kegiatan || (k >= 0 ? ARKAS_KODE[k][0] : ''), kegiatan: k >= 0 ? ARKAS_KODE[k][1] : a.kegiatan_arkas,
+      uraian: a.uraian || a.kegiatan_arkas, spesifikasi: '', volume: Number(a.jumlah) || 0, satuan: a.satuan, harga: Number(a.harga) || 0, jumlah: total, tahap1: awal ? total : 0, tahap2: awal ? 0 : total, ssh_id: '', arkas_id: a.id };
+  });
+  if (!rows.length) return toast(arkasRows().length ? 'Semua belanja ARKAS sudah ada di RKAS' : 'Belum ada belanja ARKAS. Isi menu ARKAS dulu.');
+  await save('rkas', rows);
+  toast(`${rows.length} rincian diambil dari ARKAS (bulan Januari\u2013Juni masuk Tahap I, Juli\u2013Desember Tahap II). Lengkapi kode rekeningnya lewat tombol Ubah.`);
+}
+
+/* ----- Susunan berjenjang (layar, cetak, Excel) ----- */
+// Hasil: daftar baris {jenis:'h'} untuk kode rekening (5, 5.1, 5.1.02, ...) dan {jenis:'i'} untuk rincian.
+function susunRKAS() {
+  const urut = [...rkasRows()].sort((a, b) => bandingKode(a.kode_rekening, b.kode_rekening) || String(a.kode_kegiatan).localeCompare(String(b.kode_kegiatan), 'id', { numeric: true })
+    || String(a.kegiatan).localeCompare(String(b.kegiatan)) || (a.urut - b.urut));
+  const out = [], node = new Map(), tambah = (h, r) => { h.jumlah += Number(r.jumlah) || 0; h.t1 += Number(r.tahap1) || 0; h.t2 += Number(r.tahap2) || 0; };
+  const baru = (kode, level, nama) => ({ jenis: 'h', kode, level, nama, jumlah: 0, t1: 0, t2: 0, daun: false, anak: [], item: [] });
+  for (const r of urut.filter(r => segRek(r.kode_rekening).length)) {
+    let induk = null;
+    indukRek(r.kode_rekening).forEach((k, i) => {
+      let h = node.get(k);
+      if (!h) { h = baru(k, i + 1, namaRek(k)); node.set(k, h); out.push(h); if (induk) induk.anak.push(h); }
+      tambah(h, r); induk = h;
+    });
+    induk.daun = true;
+    const b = { jenis: 'i', r, induk }; induk.item.push(b); out.push(b);
+  }
+  const tanpa = urut.filter(r => !segRek(r.kode_rekening).length);
+  if (tanpa.length) {
+    const h = Object.assign(baru('', 1, 'Kode rekening belum dipilih'), { daun: true, khusus: true }); out.push(h);
+    tanpa.forEach(r => { tambah(h, r); const b = { jenis: 'i', r, induk: h }; h.item.push(b); out.push(b); });
+  }
+  // Kode program yang sama berturut-turut dalam satu rekening digabung (seperti format RKAS Dinas)
+  const kunci = r => (r.kode_kegiatan || r.kegiatan) ? `${r.kode_kegiatan}|${r.kegiatan}` : '';
+  for (let i = 0; i < out.length; i++) {
+    const b = out[i]; if (b.jenis !== 'i' || b.lewat) continue;
+    let n = 1; const k = kunci(b.r);
+    if (k) while (out[i + n]?.jenis === 'i' && out[i + n].induk === b.induk && kunci(out[i + n].r) === k) { out[i + n].lewat = true; n++; }
+    b.gabung = n;
+  }
+  return out;
+}
+
+/* ----- Halaman RKAS ----- */
+Object.assign(PAGES, {
+  rkas() {
+    if (!REF.siap) return tungguReferensi();
+    const p = pendapatanRKAS(), rows = rkasRows(), b = jumlahkan(rows), st = susunRKAS();
+    const tanpaRek = rows.filter(r => !segRek(r.kode_rekening).length).length, tanpaKeg = rows.filter(r => !r.kode_kegiatan).length;
+    const takDikenal = [...new Set(rows.map(r => segRek(r.kode_rekening).join('.')).filter(k => k && !namaRek(k)))];
+    const belumDiambil = arkasRows().filter(a => !D.rkas.some(r => r.arkas_id === a.id)).length;
+    const ttd = [['komite','Ketua komite'],['kepala','Kepala sekolah'],['nip_kepala','NIP kepala sekolah'],['bendahara','Bendahara BOS'],['nip_bendahara','NIP bendahara'],['kadin','Kepala Dinas'],['nip_kadin','NIP Kepala Dinas']].filter(([k]) => !pv(k)).map(x => x[1]);
+    const stat = (judul, total, t1, t2, cls = '') => `<div class="stat ${cls}"><small>${judul}</small><b>${rp(total)}</b><small>Tahap I ${rp(t1)} \u00b7 Tahap II ${rp(t2)}</small></div>`;
+    const sisa = [p.total - b.jumlah, p.tot1 - b.t1, p.tot2 - b.t2];
+    const peringatan = [
+      ...(!REF.info?.ssh ? [`Daftar SSH dan kode rekening belum diimpor. ${isAdmin() ? 'Impor file SSH di menu Referensi SSH.' : 'Minta admin mengimpor file SSH di menu Referensi SSH.'}`] : []),
+      ...(!p.diatur ? [p.dariPagu ? 'Pendapatan memakai Pagu BOS. Isi jumlah siswa dan satuan biaya lewat "Atur penerimaan".' : 'Pendapatan belum diisi. Tekan "Atur penerimaan".'] : []),
+      ...(sisa[0] < 0 ? [`Belanja melebihi pendapatan sebesar ${rp(-sisa[0])}.`] : []),
+      ...(sisa[1] < 0 ? [`Belanja Tahap I melebihi pendapatan Tahap I sebesar ${rp(-sisa[1])}.`] : []),
+      ...(sisa[2] < 0 ? [`Belanja Tahap II melebihi pendapatan Tahap II sebesar ${rp(-sisa[2])}.`] : []),
+      ...(tanpaRek ? [`${tanpaRek} rincian belum memiliki kode rekening.`] : []),
+      ...(tanpaKeg ? [`${tanpaKeg} rincian belum memiliki kode program (kode kegiatan ARKAS).`] : []),
+      ...(takDikenal.length ? [`Kode rekening tidak ada di daftar Rekening Belanja Daerah: ${takDikenal.slice(0, 5).join(', ')}${takDikenal.length > 5 ? ', ...' : ''}.`] : []),
+      ...(ttd.length ? [`Penanda tangan belum lengkap (menu Sekolah): ${ttd.join(', ')}.`] : [])];
+    const sel = v => `<td class="num">${fmt(v)}</td>`;
+    const isi = st.map(x => x.jenis === 'h'
+      ? `<tr class="rkh l${Math.min(x.level, 6)}${x.khusus ? ' kh' : ''}"><td>${esc(x.kode)}</td><td></td><td>${esc(x.nama) || '<span class="tag mid">Nama rekening tidak ditemukan</span>'}</td><td class="num">${x.daun && !x.khusus ? 1 : ''}</td><td>${x.daun && !x.khusus ? 'Tahun' : ''}</td><td></td>${sel(x.jumlah)}${sel(x.t1)}${sel(x.t2)}<td></td></tr>`
+      : `<tr><td>${x.r.kode_rekening ? '' : '<span class="tag mid">Pilih kode rekening</span>'}</td>${x.lewat ? '' : `<td rowspan="${x.gabung}" class="rkg">${x.r.kode_kegiatan || x.r.kegiatan ? `<b>${esc(x.r.kode_kegiatan)}</b> ${esc(x.r.kegiatan)}` : '<span class="tag mid">Pilih kode program</span>'}</td>`}
+        <td>${esc(x.r.uraian)}${x.r.spesifikasi ? `<br><small class="mut">${esc(x.r.spesifikasi)}</small>` : ''}${x.r.arkas_id ? ' <span class="tag">ARKAS</span>' : ''}</td>${sel(x.r.volume)}<td>${esc(x.r.satuan)}</td>${sel(x.r.harga)}${sel(x.r.jumlah)}${sel(x.r.tahap1)}${sel(x.r.tahap2)}<td>${edits('rkas', x.r.id)}</td></tr>`).join('');
+    return `<div class="stack"><div class="g3">${stat('Pendapatan', p.total, p.tot1, p.tot2)}${stat('Belanja RKAS', b.jumlah, b.t1, b.t2)}${stat('Sisa', sisa[0], sisa[1], sisa[2])}</div>
+    ${peringatan.length ? `<div class="warn"><b>Perlu dilengkapi</b><ul>${peringatan.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    ${canEdit() ? `<div class="tools noprint">${act('rkas-terima','Atur penerimaan','','')}${act('rkas-ambil', 'Ambil dari ARKAS' + (belumDiambil ? ` (${belumDiambil} baru)` : ''), '', 'alt')}${act('edit-rkas','Tambah rincian','','alt')}</div>` : ''}
+    <div class="card stack"><div class="row"><h2>RKAS Tahun Anggaran ${tahunRKT()}</h2><small>${rows.length} rincian \u00b7 kode rekening dari SSH & Rekening Belanja Daerah \u00b7 kode program dari ARKAS</small></div>
+    ${st.length ? `<div class="tw"><table class="rk"><thead><tr><th>Kode rekening</th><th>Kode program</th><th>Uraian</th><th class="num">Volume</th><th>Satuan</th><th class="num">Harga satuan</th><th class="num">Jumlah</th><th class="num">Tahap I</th><th class="num">Tahap II</th><th></th></tr></thead><tbody>${isi}</tbody></table></div>`
+      : `<p class="mut">Belum ada rincian RKAS ${tahunRKT()}. ${canEdit() ? 'Tekan "Ambil dari ARKAS" untuk menyalin belanja ARKAS, atau "Tambah rincian".' : ''}</p>`}</div></div>`;
+  },
+  referensi() {
+    if (!REF.siap) return tungguReferensi();
+    const i = REF.info || {}, jenis = Object.entries(i.jenis || {}).sort((a, b) => b[1] - a[1]);
+    const waktu = i.diimpor ? new Date(i.diimpor).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'belum pernah';
+    return `<div class="stack"><div class="info">Referensi ini dipakai semua sekolah di menu <b>RKAS</b>: operator mencari barang/jasa dari Standar Harga, lalu kode rekening, satuan, dan harganya terisi otomatis. Impor ulang setiap ada SSH terbaru; isi lama diganti, rincian RKAS sekolah tidak berubah.</div>
+    <div class="g3"><div class="stat"><small>Item standar harga</small><b>${fmt(i.ssh || 0)}</b><small>SSH, HSPK, SBU, ASB</small></div><div class="stat"><small>Kode rekening belanja</small><b>${fmt(i.rekening || 0)}</b><small>Rekening Belanja Daerah</small></div><div class="stat"><small>Terakhir diimpor</small><b style="font-size:16px">${esc(waktu)}</b></div></div>
+    <div class="card stack"><h2>Isi per jenis standar harga</h2>${table(['Jenis','Jumlah item'], jenis.map(([j, n]) => `<tr><td>${esc(j)}</td><td class="num">${fmt(n)}</td></tr>`), 'Belum ada data. Impor file SSH di bawah.')}</div>
+    <div class="card stack"><h2>Impor file SSH</h2><p class="mut">Pilih file Excel <b>SSH TAHUN ... dan REKENING BELANJA DAERAH</b>. Semua sheet dibaca: SSH Barang dan Jasa, SSH Belanja Modal, HSPK, SBU, ASB, dan Kode Belanja. Kolom yang dikenali: KODE REKENING, URAIAN KELOMPOK BARANG, ID STANDAR HARGA, URAIAN BARANG, SPESIFIKASI, SATUAN, HARGA SATUAN.</p>
+      <div><label for="fSSH">File SSH (.xlsx)</label><input type="file" id="fSSH" accept=".xlsx,.xls" style="max-width:360px"></div></div></div>`;
+  }
+});
+
+/* ----- Formulir rincian RKAS ----- */
+FORMS.rkas = (x = {}) => {
+  modal(x.id ? 'Ubah rincian RKAS' : 'Tambah rincian RKAS', [
+    ['kode_kegiatan','Kode program (kode kegiatan ARKAS)','text',x.kode_kegiatan],['kegiatan','Nama kegiatan','text',x.kegiatan],
+    ['kode_rekening','Kode rekening belanja','text',x.kode_rekening],['uraian','Uraian barang/jasa','text',x.uraian],['spesifikasi','Spesifikasi (opsional)','text',x.spesifikasi],
+    ['volume','Volume','number',x.volume ?? 1],['satuan','Satuan','text',x.satuan],['harga','Harga satuan (Rp)','number',x.harga ?? 0],
+    ['tahap1','Tahap I (Rp)','number',x.id ? x.tahap1 : 0],['tahap2','Tahap II (Rp)','number',x.id ? x.tahap2 : 0]],
+    async v => {
+      const vol = Number(v.volume) || 0, h = Number(v.harga) || 0, jumlah = bulat(vol * h), t1 = bulat(v.tahap1), t2 = bulat(v.tahap2), kodeRek = segRek(v.kode_rekening).join('.');
+      if (kodeRek && !/^\d+(\.\d+)*$/.test(kodeRek)) throw new Error('Kode rekening hanya berisi angka dan titik, mis. 5.1.02.01.01.0024');
+      if (!v.uraian.trim()) throw new Error('Uraian barang/jasa wajib diisi');
+      if (Math.abs(t1 + t2 - jumlah) > 0.5) throw new Error(`Tahap I + Tahap II (${rp(t1 + t2)}) harus sama dengan jumlah ${rp(jumlah)}.`);
+      await save('rkas', [{ ...x, id: x.id || uid(), sekolah_id: SID, tahun: x.tahun || tahunRKT(), urut: x.urut ?? rkasRows().length, kode_rekening: kodeRek,
+        kode_kegiatan: v.kode_kegiatan.trim(), kegiatan: v.kegiatan.trim(), uraian: v.uraian.trim(), spesifikasi: v.spesifikasi.trim(), volume: vol, satuan: v.satuan.trim(),
+        harga: h, jumlah, tahap1: t1, tahap2: t2, ssh_id: v.ssh_id ?? x.ssh_id ?? '', arkas_id: x.arkas_id || null }]);
+    });
+  pasangFormRKAS(x);
+};
+function pasangFormRKAS(x) {
+  const th = tahunRKT(), kec = kecSekolah(), info = REF.info || {};
+  /* Kode program dari ARKAS */
+  $('#f_kode_kegiatan').parentElement.insertAdjacentHTML('beforebegin', `<div class="kpick"><label for="f_cari_kode">Kode program dari ARKAS</label>
+    <input id="f_cari_kode" type="search" autocomplete="off" placeholder="Cari kode atau nama kegiatan ARKAS, mis. 03.03.02 atau literasi">
+    <select id="f_pilih_kode" size="6" aria-label="Daftar kode kegiatan ARKAS"></select>
+    <small id="f_kode_info" class="mut">Kode yang sudah dipakai di menu ARKAS sekolah tampil paling atas.</small></div>`);
+  const cariK = $('#f_cari_kode'), pilihK = $('#f_pilih_kode'), infoK = $('#f_kode_info');
+  const saran = arkasRows().map(a => a.kode_kegiatan ? idxKodeArkas(a.kode_kegiatan, a.program) : cariKodeArkas(a.kegiatan_arkas)).filter(i => i >= 0);
+  const terpilihK = () => { const kk = $('#f_kode_kegiatan').value.trim(), nm = normTeks($('#f_kegiatan').value); if (!kk) return -1; const i = ARKAS_KODE.findIndex(r => r[0] === kk && normTeks(r[1]) === nm); return i >= 0 ? i : idxKodeArkas(kk); };
+  const gambarK = t => { pilihK.innerHTML = htmlDaftarKode(t, terpilihK(), saran).html; };
+  pilihK.onchange = () => { const i = Number(pilihK.value), r = ARKAS_KODE[i]; if (!r) return; $('#f_kode_kegiatan').value = r[0]; $('#f_kegiatan').value = r[1]; infoK.textContent = `Terpilih ${r[0]} \u00b7 ${r[1]} (${ARKAS_PROGRAM[r[2]]})`; };
+  cariK.oninput = () => gambarK(cariK.value);
+  gambarK('');
+
+  /* Barang/jasa dari SSH -> kode rekening, uraian, satuan, harga */
+  const jenis = Object.keys(info.jenis || {}).sort();
+  $('#f_kode_rekening').parentElement.insertAdjacentHTML('beforebegin', `<div class="kpick"><label for="f_cari_ssh">Cari barang/jasa di Standar Harga (SSH ${th})</label>
+    <div class="kcari"><input id="f_cari_ssh" type="search" autocomplete="off" placeholder="Mis. kertas, semen, honorarium panitia, 5.1.02.01.01.0024">
+    <select id="f_jenis_ssh" aria-label="Jenis standar harga"><option value="">Semua jenis</option>${jenis.map(j => `<option>${esc(j)}</option>`).join('')}</select></div>
+    ${kec ? `<label class="kcek"><input type="checkbox" id="f_kec_ssh" checked> Harga Kec. ${esc(kec)} saja (harga kecamatan lain disembunyikan)</label>` : ''}
+    <select id="f_pilih_ssh" size="7" aria-label="Hasil pencarian standar harga"></select>
+    <small id="f_ssh_info" class="mut">${info.ssh ? 'Memilih barang/jasa mengisi kode rekening, uraian, spesifikasi, satuan, dan harga satuan.' : 'Daftar SSH belum diimpor admin (menu Referensi SSH). Kode rekening dan harga bisa diketik manual.'}</small>
+    <input type="hidden" name="ssh_id" id="f_ssh_id" value="${esc(x.ssh_id || '')}"></div>`);
+  const cariS = $('#f_cari_ssh'), jenisS = $('#f_jenis_ssh'), pilihS = $('#f_pilih_ssh'), infoS = $('#f_ssh_info'), kecS = $('#f_kec_ssh');
+  let hasil = [], nomor = 0, tunda;
+  const cari = async () => {
+    const kata = cariS.value.trim(), no = ++nomor;
+    if (!kata && !jenisS.value) { hasil = []; pilihS.innerHTML = '<option disabled>Ketik nama barang/jasa atau kode rekening untuk mencari</option>'; return; }
+    pilihS.innerHTML = '<option disabled>Mencari...</option>';
+    try {
+      const r = await cariSSH(kata, { kecamatan: kecS?.checked ? kec : '', jenis: jenisS.value, batas: 120 });
+      if (no !== nomor || !pilihS.isConnected) return;
+      hasil = r;
+      const grup = new Map(); r.forEach((s, i) => { if (!grup.has(s.kode_rekening)) grup.set(s.kode_rekening, []); grup.get(s.kode_rekening).push(i); });
+      pilihS.innerHTML = r.length ? [...grup].map(([k, list]) => `<optgroup label="${esc(`${k} ${namaRek(k) || r[list[0]].kelompok}`)}">${list.map(i => { const s = r[i];
+        return `<option value="${i}">${esc(`${s.uraian}${s.spesifikasi ? ' \u00b7 ' + pendek(s.spesifikasi, 60) : ''} \u00b7 ${s.satuan} \u00b7 ${rp(s.harga)}`)}</option>`; }).join('')}</optgroup>`).join('')
+        + (r.length >= 120 ? '<option disabled>Hasil dibatasi 120 baris. Tambah kata pencarian agar lebih tepat.</option>' : '')
+        : '<option disabled>Tidak ada barang/jasa yang cocok</option>';
+    } catch (e) { if (no === nomor && pilihS.isConnected) pilihS.innerHTML = `<option disabled>${esc(e.message)}</option>`; }
+  };
+  cariS.oninput = () => { clearTimeout(tunda); tunda = setTimeout(cari, 300); };
+  jenisS.onchange = cari; if (kecS) kecS.onchange = cari;
+  pilihS.onchange = () => {
+    const s = hasil[Number(pilihS.value)]; if (!s) return;
+    $('#f_kode_rekening').value = s.kode_rekening; $('#f_uraian').value = s.uraian;
+    $('#f_spesifikasi').value = /^\s*kec\./i.test(s.spesifikasi) ? '' : pendek(s.spesifikasi, 120);
+    $('#f_satuan').value = s.satuan; $('#f_harga').value = s.harga; $('#f_ssh_id').value = s.id_standar || '';
+    infoS.textContent = `Terpilih: ${s.uraian} \u00b7 ${s.jenis}${s.id_standar ? ' \u00b7 ID ' + s.id_standar : ''}${/^\s*kec\./i.test(s.spesifikasi) ? ' \u00b7 ' + s.spesifikasi : ''}`;
+    namaKode(); hitung('harga');
+  };
+
+  /* Nama kode rekening (dan daftar pilihan kode saat kolom disentuh) */
+  const rekIn = $('#f_kode_rekening');
+  rekIn.insertAdjacentHTML('afterend', '<small id="f_rek_nama" class="mut"></small>');
+  const namaKode = () => { const k = segRek(rekIn.value).join('.'), n = namaRek(k); $('#f_rek_nama').textContent = !k ? 'Pilih dari pencarian Standar Harga di atas, atau ketik kode rekening.' : n || (REF.rek.size ? 'Kode tidak ada di daftar Rekening Belanja Daerah.' : ''); };
+  rekIn.addEventListener('input', namaKode);
+  rekIn.addEventListener('focus', () => {
+    if ($('#dl_rek')) return;
+    const opsi = [...REF.rek.values()].filter(r => segRek(r.kode).length >= 6).sort((a, b) => bandingKode(a.kode, b.kode)).map(r => `<option value="${esc(r.kode)}">${esc(r.uraian)}</option>`).join('');
+    rekIn.insertAdjacentHTML('afterend', `<datalist id="dl_rek">${opsi}</datalist>`); rekIn.setAttribute('list', 'dl_rek');
+  }, { once: true });
+  namaKode();
+
+  /* Jumlah dan pembagian tahap */
+  $('#f_tahap2').parentElement.insertAdjacentHTML('afterend', `<div class="kpick"><b id="f_jumlah_info"></b><div class="tools"><button type="button" class="btn sm alt" data-tahap="1">Semua Tahap I</button><button type="button" class="btn sm alt" data-tahap="2">Semua Tahap II</button><button type="button" class="btn sm alt" data-tahap="bagi">Bagi dua</button></div><small class="mut">Tahap I untuk belanja Januari\u2013Juni, Tahap II untuk Juli\u2013Desember.</small></div>`);
+  const nilai = id => Number($('#f_' + id).value) || 0, isi = (id, v) => { $('#f_' + id).value = bulat(v); };
+  const jumlah = () => bulat(nilai('volume') * nilai('harga'));
+  const hitung = asal => {
+    const j = jumlah();
+    if (asal === 'tahap1') isi('tahap2', Math.max(0, j - nilai('tahap1')));
+    else if (asal === 'tahap2') isi('tahap1', Math.max(0, j - nilai('tahap2')));
+    else if (asal) { const t1 = nilai('tahap1'), t2 = nilai('tahap2');
+      if (!t2) isi('tahap1', j); else if (!t1) isi('tahap2', j); else { isi('tahap1', Math.min(t1, j)); isi('tahap2', j - Math.min(t1, j)); } }
+    const beda = bulat(nilai('tahap1') + nilai('tahap2') - j);
+    const el = $('#f_jumlah_info'); el.textContent = `Jumlah: ${rp(j)}${beda ? ` \u00b7 Tahap I + II selisih ${rp(beda)}` : ''}`; el.className = beda ? 'merah' : '';
+  };
+  ['volume','harga','tahap1','tahap2'].forEach(id => { $('#f_' + id).addEventListener('input', () => hitung(id)); });
+  $$('.modal [data-tahap]').forEach(b => { b.onclick = () => { const j = jumlah(), t = b.dataset.tahap, t1 = t === '1' ? j : t === '2' ? 0 : Math.round(j / 2); isi('tahap1', t1); isi('tahap2', j - t1); hitung(); }; });
+  hitung(x.id ? '' : 'volume');
+
+  // Rincian dari ARKAS yang belum berkode rekening: cari SSH memakai uraiannya
+  if (!x.kode_rekening && x.uraian) { cariS.value = x.uraian.split(/\s+/).slice(0, 3).join(' '); cari(); } else cari();
+}
+
+/* ----- Cetak PDF format RKAS ----- */
+async function cetakRKAS() {
+  if (!REF.siap) await muatReferensi();
+  const s = sekolah(), d = dok(), p = pendapatanRKAS(), st = susunRKAS(), th = tahunRKT();
+  const seg = k => { const x = segRek(k); return Array.from({ length: 6 }, (_, i) => `<td class="c">${esc(x[i] || '')}</td>`).join(''); };
+  const kosong6 = '<td></td>'.repeat(6), n = v => `<td class="n">${v === '' ? '' : fmt(v)}</td>`;
+  const pend = (label, vol, sat, harga, j, t1, t2, cls = '') => `<tr class="${cls}">${kosong6}<td></td><td>${esc(label)}</td><td class="c">${vol || ''}</td><td class="c">${esc(sat || '')}</td>${n(harga || '')}${n(j)}${n(t1)}${n(t2)}</tr>`;
+  const badan = st.map(b => b.jenis === 'h'
+    ? `<tr class="h">${seg(b.kode)}<td></td><td>${esc(b.nama || b.kode)}</td><td class="c">${b.daun && !b.khusus ? 1 : ''}</td><td class="c">${b.daun && !b.khusus ? 'Tahun' : ''}</td><td></td>${n(b.jumlah)}${n(b.t1)}${n(b.t2)}</tr>`
+    : `<tr>${kosong6}${b.lewat ? '' : `<td rowspan="${b.gabung}">${esc(labelKeg(b.r))}</td>`}<td>${esc(uraianCetak(b.r))}</td><td class="c">${fmt(b.r.volume)}</td><td class="c">${esc(b.r.satuan)}</td>${n(b.r.harga)}${n(b.r.jumlah)}${n(b.r.tahap1)}${n(b.r.tahap2)}</tr>`).join('');
+  const ttd = (atas, jabatan, nama, nip) => `<div>${atas}<br>${esc(jabatan)}<br><br><br><br><b><u>${esc(nama) || '..............................'}</u></b>${nip !== null ? `<br>NIP. ${esc(nip) || '..............................'}` : ''}</div>`;
+  const tempat = d.tempat || d.kabupaten || '..................';
+  $('.pd')?.remove();
+  root.insertAdjacentHTML('beforeend', `<div class="pd rkp">
+    <h2 class="c">RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)</h2><h3 class="c">TAHUN ANGGARAN ${th}</h3>
+    <table class="idn">${[['NPSN', s.npsn], ['Nama Sekolah', s.nama], ['Alamat', s.alamat], ['Kabupaten', d.kabupaten], ['Provinsi', d.provinsi], ['Tahap', p.tahap]].map(([a, v]) => `<tr><td>${a}</td><td>: ${esc(v)}</td></tr>`).join('')}</table>
+    <p><b>A. PENERIMAAN</b></p>${p.siswa ? `<p>Sumber Dana : ${fmt(p.siswa)} Siswa</p>` : ''}
+    <table class="trm"><thead><tr><th>No. Kode</th><th>Penerimaan</th><th>Jumlah</th></tr></thead><tbody>
+      <tr><td>${esc(p.kode)}</td><td>${esc(p.sumber)}</td>${n(p.bos)}</tr>
+      ${p.lain1 + p.lain2 ? `<tr><td></td><td>Lain-lain pendapatan yang sah</td>${n(p.lain1 + p.lain2)}</tr>` : ''}${p.saldo ? `<tr><td></td><td>Saldo tahun lalu</td>${n(p.saldo)}</tr>` : ''}
+      <tr class="h"><td colspan="2">Total Penerimaan</td>${n(p.total)}</tr></tbody></table>
+    <table class="rkt"><colgroup>${'<col class="k">'.repeat(5)}<col class="k6"><col class="g"><col class="u"><col class="v"><col class="s"><col class="m"><col class="m"><col class="m"><col class="m"></colgroup>
+      <thead><tr><th colspan="6" rowspan="2">KODE REKENING</th><th rowspan="2">KODE PROGRAM</th><th rowspan="2">URAIAN</th><th colspan="3">RINCIAN PERHITUNGAN</th><th rowspan="2">JUMLAH</th><th colspan="2">TAHAP</th></tr>
+      <tr><th>VOLUME</th><th>SATUAN</th><th>HARGA SATUAN</th><th>I</th><th>II</th></tr>
+      <tr class="no"><th colspan="6">1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+      <tbody>${pend('TOTAL PENDAPATAN', '', '', '', p.total, p.tot1, p.tot2, 'h')}${pend('Pendapatan', p.siswa ? fmt(p.siswa) : '', p.siswa ? 'siswa' : '', p.biaya, p.bos, p.t1, p.t2)}
+      ${pend('Lain-lain Pendapatan yang sah', '', '', '', p.lain1 + p.lain2, p.lain1, p.lain2)}${pend('Saldo Tahun lalu', '', '', '', p.saldo, p.saldo, 0)}${badan}</tbody></table>
+    <div class="ttd3">${ttd('Mengetahui,', 'Komite Sekolah', s.komite, null)}${ttd('Menyetujui,', 'Kepala Sekolah', s.kepala, s.nip_kepala)}${ttd(`${esc(tempat)}, ${p.tanggal ? tgl(p.tanggal) : '.................... ' + th}`, 'Bendahara Dana BOS', d.bendahara, d.nip_bendahara)}</div>
+    <div class="sah">Disahkan<br>Kepala ${esc(d.dinas || 'Dinas Pendidikan')}<br><br><br><br><b><u>${esc(d.kadin) || '..............................'}</u></b>${d.pangkat_kadin ? `<br>Pangkat. ${esc(d.pangkat_kadin)}` : ''}<br>NIP. ${esc(d.nip_kadin) || '..............................'}</div></div>`);
+  window.print();
+}
+
+/* ----- Excel format RKAS (dengan garis, gabungan sel, dan rumus) ----- */
+const EXCELJS_CDN = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'];
+let janjiExcelJS = null;
+function muatExcelJS() {
+  if (window.ExcelJS?.Workbook) return Promise.resolve(window.ExcelJS);
+  return janjiExcelJS ||= (async () => {
+    for (const src of EXCELJS_CDN) { try { await muatSkrip(src); if (window.ExcelJS?.Workbook) return window.ExcelJS; } catch {} }
+    janjiExcelJS = null;
+    throw new Error('Pustaka Excel tidak bisa dimuat. Periksa koneksi internet.');
+  })();
+}
+async function excelRKAS() {
+  toast('Menyiapkan file Excel RKAS...');
+  if (!REF.siap) await muatReferensi();
+  const E = await muatExcelJS(), s = sekolah(), d = dok(), p = pendapatanRKAS(), st = susunRKAS(), th = tahunRKT();
+  const wb = new E.Workbook(); wb.creator = 'SIPBD';
+  const ws = wb.addWorksheet(`RKAS ${th}`, { views: [{ showGridLines: false }],
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } } });
+  ws.columns = [4.5, 4.5, 4.5, 4.5, 4.5, 6.5, 26, 46, 8.5, 11, 13, 15, 14, 14].map(width => ({ width }));
+  const GARIS = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }, ABU = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDED' } };
+  const NF = '#,##0;-#,##0;"-"';
+  const sel = (r, c, v, g = {}) => {
+    const x = ws.getCell(r, c); if (v !== undefined) x.value = v;
+    if (g.tebal || g.garisBawah || g.ukuran) x.font = { name: 'Arial', size: g.ukuran || 10, bold: !!g.tebal, underline: !!g.garisBawah };
+    else x.font = { name: 'Arial', size: 10 };
+    x.alignment = { vertical: g.v || 'middle', horizontal: g.h || 'left', wrapText: !!g.wrap };
+    if (g.garis) x.border = GARIS; if (g.abu) x.fill = ABU; if (g.angka) x.numFmt = NF;
+    return x;
+  };
+  const gabung = (r1, c1, r2, c2, v, g = {}) => {
+    if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2);
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) sel(r, c, r === r1 && c === c1 ? v : undefined, g);
+  };
+  const rumus = (f, hasil) => ({ formula: f, result: hasil });
+  let r = 1;
+  gabung(r, 1, r, 14, 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)', { tebal: true, ukuran: 13, h: 'center' }); r++;
+  gabung(r, 1, r, 14, `TAHUN ANGGARAN ${th}`, { tebal: true, ukuran: 12, h: 'center' }); r += 2;
+  [['NPSN', s.npsn], ['Nama Sekolah', s.nama], ['Alamat', s.alamat], ['Kabupaten', d.kabupaten], ['Provinsi', d.provinsi], ['Tahap', p.tahap]].forEach(([a, v]) => { gabung(r, 1, r, 4, a); gabung(r, 5, r, 10, ': ' + (v || '')); r++; });
+  r++; sel(r, 1, 'A. PENERIMAAN', { tebal: true }); r += 2;
+  if (p.siswa) { gabung(r, 1, r, 3, 'Sumber Dana :'); sel(r, 4, p.siswa, { angka: true, h: 'right' }); sel(r, 5, 'Siswa'); r++; }
+  const kepT = r; gabung(r, 1, r, 4, 'No. Kode', { tebal: true, garis: true, abu: true, h: 'center' }); gabung(r, 5, r, 8, 'Penerimaan', { tebal: true, garis: true, abu: true, h: 'center' }); gabung(r, 9, r, 10, 'Jumlah', { tebal: true, garis: true, abu: true, h: 'center' }); r++;
+  [[p.kode, p.sumber, p.bos], ...(p.lain1 + p.lain2 ? [['', 'Lain-lain pendapatan yang sah', p.lain1 + p.lain2]] : []), ...(p.saldo ? [['', 'Saldo tahun lalu', p.saldo]] : [])].forEach(([k, u, j]) => {
+    gabung(r, 1, r, 4, k, { garis: true }); gabung(r, 5, r, 8, u, { garis: true }); gabung(r, 9, r, 10, j, { garis: true, angka: true, h: 'right' }); r++; });
+  gabung(r, 1, r, 8, 'Total Penerimaan', { tebal: true, garis: true }); gabung(r, 9, r, 10, rumus(`SUM(I${kepT + 1}:I${r - 1})`, p.total), { tebal: true, garis: true, angka: true, h: 'right' }); r += 2;
+
+  // Kepala tabel rincian
+  const k1 = r, kepala = { tebal: true, garis: true, abu: true, h: 'center', wrap: true };
+  gabung(r, 1, r + 1, 6, 'KODE REKENING', kepala); gabung(r, 7, r + 1, 7, 'KODE PROGRAM', kepala); gabung(r, 8, r + 1, 8, 'URAIAN', kepala);
+  gabung(r, 9, r, 11, 'RINCIAN PERHITUNGAN', kepala); gabung(r, 12, r + 1, 12, 'JUMLAH', kepala); gabung(r, 13, r, 14, 'TAHAP', kepala);
+  ['VOLUME', 'SATUAN', 'HARGA SATUAN'].forEach((t, i) => sel(r + 1, 9 + i, t, kepala)); sel(r + 1, 13, 'I', kepala); sel(r + 1, 14, 'II', kepala);
+  r += 2; gabung(r, 1, r, 6, 1, kepala); [2, 3, 4, 5, 6, 7, 8, 9].forEach((v, i) => sel(r, 7 + i, v, kepala));
+  ws.pageSetup.printTitlesRow = `${k1}:${r}`; r++;
+
+  // Pendapatan
+  const biasa = { garis: true }, angka = { garis: true, angka: true, h: 'right' };
+  const barisKosong = (row, g = biasa) => { for (let c = 1; c <= 14; c++) sel(row, c, undefined, g); };
+  const rT = r, rP = r + 1, rL = r + 2, rS = r + 3;
+  [rT, rP, rL, rS].forEach(x => barisKosong(x));
+  sel(rT, 8, 'TOTAL PENDAPATAN', { garis: true, tebal: true });
+  ['L', 'M', 'N'].forEach((c, i) => sel(rT, 12 + i, rumus(`${c}${rP}+${c}${rL}+${c}${rS}`, [p.total, p.tot1, p.tot2][i]), { ...angka, tebal: true }));
+  sel(rP, 8, 'Pendapatan', biasa);
+  if (p.siswa) { sel(rP, 9, p.siswa, { ...angka, h: 'center' }); sel(rP, 10, 'siswa', { garis: true, h: 'center' }); sel(rP, 11, p.biaya, angka); sel(rP, 12, rumus(`I${rP}*K${rP}`, p.bos), angka); }
+  else sel(rP, 12, p.bos, angka);
+  sel(rP, 13, p.t1, angka); sel(rP, 14, p.t2, angka);
+  sel(rL, 8, 'Lain-lain Pendapatan yang sah', biasa); sel(rL, 12, rumus(`M${rL}+N${rL}`, p.lain1 + p.lain2), angka); sel(rL, 13, p.lain1, angka); sel(rL, 14, p.lain2, angka);
+  sel(rS, 8, 'Saldo Tahun lalu', biasa); sel(rS, 12, rumus(`M${rS}+N${rS}`, p.saldo), angka); sel(rS, 13, p.saldo, angka); sel(rS, 14, 0, angka);
+  r = rS + 1;
+
+  // Belanja berjenjang: baris rekening berisi rumus jumlah anak-anaknya
+  st.forEach(b => { b.baris = r++; });
+  const jumlahRumus = (b, c) => {
+    const no = [...b.anak.map(a => a.baris), ...b.item.map(i => i.baris)].sort((x, y) => x - y);
+    if (!no.length) return 0;
+    const runtut = no.every((v, i) => !i || v === no[i - 1] + 1) && !b.anak.length;
+    return runtut ? `SUM(${c}${no[0]}:${c}${no[no.length - 1]})` : no.map(v => c + v).join('+');
+  };
+  st.forEach(b => {
+    const x = b.baris;
+    if (b.jenis === 'h') {
+      const h = { garis: true, tebal: true }; barisKosong(x, h);
+      segRek(b.kode).forEach((v, i) => { if (i < 6) sel(x, 1 + i, v, { ...h, h: 'center' }); });
+      sel(x, 8, b.nama || b.kode, { ...h, wrap: true });
+      if (b.daun && !b.khusus) { sel(x, 9, 1, { ...h, h: 'center' }); sel(x, 10, 'Tahun', { ...h, h: 'center' }); }
+      [['L', b.jumlah], ['M', b.t1], ['N', b.t2]].forEach(([c, v], i) => sel(x, 12 + i, rumus(jumlahRumus(b, c), v), { ...h, angka: true, h: 'right' }));
+    } else {
+      barisKosong(x);
+      const g = { garis: true, v: 'top' };
+      if (!b.lewat) gabung(x, 7, x + b.gabung - 1, 7, labelKeg(b.r), { ...g, wrap: true });
+      sel(x, 8, uraianCetak(b.r), { ...g, wrap: true }); sel(x, 9, Number(b.r.volume), { ...g, angka: true, h: 'center' }); sel(x, 10, b.r.satuan, { ...g, h: 'center' });
+      sel(x, 11, Number(b.r.harga), { ...g, angka: true, h: 'right' }); sel(x, 12, rumus(`I${x}*K${x}`, Number(b.r.jumlah)), { ...g, angka: true, h: 'right' });
+      sel(x, 13, Number(b.r.tahap1), { ...g, angka: true, h: 'right' }); sel(x, 14, Number(b.r.tahap2), { ...g, angka: true, h: 'right' });
+    }
+  });
+
+  // Tanda tangan
+  r += 1;
+  const blok = [[1, 7], [8, 8], [10, 14]], tempat = d.tempat || d.kabupaten || '..................';
+  const isiBlok = (row, nilai, g = {}) => blok.forEach(([a, z], i) => nilai[i] !== undefined && gabung(row, a, row, z, nilai[i], { h: 'center', ...g }));
+  isiBlok(r++, ['Mengetahui,', 'Menyetujui,', `${tempat}, ${p.tanggal ? tgl(p.tanggal) : '.................... ' + th}`]);
+  isiBlok(r++, ['Komite Sekolah', 'Kepala Sekolah', 'Bendahara Dana BOS']);
+  r += 3;
+  isiBlok(r++, [s.komite || '..............................', s.kepala || '..............................', d.bendahara || '..............................'], { tebal: true, garisBawah: true });
+  isiBlok(r++, ['', 'NIP. ' + (s.nip_kepala || '....................'), 'NIP. ' + (d.nip_bendahara || '....................')]);
+  r += 1;
+  [['Disahkan'], ['Kepala ' + (d.dinas || 'Dinas Pendidikan')], [''], [''], [''], [d.kadin || '..............................', { tebal: true, garisBawah: true }], ...(d.pangkat_kadin ? [['Pangkat. ' + d.pangkat_kadin]] : []), ['NIP. ' + (d.nip_kadin || '....................')]]
+    .forEach(([t, g]) => { gabung(r, 1, r, 14, t, { h: 'center', ...(g || {}) }); r++; });
+
+  const buf = await wb.xlsx.writeBuffer();
+  unduhBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `RKAS_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${th}.xlsx`);
+  toast('File Excel RKAS diunduh');
 }
 
 function susunDokumen() {
@@ -1743,7 +2291,7 @@ async function hapusIds(t, ids) {
 async function imporCadangan(file, tujuan) {
   let mentah; try { mentah = JSON.parse(await file.text()); } catch { throw new Error('File bukan JSON yang valid'); }
   const data = bersihkan(mentah), sumber = data.sekolah[0] || {};
-  const ringkas = `${data.rapor.length} rapor, ${data.benahi.length} baris benahi, ${data.rkjm.length} program RKJM, ${data.rkt.length} kegiatan RKT, dan ${data.arkas.length} belanja ARKAS`;
+  const ringkas = `${data.rapor.length} rapor, ${data.benahi.length} baris benahi, ${data.rkjm.length} program RKJM, ${data.rkt.length} kegiatan RKT, ${data.arkas.length} belanja ARKAS, dan ${data.rkas.length} rincian RKAS`;
   if (tujuan !== 'baru' && !SID) tujuan = 'baru';
   const npsnFile = String(sumber.npsn || '').trim(), kembar = tujuan === 'baru' && npsnFile && daftarSekolah.find(x => x.npsn === npsnFile);
   if (kembar) {
@@ -1758,7 +2306,7 @@ async function imporCadangan(file, tujuan) {
   const peta = new Map(), baru = id => { if (id == null || id === '') return uid(); if (!peta.has(id)) peta.set(id, uid()); return peta.get(id); };
   const raporAda = new Set(data.rapor.map(r => r.id));
   const rek = data.rekomendasi.filter(r => raporAda.has(r.rapor_id)), rekAda = new Set(rek.map(r => r.id));
-  const rktAda = new Set(data.rkt.map(r => r.id));
+  const rktAda = new Set(data.rkt.map(r => r.id)), arkasAda = new Set(data.arkas.filter(r => rktAda.has(r.rkt_id)).map(r => r.id));
   const profil = Object.fromEntries(COLS.sekolah.filter(k => k !== 'id' && k !== 'gugus_id' && isiAda(sumber[k])).map(k => [k, sumber[k]]));
   let sid = SID, sekolahBaru = null;
   if (tujuan === 'baru') { sid = sekolahBaru = await buatSekolah({ nama:'Sekolah hasil impor', ...profil }); }
@@ -1770,27 +2318,28 @@ async function imporCadangan(file, tujuan) {
     rekomendasi: rek.map(r => pasang(r, { rapor_id: baru(r.rapor_id) })),
     rkt: data.rkt.map(r => pasang(r, { rekomendasi_id: rekAda.has(r.rekomendasi_id) ? baru(r.rekomendasi_id) : null })),
     arkas: data.arkas.filter(r => rktAda.has(r.rkt_id)).map(r => pasang(r, { rkt_id: baru(r.rkt_id) })),
+    rkas: data.rkas.map(r => pasang(r, { arkas_id: arkasAda.has(r.arkas_id) ? baru(r.arkas_id) : null })),
     benahi: data.benahi.map(r => pasang(r)),
     rkjm: data.rkjm.map(r => pasang(r))
   };
-  const lama = { rapor: D.rapor.map(r => r.id), rkt: D.rkt.map(r => r.id), benahi: D.benahi.map(r => r.id), rkjm: D.rkjm.map(r => r.id) };
+  const lama = { rapor: D.rapor.map(r => r.id), rkt: D.rkt.map(r => r.id), benahi: D.benahi.map(r => r.id), rkjm: D.rkjm.map(r => r.id), rkas: D.rkas.map(r => r.id) };
   toast('Mengimpor data...');
   try {
-    for (const t of ['rapor','indikator','rekomendasi','rkt','arkas','benahi','rkjm']) await tulisBaris(t, rows[t]);
+    for (const t of ['rapor','indikator','rekomendasi','rkt','arkas','rkas','benahi','rkjm']) await tulisBaris(t, rows[t]);
   } catch (e) {
-    try { if (sekolahBaru) await hapusSekolahDB(sekolahBaru); else for (const t of ['rapor','rkt','benahi','rkjm']) await hapusIds(t, rows[t].map(r => r.id)); } catch {}
+    try { if (sekolahBaru) await hapusSekolahDB(sekolahBaru); else for (const t of ['rkas','rapor','rkt','benahi','rkjm']) await hapusIds(t, rows[t].map(r => r.id)); } catch {}
     throw e;
   }
-  if (tujuan !== 'baru') for (const t of ['rapor','rkt','benahi','rkjm']) await hapusIds(t, lama[t]);
+  if (tujuan !== 'baru') for (const t of ['rkas','rapor','rkt','benahi','rkjm']) await hapusIds(t, lama[t]);
   await muatDaftar();
   await muatSekolah(sid);
   page = 'dashboard';
   toast(`Impor selesai: ${ringkas}.`);
 }
 async function kosongkanData() {
-  const jawab = prompt(`Hapus SEMUA rapor dan data perencanaan "${sekolah().nama}"?\nProfil sekolah dan akun pengguna tetap ada. Unduh cadangan dulu bila perlu.\n\nKetik HAPUS untuk melanjutkan.`);
+  const jawab = prompt(`Hapus SEMUA rapor dan data perencanaan (termasuk RKAS) "${sekolah().nama}"?\nProfil sekolah dan akun pengguna tetap ada. Unduh cadangan dulu bila perlu.\n\nKetik HAPUS untuk melanjutkan.`);
   if (String(jawab || '').trim().toUpperCase() !== 'HAPUS') return toast('Dibatalkan');
-  for (const t of ['rapor','rkt','benahi','rkjm']) {
+  for (const t of ['rkas','rapor','rkt','benahi','rkjm']) {
     if (IS_PREVIEW) hapusLokal(MEM, t, MEM[t].filter(r => r.sekolah_id === SID).map(r => r.id));
     else cek(await sb.from(t).delete().eq('sekolah_id', SID));
   }
@@ -1806,7 +2355,8 @@ function dataPreview() {
     gugus: [{ id:g1, nama:'Gugus 1 Banggae', kecamatan:'Banggae', kabupaten:'Majene' }],
     sekolah: [
       { id:s1, npsn:'20500001', nama:'SMP Negeri Contoh 1', alamat:'Jl. Pendidikan No. 1', kepala:'Dra. Siti Aminah, M.Pd.', nip_kepala:'197001011995012001', komite:'H. Ahmad Fauzi', tim:'Budi Santoso - Wakasek Kurikulum', pagu_bos:250000000, logo:'',
-        dok:{ kabupaten:'Contoh', provinsi:'Jawa Tengah', pemda:'Pemerintah Kabupaten Contoh', dinas:'Dinas Pendidikan dan Kebudayaan', pengawas:'Drs. Hadi Prasetyo', tempat:'Contoh', visi:'Unggul dalam prestasi, berkarakter, dan peduli lingkungan', misi:'Menyelenggarakan pembelajaran yang berpihak pada murid\nMenumbuhkan budaya literasi dan numerasi', tujuan:'Meningkatkan kemampuan literasi dan numerasi murid' }, gugus_id:g1 },
+        dok:{ kecamatan:'Banggae', kabupaten:'Majene', provinsi:'Sulawesi Barat', pemda:'Pemerintah Kabupaten Majene', dinas:'Dinas Pendidikan dan Kebudayaan', kadin:'Drs. Contoh Kadis, M.Pd.', pengawas:'Drs. Hadi Prasetyo', tempat:'Majene', bendahara:'Rina Lestari, S.E.', nip_bendahara:'198305052010012003',
+          rkas:{ 2026:{ sumber:'BOS Reguler', kode:'4.3.1.01.', siswa:220, biaya:1100000, t1:121000000, t2:121000000, lain1:0, lain2:0, saldo:0, tahap:'I dan II', tanggal:'' } }, visi:'Unggul dalam prestasi, berkarakter, dan peduli lingkungan', misi:'Menyelenggarakan pembelajaran yang berpihak pada murid\nMenumbuhkan budaya literasi dan numerasi', tujuan:'Meningkatkan kemampuan literasi dan numerasi murid' }, gugus_id:g1 },
       { id:s2, npsn:'20500002', nama:'SD Negeri Contoh 2', alamat:'Jl. Merdeka No. 2', kepala:'', nip_kepala:'', komite:'', tim:'', pagu_bos:0, logo:'', dok:{ kabupaten:'Contoh' }, gugus_id:g1 }
     ],
     pengguna: [
@@ -1831,6 +2381,19 @@ function dataPreview() {
     arkas: [
       { id:'pv-arkas-1', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pengembangan perpustakaan', uraian:'Buku bacaan nonteks', bulan:'Agustus', jumlah:100, satuan:'Eksemplar', harga:45000, total:4500000, sumber_dana:'BOS Reguler', kode_program:'02', program:'Pengembangan Standar Isi', kode_sub:'02.02', sub_program:'Pengembangan Perpustakaan', kode_kegiatan:'02.02.01' },
       { id:'pv-arkas-2', sekolah_id:s1, rkt_id:t1, kegiatan_arkas:'Pelaksanaan kegiatan literasi', uraian:'ATK dan bahan kegiatan', bulan:'September', jumlah:1, satuan:'Paket', harga:750000, total:750000, sumber_dana:'BOS Reguler', kode_program:'', program:'', kode_sub:'', sub_program:'', kode_kegiatan:'' }
+    ],
+    rkas: [
+      { id:'pv-rkas-1', sekolah_id:s1, tahun:2026, urut:0, kode_rekening:'5.1.02.01.01.0024', kode_kegiatan:'03.03.02', kegiatan:'Pengembangan Kegiatan Literasi dan Numerasi', uraian:'PULPEN', spesifikasi:'SNOWMAN V5', volume:10, satuan:'Lusin', harga:14500, jumlah:145000, tahap1:72500, tahap2:72500, ssh_id:'5685458', arkas_id:null },
+      { id:'pv-rkas-2', sekolah_id:s1, tahun:2026, urut:1, kode_rekening:'5.1.02.01.01.0026', kode_kegiatan:'03.03.02', kegiatan:'Pengembangan Kegiatan Literasi dan Numerasi', uraian:'Foto Copy', spesifikasi:'Ukuran Folio', volume:2000, satuan:'Lembar', harga:500, jumlah:1000000, tahap1:500000, tahap2:500000, ssh_id:'5699593', arkas_id:null }
+    ],
+    // Referensi contoh (2 baris). Daftar lengkap: admin mengimpor file SSH di menu Referensi SSH.
+    ref_rekening: [
+      { kode:'5.1.02.01.01.0024', uraian:'Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor', level:6, ket:'Sub Rincian Objek' },
+      { kode:'5.1.02.01.01.0026', uraian:'Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak', level:6, ket:'Sub Rincian Objek' }
+    ],
+    ref_ssh: [
+      { id:1, jenis:'SSH Barang dan Jasa', kode_rekening:'5.1.02.01.01.0024', kelompok:'Alat Tulis Kantor', id_standar:'5685458', uraian:'PULPEN', spesifikasi:'SNOWMAN V5', satuan:'Lusin', harga:14500 },
+      { id:2, jenis:'SSH Barang dan Jasa', kode_rekening:'5.1.02.01.01.0026', kelompok:'Bahan Cetak', id_standar:'5699593', uraian:'Foto Copy', spesifikasi:'Ukuran Folio', satuan:'Lembar', harga:500 }
     ]
   };
 }
@@ -2007,6 +2570,7 @@ async function keluar(paksa = false) {
   const tipe = me?.tipe; me = null;
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
+  REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = '';
   setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
@@ -2023,7 +2587,7 @@ function render() {
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
   const pilihSekolah = (isAdmin() || isPengawas()) && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
-  const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : page !== 'cadangan' ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
     ${isPengawas() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
@@ -2045,6 +2609,7 @@ function render() {
     if (!confirm(`Ganti data Benahi, RKJM, RKT, dan ARKAS periode ${ta(tahunRKT())} dengan isi file ini?`)) return;
     await imporPlan(p); toast('Data perencanaan diimpor');
   });
+  const fssh = $('#fSSH'); if (fssh) fssh.onchange = () => { const f = fssh.files[0]; fssh.value = ''; f && run(() => imporReferensi(f)); };
   const fc = $('#fPulih'); if (fc) fc.onchange = () => { const f = fc.files[0], tujuan = $('#tujuanImpor')?.value || 'baru'; fc.value = ''; f && run(() => imporCadangan(f, tujuan)); };
   const fr = $('#fRapor'); if (fr) {
     const take = f => f && run(async () => { parsed = null; toast('Membaca file...'); parsed = await parseRapor(f); toast('File terbaca. Periksa lalu simpan.'); });
@@ -2079,8 +2644,9 @@ root.addEventListener('click', ev => {
   if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
   if (a === 'tab') { filter = id; return render(); }
   if (a === 'lap') { tabLap = id; return render(); }
-  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(printPage, false);
-  if (a === 'excel') return run(exportExcel, false);
+  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : printPage, false);
+  if (a === 'excel') return run(page === 'rkas' ? excelRKAS : exportExcel, false);
+  if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPengawas())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPengawas() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (isAdmin()) {
@@ -2108,6 +2674,8 @@ root.addEventListener('click', ev => {
   if (a === 'gen-benahi') return run(generateBenahi);
   if (a === 'gen-arkas') return run(generateARKAS);
   if (a === 'gen-rkjm') return run(generateRKJM);
+  if (a === 'rkas-terima') return formPenerimaan();
+  if (a === 'rkas-ambil') return run(ambilDariArkas);
   if (a === 'addrek') return run(() => addRKT([D.rekomendasi.find(r => r.id === id)]));
   if (a === 'prio') {
     const i = level1().find(x => x.kode === id), list = reks().filter(r => kode(r.identifikasi) === id);
