@@ -198,6 +198,9 @@ body *{visibility:hidden}
 #sk .pd.rkp thead{display:table-header-group}#sk .pd.rkp tr.h td{font-weight:700}#sk .pd.rkp tr.no th{font-weight:400;padding:1px}
 #sk .pd.rkp .ttd3{display:flex;justify-content:space-between;gap:24px;margin-top:18px;text-align:center;break-inside:avoid}#sk .pd.rkp .ttd3>div{flex:1}
 #sk .pd.rkp .sah{text-align:center;margin-top:16px;break-inside:avoid}
+#sk .pd.sp3 h2{font-size:12px}#sk .pd.sp3 table.spt{table-layout:fixed;width:100%;font-size:8.5px;margin-top:6px}
+#sk .pd.sp3 table.spt col.k{width:2%}#sk .pd.sp3 table.spt col.k6{width:3.8%}#sk .pd.sp3 table.spt col.u{width:36.2%}#sk .pd.sp3 table.spt col.m{width:10%}
+#sk .pd.sp3 table.saldo{margin:8px 0 0 50%}
 }
 
 /* Dokumen PBD (halaman A4) */
@@ -317,11 +320,12 @@ const I = {
  eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
  sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 9v11',
  tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
+ sah:'M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4',
  eyeoff:'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2'
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
-const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
+const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
   ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
   ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
@@ -1800,7 +1804,7 @@ async function excelRKAS() {
   toast('Menyiapkan file Excel RKAS...');
   if (!REF.siap) await muatReferensi();
   const E = await muatExcelJS(), s = sekolah(), d = dok(), p = pendapatanRKAS(), st = susunRKAS(), th = tahunRKT();
-  const wb = new E.Workbook(); wb.creator = 'SIPBD';
+  const wb = new E.Workbook(); wb.creator = 'SIPBD'; wb.calcProperties.fullCalcOnLoad = true;
   const ws = wb.addWorksheet(`RKAS ${th}`, { views: [{ showGridLines: false }],
     pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } } });
   ws.columns = [4.5, 4.5, 4.5, 4.5, 4.5, 6.5, 26, 46, 8.5, 11, 13, 15, 14, 14].map(width => ({ width }));
@@ -1895,6 +1899,176 @@ async function excelRKAS() {
   const buf = await wb.xlsx.writeBuffer();
   unduhBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `RKAS_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${th}.xlsx`);
   toast('File Excel RKAS diunduh');
+}
+
+
+/* =====================================================================
+   SP3B (Surat Permintaan Pengesahan Pendapatan dan Belanja) \u2014 dari RKAS
+   Jumlah anggaran = jumlah rincian RKAS; realisasi Tahap 1 = nilai Tahap I,
+   realisasi Tahap 2 = nilai Tahap II. SP3B Tahap 1 hanya memuat realisasi
+   Tahap 1; SP3B Tahap 2 memuat Tahap 1 dan Tahap 2 (kumulatif).
+   ===================================================================== */
+let sp3bTahap = new Date().getMonth() >= 6 ? 2 : 1;
+const infoSP3B = () => { const x = dok().sp3b?.[tahunRKT()] || {}, th = tahunRKT();
+  return { tanggal1: x.tanggal1 || `${th}-06-30`, tanggal2: x.tanggal2 || `${th}-12-31`, tunai1: Number(x.tunai1) || 0, tunai2: Number(x.tunai2) || 0 }; };
+// Semua angka SP3B untuk satu tahap
+function hitungSP3B(tahap = sp3bTahap) {
+  const p = pendapatanRKAS(), st = susunRKAS(), b = jumlahkan(rkasRows()), x = infoSP3B(), r2 = v => tahap === 2 ? v : 0;
+  const pend = [
+    { label: `PENDAPATAN DANA BOSP TAHUN ${tahunRKT()}`, h: p.bos, i: p.t1, j: r2(p.t2) },
+    { label: 'SISA SALDO', h: p.saldo, i: p.saldo, j: 0 },
+    ...(p.lain1 + p.lain2 ? [{ label: 'PENDAPATAN LAIN-LAIN', h: p.lain1 + p.lain2, i: p.lain1, j: r2(p.lain2) }] : [])];
+  const totP = pend.reduce((s, r) => ({ h: s.h + r.h, i: s.i + r.i, j: s.j + r.j }), { h: 0, i: 0, j: 0 });
+  const realBel = b.t1 + r2(b.t2), realPend = totP.i + totP.j, sisaKas = realPend - realBel, tunai = tahap === 2 ? x.tunai2 : x.tunai1;
+  return { p, st, b, pend, totP, r2, tahap, realBel, realPend, sisaKas, tunai, bank: sisaKas - tunai, tanggal: tahap === 2 ? x.tanggal2 : x.tanggal1 };
+}
+const kelKec = () => [dok().desa, dok().kecamatan].filter(Boolean).join(' / ');
+
+PAGES.sp3b = () => {
+  if (!REF.siap) return tungguReferensi();
+  const h = hitungSP3B(), rows = rkasRows(), s = sekolah(), d = dok(), sel = v => `<td class="num">${fmt(v)}</td>`;
+  const tanpaRek = rows.filter(r => !segRek(r.kode_rekening).length).length;
+  const ttd = [['kepala','Kepala sekolah', s.kepala], ['nip_kepala','NIP kepala sekolah', s.nip_kepala], ['bendahara','Bendahara BOS', d.bendahara], ['nip_bendahara','NIP bendahara', d.nip_bendahara]].filter(x => !x[2]).map(x => x[1]);
+  const peringatan = [
+    ...(!rows.length ? [`Belum ada rincian RKAS ${tahunRKT()}. SP3B disusun dari menu RKAS.`] : []),
+    ...(tanpaRek ? [`${tanpaRek} rincian RKAS belum memiliki kode rekening; tampil di bagian "Kode rekening belum dipilih".`] : []),
+    ...(h.sisaKas < 0 ? [`Realisasi belanja melebihi realisasi pendapatan sebesar ${rp(-h.sisaKas)}.`] : []),
+    ...(h.tunai > Math.max(0, h.sisaKas) ? ['Saldo tunai lebih besar dari sisa kas, sehingga saldo bank menjadi negatif.'] : []),
+    ...(ttd.length ? [`Penanda tangan belum lengkap (menu Sekolah): ${ttd.join(', ')}.`] : [])];
+  const baris = (cls, kode, uraian, a, i, j) => `<tr class="${cls}"><td>${esc(kode)}</td><td>${uraian}</td>${sel(a)}${sel(i)}${sel(j)}${sel(i + j)}${sel(a - i - j)}</tr>`;
+  const isi = [baris('rkh l1', '', 'LAIN-LAIN PENDAPATAN YANG SAH', h.totP.h, h.totP.i, h.totP.j), ...h.pend.map(x => baris('', '', esc(x.label), x.h, x.i, x.j)),
+    ...h.st.map(x => x.jenis === 'h' ? baris(`rkh l${Math.min(x.level, 6)}${x.khusus ? ' kh' : ''}`, x.kode, esc(x.nama) || '<span class="tag mid">Nama rekening tidak ditemukan</span>', x.jumlah, x.t1, h.r2(x.t2))
+      : baris('', '', esc(uraianCetak(x.r)), Number(x.r.jumlah), Number(x.r.tahap1), h.r2(Number(x.r.tahap2))))].join('');
+  const real = h.b.t1 + h.r2(h.b.t2);
+  return `<div class="stack">
+    <div class="tools noprint">${[1, 2].map(t => `<button class="btn ${sp3bTahap === t ? '' : 'alt'}" data-act="sp3b-tahap" data-id="${t}" aria-pressed="${sp3bTahap === t}">SP3B Tahap ${t}</button>`).join('')}${canEdit() ? act('sp3b-atur','Atur tanggal & saldo','','alt') : ''}</div>
+    <div class="g3"><div class="stat"><small>Anggaran belanja</small><b>${rp(h.b.jumlah)}</b><small>Dari ${rows.length} rincian RKAS</small></div>
+      <div class="stat"><small>Realisasi belanja s.d. Tahap ${h.tahap}</small><b>${rp(real)}</b><small>Sisa pagu ${rp(h.b.jumlah - real)}</small></div>
+      <div class="stat"><small>Saldo akhir Tahap ${h.tahap}</small><b>${rp(h.sisaKas)}</b><small>Bank ${rp(h.bank)} \u00b7 Tunai ${rp(h.tunai)}</small></div></div>
+    ${peringatan.length ? `<div class="warn"><b>Perlu diperhatikan</b><ul>${peringatan.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    <div class="card stack"><div class="row"><h2>SP3B Tahap ${h.tahap} \u00b7 Tahun Anggaran ${tahunRKT()}</h2><small>Ditandatangani ${esc(d.tempat || d.kabupaten || '')}${d.tempat || d.kabupaten ? ', ' : ''}${tgl(h.tanggal)}</small></div>
+      <p class="mut">Angka diambil dari RKAS: jumlah anggaran = jumlah rincian, realisasi Tahap 1 = nilai Tahap I, realisasi Tahap 2 = nilai Tahap II${h.tahap === 1 ? ' (kosong pada SP3B Tahap 1)' : ''}. Bila realisasi berbeda, ubah rinciannya di menu RKAS.</p>
+      ${rows.length || h.totP.h ? `<div class="tw"><table class="rk"><thead><tr><th>Kode rekening</th><th>Uraian</th><th class="num">Jumlah anggaran</th><th class="num">Realisasi Tahap 1</th><th class="num">Realisasi Tahap 2</th><th class="num">Jumlah realisasi</th><th class="num">Sisa pagu anggaran</th></tr></thead><tbody>${isi}</tbody></table></div>` : '<p class="mut">Belum ada data.</p>'}</div></div>`;
+};
+
+function formSP3B() {
+  const x = infoSP3B(), th = tahunRKT();
+  modal(`Tanggal dan saldo SP3B ${th}`, [['tanggal1','Tanggal SP3B Tahap 1','date',x.tanggal1],['tunai1','Saldo tunai akhir Tahap 1 (Rp)','number',x.tunai1],
+    ['tanggal2','Tanggal SP3B Tahap 2','date',x.tanggal2],['tunai2','Saldo tunai akhir Tahap 2 (Rp)','number',x.tunai2]],
+    async v => {
+      const sp3b = { ...(dok().sp3b || {}), [th]: { tanggal1: v.tanggal1 || '', tanggal2: v.tanggal2 || '', tunai1: Number(v.tunai1) || 0, tunai2: Number(v.tunai2) || 0 } };
+      await save('sekolah', [{ ...sekolah(), dok: { ...dok(), sp3b } }]);
+      toast('Pengaturan SP3B disimpan');
+    });
+  $('#f_tunai2').parentElement.insertAdjacentHTML('afterend', '<small class="mut">Saldo bank dihitung otomatis: realisasi pendapatan \u2212 realisasi belanja \u2212 saldo tunai.</small>');
+}
+
+// Rumus jumlah baris rekening: anak-anaknya (baris rekening di bawahnya dan rincian langsung)
+const rumusAnak = (b, c) => {
+  const no = [...b.anak.map(a => a.baris), ...b.item.map(i => i.baris)].sort((x, y) => x - y);
+  if (!no.length) return '0';
+  return no.every((v, i) => !i || v === no[i - 1] + 1) && !b.anak.length ? `SUM(${c}${no[0]}:${c}${no[no.length - 1]})` : no.map(v => c + v).join('+');
+};
+
+/* ----- Cetak PDF ----- */
+async function cetakSP3B() {
+  if (!REF.siap) await muatReferensi();
+  const h = hitungSP3B(), s = sekolah(), d = dok(), th = tahunRKT();
+  const seg = k => { const x = segRek(k); return Array.from({ length: 6 }, (_, i) => `<td class="c">${esc(x[i] || '')}</td>`).join(''); };
+  const n = v => `<td class="n">${fmt(v)}</td>`, angka = (a, i, j) => n(a) + n(i) + n(j) + n(i + j) + n(a - i - j);
+  const badan = [`<tr class="h">${seg('')}<td>LAIN-LAIN PENDAPATAN YANG SAH</td>${angka(h.totP.h, h.totP.i, h.totP.j)}</tr>`,
+    ...h.pend.map(x => `<tr class="h">${seg('')}<td>${esc(x.label)}</td>${angka(x.h, x.i, x.j)}</tr>`),
+    ...h.st.map(b => b.jenis === 'h' ? `<tr class="h">${seg(b.kode)}<td>${esc(b.nama || b.kode)}</td>${angka(b.jumlah, b.t1, h.r2(b.t2))}</tr>`
+      : `<tr>${seg('')}<td>${esc(uraianCetak(b.r))}</td>${angka(Number(b.r.jumlah), Number(b.r.tahap1), h.r2(Number(b.r.tahap2)))}</tr>`)].join('');
+  const tempat = d.tempat || d.kabupaten || '..................';
+  $('.pd')?.remove();
+  root.insertAdjacentHTML('beforeend', `<div class="pd rkp sp3">
+    <h2 class="c">REALISASI PENGGUNAAN ANGGARAN DANA BOS</h2><h2 class="c">SURAT PERMINTAAN PENGESAHAN PENDAPATAN DAN BELANJA (SP3B)</h2><h3 class="c">TAHUN ANGGARAN ${th}</h3>
+    <table class="idn">${[['Nama Sekolah', s.nama], ['Kelurahan/Kecamatan', kelKec()], ['Kabupaten/Kota', d.kabupaten], ['Provinsi', d.provinsi]].map(([a, v]) => `<tr><td><b>${a}</b></td><td><b>: ${esc(v)}</b></td></tr>`).join('')}</table>
+    <table class="spt"><colgroup>${'<col class="k">'.repeat(5)}<col class="k6"><col class="u">${'<col class="m">'.repeat(5)}</colgroup>
+      <thead><tr><th colspan="6" rowspan="2">KODE REKENING</th><th rowspan="2">URAIAN</th><th rowspan="2">JUMLAH ANGGARAN</th><th colspan="2">REALISASI</th><th rowspan="2">JUMLAH REALISASI</th><th rowspan="2">SISA PAGU ANGGARAN</th></tr>
+      <tr><th>TAHAP 1</th><th>TAHAP 2</th></tr>
+      <tr class="no"><th colspan="6">1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6 = 4 + 5</th><th>7 = 3 - 6</th></tr></thead>
+      <tbody>${badan}</tbody></table>
+    <table class="idn saldo"><tr><td><b>Saldo Bank</b></td><td><b>: ${fmt(h.bank)}</b></td></tr><tr><td><b>Saldo Tunai</b></td><td><b>: ${fmt(h.tunai)}</b></td></tr></table>
+    <div class="ttd3"><div>Menyetujui<br>Kepala Sekolah<br><br><br><br><b><u>${esc(s.kepala) || '..............................'}</u></b><br>NIP ${esc(s.nip_kepala) || '..............................'}</div><div></div>
+      <div>${esc(tempat)}, ${tgl(h.tanggal)}<br>Bendahara Dana BOSP<br><br><br><br><b><u>${esc(d.bendahara) || '..............................'}</u></b><br>NIP. ${esc(d.nip_bendahara) || '..............................'}</div></div></div>`);
+  window.print();
+}
+
+/* ----- Excel format SP3B (rumus, garis, sel gabungan) ----- */
+async function excelSP3B() {
+  toast('Menyiapkan file Excel SP3B...');
+  if (!REF.siap) await muatReferensi();
+  const E = await muatExcelJS(), h = hitungSP3B(), s = sekolah(), d = dok(), th = tahunRKT();
+  const wb = new E.Workbook(); wb.creator = 'SIPBD'; wb.calcProperties.fullCalcOnLoad = true;
+  const ws = wb.addWorksheet(`SP3B TAHAP ${h.tahap}`, { views: [{ showGridLines: false }],
+    pageSetup: { paperSize: 5, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } } });
+  ws.columns = [3.5, 4, 4, 4.2, 4.3, 6.5, 64, 17, 17, 17, 18, 18].map(width => ({ width }));
+  const GARIS = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }, ABU = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDED' } };
+  const NF = '#,##0;-#,##0;"-"';
+  const sel = (r, c, v, g = {}) => {
+    const x = ws.getCell(r, c); if (v !== undefined) x.value = v;
+    x.font = { name: 'Arial', size: g.ukuran || 10, bold: !!g.tebal, underline: !!g.garisBawah };
+    x.alignment = { vertical: g.v || 'middle', horizontal: g.h || 'left', wrapText: !!g.wrap };
+    if (g.garis) x.border = GARIS; if (g.abu) x.fill = ABU; if (g.angka) x.numFmt = NF;
+    return x;
+  };
+  const gabung = (r1, c1, r2, c2, v, g = {}) => {
+    if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2);
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) sel(r, c, r === r1 && c === c1 ? v : undefined, g);
+  };
+  const rumus = (f, hasil) => ({ formula: f, result: hasil });
+  let r = 1;
+  ['REALISASI PENGGUNAAN ANGGARAN DANA BOS', 'SURAT PERMINTAAN PENGESAHAN PENDAPATAN DAN BELANJA (SP3B)', `TAHUN ANGGARAN ${th}`].forEach(t => { gabung(r, 1, r, 12, t, { tebal: true, ukuran: r === 1 ? 14 : 12, h: 'center' }); r++; });
+  r++;
+  [['Nama Sekolah', s.nama], ['Kelurahan/Kecamatan', kelKec()], ['Kabupaten/Kota', d.kabupaten], ['Provinsi', d.provinsi]].forEach(([a, v]) => { gabung(r, 1, r, 6, a, { tebal: true }); sel(r, 7, ':  ' + (v || ''), { tebal: true }); r++; });
+  r++;
+  // Kepala tabel (3 baris) diulang di setiap halaman cetak
+  const k1 = r, kepala = { tebal: true, garis: true, abu: true, h: 'center', wrap: true, ukuran: 11 };
+  gabung(r, 1, r + 1, 6, 'KODE REKENING', kepala); gabung(r, 7, r + 1, 7, 'URAIAN', kepala); gabung(r, 8, r + 1, 8, 'JUMLAH ANGGARAN', kepala);
+  gabung(r, 9, r, 10, 'REALISASI', kepala); sel(r + 1, 9, 'TAHAP 1', kepala); sel(r + 1, 10, 'TAHAP 2', kepala);
+  gabung(r, 11, r + 1, 11, 'JUMLAH REALISASI', kepala); gabung(r, 12, r + 1, 12, 'SISA PAGU ANGGARAN', kepala);
+  r += 2; gabung(r, 1, r, 6, '1', kepala); ['2', '3', '4', '5', '6 = 4 + 5', '7 = 3 - 6'].forEach((t, i) => sel(r, 7 + i, t, kepala));
+  ws.pageSetup.printTitlesRow = `${k1}:${r}`; r++;
+
+  const tulisBaris = (x, kode, uraian, H, I, J, tebal) => {
+    const g = { garis: true, tebal };
+    segRek(kode).forEach((v, i) => { if (i < 6) sel(x, 1 + i, v, { ...g, h: 'center' }); });
+    for (let c = 1; c <= 6; c++) if (!segRek(kode)[c - 1]) sel(x, c, undefined, g);
+    sel(x, 7, uraian, { ...g, wrap: true });
+    const nilai = v => typeof v === 'object' ? v.result : Number(v) || 0, real = nilai(I) + nilai(J);
+    [[8, H], [9, I], [10, J]].forEach(([c, v]) => sel(x, c, v, { ...g, angka: true, h: 'right' }));
+    sel(x, 11, rumus(`I${x}+J${x}`, real), { ...g, angka: true, h: 'right' });
+    sel(x, 12, rumus(`H${x}-K${x}`, nilai(H) - real), { ...g, angka: true, h: 'right' });
+  };
+  // Pendapatan: baris induk = jumlah baris di bawahnya
+  const rTot = r, anakP = h.pend.map((_, i) => rTot + 1 + i);
+  tulisBaris(rTot, '', 'LAIN-LAIN PENDAPATAN YANG SAH', ...['H', 'I', 'J'].map((c, i) => rumus(anakP.map(v => c + v).join('+'), [h.totP.h, h.totP.i, h.totP.j][i])), true);
+  h.pend.forEach((x, i) => tulisBaris(anakP[i], '', x.label, x.h, x.i, x.j, true));
+  r = rTot + 1 + h.pend.length;
+
+  // Belanja berjenjang
+  h.st.forEach(b => { b.baris = r++; });
+  h.st.forEach(b => {
+    if (b.jenis === 'h') tulisBaris(b.baris, b.kode, b.nama || b.kode, ...['H', 'I', 'J'].map((c, i) => rumus(rumusAnak(b, c), [b.jumlah, b.t1, h.r2(b.t2)][i])), true);
+    else tulisBaris(b.baris, '', uraianCetak(b.r), Number(b.r.jumlah), Number(b.r.tahap1), h.r2(Number(b.r.tahap2)), false);
+  });
+
+  // Saldo dan tanda tangan
+  r += 2;
+  sel(r, 8, 'Saldo Bank', { tebal: true }); sel(r, 9, h.bank, { tebal: true, angka: true, h: 'right' }); r++;
+  sel(r, 8, 'Saldo Tunai', { tebal: true }); sel(r, 9, h.tunai, { tebal: true, angka: true, h: 'right' }); r += 2;
+  const kanan = (row, v, g = {}) => gabung(row, 10, row, 12, v, { h: 'center', ...g }), kiri = (row, v, g = {}) => sel(row, 7, v, { h: 'center', ...g });
+  kiri(r, 'Menyetujui'); r++;
+  kiri(r, 'Kepala Sekolah'); kanan(r, `${d.tempat || d.kabupaten || '..................'}, ${tgl(h.tanggal)}`); r++;
+  kanan(r, 'Bendahara Dana BOSP'); r += 3;
+  kiri(r, s.kepala || '..............................', { tebal: true, garisBawah: true }); kanan(r, d.bendahara || '..............................', { tebal: true, garisBawah: true }); r++;
+  kiri(r, 'NIP ' + (s.nip_kepala || '....................')); kanan(r, 'NIP. ' + (d.nip_bendahara || '....................'));
+
+  const buf = await wb.xlsx.writeBuffer();
+  unduhBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `SP3B_Tahap${h.tahap}_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${th}.xlsx`);
+  toast(`File Excel SP3B Tahap ${h.tahap} diunduh`);
 }
 
 function susunDokumen() {
@@ -2812,8 +2986,9 @@ root.addEventListener('click', ev => {
   if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
   if (a === 'tab') { filter = id; return render(); }
   if (a === 'lap') { tabLap = id; return render(); }
-  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : printPage, false);
-  if (a === 'excel') return run(page === 'rkas' ? excelRKAS : exportExcel, false);
+  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : page === 'sp3b' ? cetakSP3B : printPage, false);
+  if (a === 'excel') return run(page === 'rkas' ? excelRKAS : page === 'sp3b' ? excelSP3B : exportExcel, false);
+  if (a === 'sp3b-tahap') { sp3bTahap = Number(id) === 2 ? 2 : 1; return render(); }
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
   if (a === 'arkas-template' && isAdmin()) return run(templateKodeArkas, false);
@@ -2846,6 +3021,7 @@ root.addEventListener('click', ev => {
   if (a === 'gen-arkas') return run(generateARKAS);
   if (a === 'gen-rkjm') return run(generateRKJM);
   if (a === 'rkas-terima') return formPenerimaan();
+  if (a === 'sp3b-atur') return formSP3B();
   if (a === 'rkas-ambil') return run(ambilDariArkas);
   if (a === 'addrek') return run(() => addRKT([D.rekomendasi.find(r => r.id === id)]));
   if (a === 'prio') {
