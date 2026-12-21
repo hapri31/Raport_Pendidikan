@@ -86,6 +86,8 @@
 #sk .kpick .kcari{display:flex;gap:8px}#sk .kpick .kcari input{flex:1;min-width:0}#sk .kpick .kcari select{width:auto;max-width:45%;padding:8px}
 #sk .kpick .kcek{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:500;color:var(--mut)}#sk .kpick .kcek input{width:auto;margin:0}
 #sk .kpick .tools{gap:6px}#sk .merah{color:#B3261E}
+#sk .akun{max-width:520px}#sk .akun .ikon-akun{color:var(--pri)}#sk .akun .ikon-akun svg{width:20px;height:20px}
+#sk .akun .err{color:#B3261E;min-height:16px;margin:0;font-size:12px}#sk .akun .kanan{display:flex;justify-content:flex-end}#sk .akun .kanan .btn{gap:8px}
 #sk .warn ul{margin:6px 0 0;padding-left:18px}#sk .warn li{margin:2px 0}
 #sk table.rk td{padding:7px 9px}
 #sk table.rk tr.rkh td{background:rgba(246,245,252,.8);font-weight:600;color:var(--ink)}
@@ -321,6 +323,7 @@ const I = {
  sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 9v11',
  tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
  sah:'M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4',
+ key:'M21 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM13.3 10.7L4 20M7 17l2 2M4.5 19.5l2 2',
  eyeoff:'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2'
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
@@ -2932,7 +2935,7 @@ function render() {
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
     ${isPemantau() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
-    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
+    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${me.tipe === 'pengguna' ? act('akun', icon('key') + 'Keamanan akun', '', 'sm') : ''}${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
   <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
   <div class="top"><div><h1>${namaMenu(MENU.find(m => m[0] === page))}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${pilihSekolah}</div></div>${PAGES[page]()}</main>
   <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
@@ -2950,6 +2953,7 @@ function render() {
     if (!confirm(`Ganti data Benahi, RKJM, RKT, dan ARKAS periode ${ta(tahunRKT())} dengan isi file ini?`)) return;
     await imporPlan(p); toast('Data perencanaan diimpor');
   });
+  pasangKeamanan();
   const fssh = $('#fSSH'); if (fssh) fssh.onchange = () => { const f = fssh.files[0]; fssh.value = ''; f && run(() => imporReferensi(f)); };
   const fark = $('#fARKAS'); if (fark) fark.onchange = () => { const f = fark.files[0]; fark.value = ''; f && run(() => imporKodeArkas(f)); };
   const fc = $('#fPulih'); if (fc) fc.onchange = () => { const f = fc.files[0], tujuan = $('#tujuanImpor')?.value || 'baru'; fc.value = ''; f && run(() => imporCadangan(f, tujuan)); };
@@ -2981,9 +2985,10 @@ root.addEventListener('click', ev => {
   }
   if (a === 'more') {
     const rest = MENU.filter(m => !BOTTOM.includes(m[0]) && bolehMenu(m));
-    return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(([k,l]) => act('go',l,k,'alt')).join('')}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
+    return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(m => act('go',namaMenu(m),m[0],'alt')).join('')}${me?.tipe === 'pengguna' ? act('akun','Keamanan akun','','alt') : ''}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
   }
   if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
+  if (a === 'akun' && me?.tipe === 'pengguna') return bukaKeamanan();
   if (a === 'tab') { filter = id; return render(); }
   if (a === 'lap') { tabLap = id; return render(); }
   if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : page === 'sp3b' ? cetakSP3B : printPage, false);
@@ -3049,6 +3054,69 @@ root.addEventListener('click', ev => {
     });
   }
 });
+
+
+/* =====================================================================
+   KEAMANAN AKUN \u2014 ganti password sendiri untuk akun yang login dengan
+   username (operator, viewer, pengawas, dinas). Admin memakai Supabase Auth.
+   ===================================================================== */
+const akunPengguna = () => me?.tipe === 'pengguna';
+function kartuKeamanan() {
+  if (!akunPengguna()) return '';
+  const jenis = isDinas() ? 'akun Dinas Pendidikan' : isPengawas() ? 'akun pengawas' : 'login sekolah';
+  return `<div class="card stack akun" id="kartuAkun"><div class="row"><div><h2>Keamanan Akun</h2><small class="mut">Ganti password ${jenis} (minimal 6 karakter).</small></div><span class="ikon-akun">${icon('key')}</span></div>
+    <form id="fSandi" class="stack" autocomplete="on" novalidate>
+      <input type="text" name="username" value="${esc(me.username || '')}" autocomplete="username" hidden>
+      <div><label for="pwLama">Password lama</label><input id="pwLama" type="password" autocomplete="current-password" maxlength="72" required></div>
+      <div><label for="pwBaru">Password baru</label><input id="pwBaru" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></div>
+      <div><label for="pwUlang">Ulangi password baru</label><input id="pwUlang" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></div>
+      <p class="err" role="alert" aria-live="polite"></p>
+      <div class="kanan"><button class="btn alt" type="submit">${icon('key')}Ganti Password</button></div>
+    </form></div>`;
+}
+// Ganti password: preview = data di memori; produksi = RPC ganti_password (cek password lama di database)
+async function gantiPassword(lama, baru) {
+  if (IS_PREVIEW) {
+    const p = MEM.pengguna.find(x => x.username === me.username);
+    if (!p) throw new Error('Akun tidak ditemukan.');
+    if (p.password !== lama) throw new Error('Password lama salah.');
+    p.password = baru;
+    return;
+  }
+  const r = cek(await sb.rpc('ganti_password', { p_lama: lama, p_baru: baru }));
+  if (!r?.ok) throw new Error(r?.pesan || 'Password gagal diganti.');
+  setToken(r.token);   // sesi lain akun ini sudah ditutup; perangkat ini tetap masuk dengan token baru
+}
+function pasangKeamanan() {
+  const f = $('#fSandi'); if (!f) return;
+  const err = f.querySelector('.err'), tombol = f.querySelector('button[type=submit]');
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const lama = $('#pwLama').value, baru = $('#pwBaru').value, ulang = $('#pwUlang').value;
+    const salah = !lama ? ['pwLama', 'Isi password lama.'] : baru.length < 6 ? ['pwBaru', 'Password baru minimal 6 karakter.']
+      : baru !== ulang ? ['pwUlang', 'Ulangi password baru dengan isi yang sama.'] : baru === lama ? ['pwBaru', 'Password baru harus berbeda dari password lama.'] : null;
+    if (salah) { err.textContent = salah[1]; return $('#' + salah[0]).focus(); }
+    err.textContent = ''; tombol.disabled = true;
+    try {
+      await gantiPassword(lama, baru);
+      f.reset();
+      toast(IS_PREVIEW ? 'Password diganti (Mode Preview: hanya di memori browser).' : 'Password berhasil diganti. Perangkat lain yang memakai akun ini otomatis keluar.');
+    } catch (x) {
+      err.textContent = x?.message || String(x);
+      if (/lama salah/i.test(err.textContent)) { $('#pwLama').value = ''; $('#pwLama').focus(); }
+    } finally { tombol.disabled = false; }
+  };
+}
+// Kartu tampil di halaman Sekolah (operator/viewer) dan halaman pemantauan (pengawas/dinas)
+const halamanAkun = () => isPemantau() ? 'binaan' : 'sekolah';
+const sekolahAsli = PAGES.sekolah, binaanAsli = PAGES.binaan;
+PAGES.sekolah = () => akunPengguna() && !isPemantau() ? `<div class="stack">${sekolahAsli()}${kartuKeamanan()}</div>` : sekolahAsli();
+PAGES.binaan = () => `<div class="stack">${binaanAsli()}${kartuKeamanan()}</div>`;
+function bukaKeamanan() {
+  $('.modal')?.remove();
+  page = halamanAkun(); render();
+  const k = $('#kartuAkun'); if (k) { k.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#pwLama')?.focus({ preventScroll: true }), 350); }
+}
 
 
 /* ===== PWA (manifest Data URI + service worker dari Blob) ===== */
