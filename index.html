@@ -287,6 +287,25 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .qsek{max-width:440px}
 @media(max-width:760px){#sk .csek{width:100%}#sk .csl{left:0;right:0;width:auto}}
 
+/* Perbandingan skor indikator */
+#sk .sbh{align-items:flex-start}#sk .sbt{display:flex;gap:8px;flex-wrap:wrap}
+#sk .sbt .btn.sm{border-radius:99px;padding:7px 14px;font-size:12.5px}
+#sk .sbt .btn.sbon{background:#2D2459;color:#fff;box-shadow:none;border:1px solid #2D2459}
+#sk .sbl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13px;font-weight:600;color:var(--mut)}
+#sk .sbl .up{color:#178237}#sk .sbl .dn{color:#C62F34}
+#sk .sbl .sw{display:inline-block;width:24px;height:9px;border-radius:9px;background:#CFCCE3;margin-right:6px;vertical-align:-1px}
+#sk .sbls{display:grid}
+#sk .sbr{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) 58px 86px;gap:6px 16px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+#sk .sbr:last-child{border-bottom:0}
+#sk .sbn{font-size:14px;line-height:1.35}
+#sk .sbb{display:grid;gap:7px}
+#sk .sbb span{display:block;height:8px;border-radius:9px;background:#EFEEF6;overflow:hidden}
+#sk .sbb i{display:block;height:100%;border-radius:9px;background:#CFCCE3}
+#sk .sbv{display:grid;text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+#sk .sbv small{font-size:12px;color:#4A4862}#sk .sbv b{font-size:14px}
+#sk .sbd{justify-self:end;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sk .sbd.up{background:#E3F6E8;color:#178237}#sk .sbd.dn{background:#FDE7E8;color:#C62F34}#sk .sbd.n{background:#EEEDF7;color:var(--mut)}
+@media(max-width:760px){#sk .sbr{grid-template-columns:minmax(0,1fr) 54px 80px;gap:6px 10px}#sk .sbn{grid-column:1/-1}}
 /* Kuitansi & Pajak BOS */
 #sk .kwf fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0;display:grid;gap:10px;min-width:0;background:rgba(255,255,255,.55)}
 #sk .kwf legend{font-weight:700;padding:0 6px;color:var(--ink)}
@@ -435,7 +454,7 @@ let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
 let me = null;                  // pengguna yang sedang login
 let SID = null;                 // id sekolah aktif
 let daftarSekolah = [], daftarPengguna = [], daftarGugus = [], ringkasGugus = {};
-let kwTabel = '', page = 'dashboard', tahunRapor = null, q = '', qSek = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
+let urutSkor = 'kode', kwTabel = '', page = 'dashboard', tahunRapor = null, q = '', qSek = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
 let sb = null, TOKEN = '';
 const KTOKEN = 'sipbd-token', KSEKOLAH = 'sipbd-sekolah-aktif';
 const isAdmin = () => me?.peran === 'admin';
@@ -822,13 +841,33 @@ function spark(a, b) {
   const y = v => 30 - (v - Math.min(a,b)) / (Math.abs(a-b) || 1) * 24;
   return `<svg width="60" height="34" aria-label="tren 2 tahun"><path d="M4 ${y(a)} L56 ${y(b)}" stroke="#2D2459" stroke-width="2" fill="none"/><circle cx="56" cy="${y(b)}" r="3" fill="#2D2459"/></svg>`;
 }
-function bars(list) {
-  if (!list.length) return '<p class="mut">Belum ada data.</p>';
-  const w = 42, W = Math.max(list.length * w, 420);
-  return `<div class="tw"><svg viewBox="0 0 ${W} 170" style="min-width:${list.length*28}px;width:100%;max-height:260px" role="img" aria-label="Skor indikator">${list.map((i,n) => {
-    const v = Math.min(100, num(i.skor)), l = num(i.skor_lalu), h = v*1.3, c = {ok:'#5B4BFF',mid:'#A49BFF',bad:'#E0393E'}[tone(i.capaian)] || '#D9D7EE';
-    return `<g><title>${esc(i.kode+' '+i.nama)}: ${esc(i.skor)}${l != null ? ' (tahun lalu: '+esc(i.skor_lalu)+')' : ''}</title><rect x="${n*w+8}" y="${145-h}" width="26" height="${h}" rx="5" fill="${c}"/>${l != null ? `<line x1="${n*w+5}" x2="${n*w+37}" y1="${145-Math.min(100,l)*1.3}" y2="${145-Math.min(100,l)*1.3}" stroke="#1F1B3D" stroke-width="2"/>` : ''}<text x="${n*w+21}" y="161" font-size="9" text-anchor="middle" fill="#7C7A92">${esc(i.kode)}</text></g>`;}).join('')}</svg></div>
-    <small>Ungu tua: Baik \u00b7 ungu muda: Sedang \u00b7 merah: Kurang \u00b7 garis: skor tahun lalu</small>`;
+const WARNA_CAPAIAN = { ok: '#5146F0', mid: '#F59342', bad: '#E5484D' };
+const angka2 = v => v == null ? '-' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const urutKode = (a, b) => { const x = a.kode.split('.'), y = b.kode.split('.'); for (let k = 0; k < Math.max(x.length, y.length); k++) { const p = x[k] ?? '', q = y[k] ?? ''; const c = /^\d+$/.test(p) && /^\d+$/.test(q) ? Number(p) - Number(q) : p.localeCompare(q); if (c) return c; } return 0; };
+function bandingSkor() {
+  return level1().filter(i => num(i.skor) != null).map(i => {
+    const v = num(i.skor), l0 = num(i.skor_lalu), d0 = l0 != null ? v - l0 : delta(i);
+    const d = d0 == null ? null : Math.round(d0 * 100) / 100;
+    return { i, v, l: l0 != null ? l0 : d != null ? Math.round((v - d) * 100) / 100 : null, d };
+  });
+}
+function kartuBanding() {
+  const t = Number(rapor().tahun), data = bandingSkor(), lalu = t - 1;
+  const naik = data.filter(x => x.d > 0).length, turun = data.filter(x => x.d < 0).length, tetap = data.filter(x => x.d === 0).length, adaLalu = data.some(x => x.l != null);
+  const urut = [...data].sort(urutSkor === 'turun' ? (a, b) => ((a.d ?? Infinity) - (b.d ?? Infinity)) || urutKode(a.i, b.i) : (a, b) => urutKode(a.i, b.i));
+  const lebar = v => Math.max(0, Math.min(100, v));
+  const pil = d => d == null ? '<span class="sbd n" title="Tanpa pembanding">\u2013</span>' : d > 0 ? `<span class="sbd up">\u25b2 +${angka2(d)}</span>` : d < 0 ? `<span class="sbd dn">\u25bc ${angka2(d)}</span>` : '<span class="sbd n">= 0,00</span>';
+  const tombol = (k, label) => `<button type="button" class="btn sm ${urutSkor === k ? 'sbon' : 'alt'}" data-act="urut-skor" data-id="${k}" aria-pressed="${urutSkor === k}">${label}</button>`;
+  const baris = urut.map(({ i, v, l, d }) => `<div class="sbr" role="listitem" title="${esc(i.kode + ' ' + i.nama + ' \u00b7 ' + short(i.capaian))}">
+    <div class="sbn"><b>${esc(i.kode)}</b> ${esc(i.nama)}</div>
+    <div class="sbb" aria-hidden="true"><span><i style="width:${l == null ? 0 : lebar(l)}%"></i></span><span><i style="width:${lebar(v)}%;background:${WARNA_CAPAIAN[tone(i.capaian)] || '#B5B2CC'}"></i></span></div>
+    <div class="sbv" aria-hidden="true"><small>${angka2(l)}</small><b>${angka2(v)}</b></div>${pil(d)}
+    <span class="sr">Skor ${lalu}: ${angka2(l)}. Skor ${t}: ${angka2(v)}. Capaian ${esc(short(i.capaian))}.</span></div>`).join('');
+  return `<div class="card stack" id="skorBanding"><div class="row sbh"><div><h2>Perbandingan skor indikator</h2><small>${adaLalu ? `${lalu} dibanding ${t}` : `Rapor ${t} \u00b7 belum ada skor ${lalu} sebagai pembanding`}</small></div>
+  <div class="sbt" role="group" aria-label="Urutan indikator">${tombol('kode', 'Urut kode')}${tombol('turun', 'Turun terbesar')}</div></div>
+  ${data.length ? `<div class="sbl"><span class="up">\u25b2 ${naik} naik</span><span class="dn">\u25bc ${turun} turun</span>${tetap ? `<span>= ${tetap} tetap</span>` : ''}<span><i class="sw"></i>${lalu}</span><span><i class="sw" style="background:#5146F0"></i>${t} (warna menurut capaian)</span></div>
+  <div class="sbls" role="list" aria-label="Skor indikator ${lalu} dan ${t}">${baris}</div>
+  <small>Warna batang ${t}: ungu Baik \u00b7 oranye Sedang \u00b7 merah Kurang \u00b7 abu-abu capaian tidak tersedia.</small>` : '<p class="mut">Belum ada data skor indikator.</p>'}</div>`;
 }
 function area() {
   const v = BULAN.map(b => arkasRows().filter(a => a.bulan === b).reduce((s,a) => s + Number(a.total), 0)), max = Math.max(...v, 1);
@@ -1088,7 +1127,7 @@ dashboard() {
   return `<div class="cols"><div class="stack">
   ${grup.length ? `<div class="g3">${grup.map(i => `<div class="stat"><small>${esc(i.kode+' '+i.nama)}</small><div class="row"><b>${esc(i.skor)}</b>${spark(num(i.skor_lalu), num(i.skor))}</div><small>${delta(i) == null ? 'Tanpa pembanding' : (delta(i) >= 0 ? '\u25b2 Naik ' : '\u25bc Turun ') + fmt(Math.abs(delta(i)))}</small> ${badge(i.capaian)}</div>`).join('')}</div>` : ''}
   ${warn.length ? `<div class="warn"><h3>Perlu perhatian, belum masuk prioritas</h3>${warn.map(i => `<div class="row"><span>${esc(i.kode+' '+i.nama)}: <b>${esc(i.skor)}</b> ${esc(i.perubahan)}</span>${canEdit() ? act('prio','Tambah ke RKT',i.kode) : ''}</div>`).join('')}</div>` : ''}
-  <div class="card stack"><h2>Skor indikator ${rapor().tahun}</h2>${bars(level1().filter(i => num(i.skor) != null))}</div>
+  ${kartuBanding()}
   <div class="card stack"><div class="row"><h2>RKT ${tahunRKT()}</h2>${act('go','Buka RKT','rkt')}</div>${table(['No','Indikator','Akar masalah','Biaya','Anggaran'], rkts().map((r,n) => { const a = D.arkas.filter(x => x.rkt_id === r.id), s = a.reduce((t,x) => t+Number(x.total),0);
     return `<tr><td>${n+1}</td><td>${esc(r.identifikasi)}</td><td>${esc(r.akar)}</td><td>${esc(r.berbiaya)}</td><td>${r.berbiaya !== 'Ya' ? '<span class="tag">Tanpa biaya</span>' : s ? `<span class="tag ok">${rp(s)}</span>` : '<span class="tag mid">Belum diisi</span>'}</td></tr>`; }), 'RKT belum dibuat. Buka menu RKT lalu buat dari prioritas.')}</div>
   </div><div class="stack">
@@ -3747,6 +3786,11 @@ root.addEventListener('click', ev => {
     if (a === 'lihat') { const pw = $('#lPass'), buka = pw.type === 'password'; pw.type = buka ? 'text' : 'password'; b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password'); return pw.focus(); }
     if (a === 'quick' && IS_PREVIEW) { const k = { admin:['admin','admin@contoh.sch.id','admin123'], operator:['pengguna','operator','operator123'], dinas:['pengguna','dinas','dinas123'] }[id]; return k && prosesLogin(k[0], k[1], k[2], b); }
     return;
+  }
+  if (a === 'urut-skor') {
+    urutSkor = id === 'turun' ? 'turun' : 'kode';
+    const el = $('#skorBanding'); if (!el) return render();
+    el.outerHTML = kartuBanding(); return $(`#skorBanding [data-id="${urutSkor}"]`)?.focus();
   }
   if (a === 'go') {
     $('.modal')?.remove();
