@@ -272,6 +272,20 @@ body.printdoc #pdoc .pg{margin:0;box-shadow:none;page:potret;break-after:page}
 body.printdoc #pdoc .pg:last-child{break-after:auto}
 body.printdoc #pdoc .pg.land{page:lanskap}
 }
+
+/* Pencarian nama sekolah */
+#sk .csek{position:relative;width:320px}
+#sk .csek .ci{position:absolute;left:10px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+#sk .tools .csek input{width:100%;padding-left:32px}
+#sk .csl{position:absolute;right:0;top:calc(100% + 6px);width:min(460px,calc(100vw - 24px));max-height:min(60vh,460px);overflow:auto;z-index:60;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(31,27,61,.18);padding:6px}
+#sk .csl[hidden]{display:none}
+#sk .csl button{display:block;width:100%;text-align:left;border-radius:10px;padding:8px 10px;color:var(--ink);line-height:1.35}
+#sk .csl button b{font-weight:600}
+#sk .csl button small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+#sk .csl button.on,#sk .csl button:hover{background:rgba(91,75,255,.09)}
+#sk .csl p{margin:0;padding:8px 10px;font-size:12px}
+#sk .qsek{max-width:440px}
+@media(max-width:760px){#sk .csek{width:100%}#sk .csl{left:0;right:0;width:auto}}
 </style>
 <div id="sk"></div>
 <script type="module">
@@ -369,7 +383,7 @@ let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
 let me = null;                  // pengguna yang sedang login
 let SID = null;                 // id sekolah aktif
 let daftarSekolah = [], daftarPengguna = [], daftarGugus = [], ringkasGugus = {};
-let page = 'dashboard', tahunRapor = null, q = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
+let page = 'dashboard', tahunRapor = null, q = '', qSek = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
 let sb = null, TOKEN = '';
 const KTOKEN = 'sipbd-token', KSEKOLAH = 'sipbd-sekolah-aktif';
 const isAdmin = () => me?.peran === 'admin';
@@ -2477,6 +2491,81 @@ async function simpanWord() {
 const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
 const namaGugusId = id => daftarGugus.find(g => g.id === id)?.nama || '';
 const sekolahSeKab = kab => daftarSekolah.filter(s => normKab(kabSekolah(s)) === normKab(kab));
+
+/* ===== PENCARIAN NAMA SEKOLAH =====
+   Kotak "Cari sekolah" di bilah atas (admin, pengawas, dinas) dan saringan di daftar sekolah.
+   Tidak peduli huruf besar/kecil; "SD Negeri", "SD N", dan "SDN" dianggap sama; "No." diabaikan.
+   Semua kata harus cocok (nama, NPSN, alamat, desa, kecamatan, atau gugus); yang cocok di nama tampil lebih dulu. */
+const normCari = t => ' ' + String(t ?? '').toLowerCase().replace(/[.,;:()'"`/\\-]+/g, ' ')
+  .replace(/\b(sd|smp|sma|smk)\s*n(egeri)?\b/g, '$1n').replace(/\bno\b/g, ' ').replace(/\binp\b/g, 'inpres').replace(/\s+/g, ' ').trim() + ' ';
+const kataCari = t => normCari(t).trim().split(' ').filter(Boolean);
+// Tiap kata dicocokkan dengan AWAL kata di nama/alamat/desa/kecamatan/gugus ("3" cocok dengan 3 dan 31, bukan 23);
+// NPSN dicocokkan dari awal bila kata itu paling sedikit 4 karakter.
+const tokenCari = t => normCari(t).trim().split(' ').filter(Boolean);
+function nilaiCocokSekolah(s, kata) {
+  const nama = tokenCari(s.nama), awal = (tok, k) => tok.some(x => x.startsWith(k));
+  if (kata.every(k => nama.includes(k))) return 3;   // semua kata utuh di nama: paling atas
+  if (kata.every(k => awal(nama, k))) return 2;
+  const lain = tokenCari([s.alamat, s.dok?.desa, s.dok?.kecamatan, namaGugusId(s.gugus_id)].join(' ')), npsn = String(s.npsn || '').toLowerCase();
+  return kata.every(k => awal(nama, k) || awal(lain, k) || (k.length >= 4 && npsn.startsWith(k))) ? 1 : 0;
+}
+function cariSekolah(list, teks, urutCocok = false) {
+  const kata = kataCari(teks);
+  if (!kata.length) return list;
+  const hasil = list.map((s, i) => [s, nilaiCocokSekolah(s, kata), i]).filter(x => x[1]);
+  if (urutCocok) hasil.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+  return hasil.map(x => x[0]);
+}
+// Kotak saringan di atas tabel daftar sekolah (dipakai halaman Data Sekolah dan Sekolah Binaan)
+const kotakSaringSekolah = () => `<input id="qSek" class="qsek noprint" type="search" placeholder="Cari nama sekolah, NPSN, desa, atau gugus" aria-label="Cari nama sekolah di daftar" value="${esc(qSek)}" autocomplete="off">`;
+const kosongSaring = list => `Tidak ada sekolah yang cocok dengan "${esc(qSek.trim())}". Hapus kata pencarian untuk melihat semua ${list.length} sekolah.`;
+const jumlahSaring = (tampil, semua) => qSek.trim() ? `${tampil.length} dari ${semua.length}` : `${semua.length}`;
+function htmlCariSekolah() {
+  if (!(isAdmin() || isPemantau()) || !daftarSekolah.length) return '';
+  return `<div class="csek" role="search"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="cariSekolah" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="csekList" aria-label="Cari nama sekolah" title="Cari nama sekolah (tekan / untuk langsung mengetik)" autocomplete="off" placeholder="${SID ? 'Cari sekolah lain: nama atau NPSN' : 'Cari nama sekolah atau NPSN'}"><div class="csl" id="csekList" role="listbox" aria-label="Hasil pencarian sekolah" hidden></div></div>`;
+}
+function bukaSekolahCari(id) {
+  const halAdmin = !!MENU.find(m => m[0] === page)?.[3];
+  if (id === SID) { if (halAdmin && page !== 'cadangan') { page = 'dashboard'; render(); } return toast((isPemantau() ? 'Sedang dibuka: ' : 'Sekolah aktif: ') + sekolah().nama); }
+  run(async () => { tampilMemuat('Memuat data sekolah...'); try { await muatSekolah(id); } catch (er) { render(); throw er; } if (halAdmin && page !== 'cadangan') page = 'dashboard'; toast((isPemantau() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
+}
+function pasangCariSekolah() {
+  const inp = $('#cariSekolah'), box = $('#csekList'); if (!inp || !box) return;
+  const BATAS = 40; let hasil = [], aktif = -1;
+  const tandai = () => {
+    box.querySelectorAll('[role=option]').forEach((b, i) => { b.classList.toggle('on', i === aktif); b.setAttribute('aria-selected', i === aktif ? 'true' : 'false'); });
+    if (aktif >= 0) { inp.setAttribute('aria-activedescendant', 'csek-' + aktif); box.querySelector('#csek-' + aktif)?.scrollIntoView({ block: 'nearest' }); }
+    else inp.removeAttribute('aria-activedescendant');
+  };
+  const gambar = () => {
+    const teks = inp.value.trim(), semua = cariSekolah(daftarSekolah, teks, true), label = isPemantau() ? 'Dibuka' : 'Aktif';
+    hasil = semua.slice(0, BATAS); aktif = teks && hasil.length ? 0 : -1;
+    box.innerHTML = hasil.length ? hasil.map((s, i) => `<button type="button" role="option" id="csek-${i}" data-sid="${esc(s.id)}" tabindex="-1" aria-selected="false"><b>${esc(s.nama)}</b>${s.id === SID ? ` <span class="tag ok">${label}</span>` : ''}<small>${esc([s.npsn && 'NPSN ' + s.npsn, namaGugusId(s.gugus_id), s.dok?.kecamatan && 'Kec. ' + s.dok.kecamatan].filter(Boolean).join(' \u00b7 ')) || '&nbsp;'}</small></button>`).join('')
+      + (semua.length > BATAS ? `<p class="mut">Menampilkan ${BATAS} dari ${semua.length} sekolah. Ketik lebih lengkap untuk mempersempit.</p>` : '')
+      : `<p class="mut">Tidak ada sekolah yang cocok dengan "${esc(teks)}".</p>`;
+    box.hidden = false; inp.setAttribute('aria-expanded', 'true'); tandai();
+  };
+  const tutup = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+  const pilih = id => { tutup(); inp.blur(); if (id) bukaSekolahCari(id); };
+  inp.onfocus = gambar; inp.oninput = gambar;
+  inp.onkeydown = ev => {
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); if (box.hidden) return gambar(); if (!hasil.length) return;
+      aktif = (aktif + (ev.key === 'ArrowDown' ? 1 : -1) + hasil.length) % hasil.length; tandai();
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault(); const s = aktif >= 0 ? hasil[aktif] : hasil.length === 1 ? hasil[0] : null; if (s) pilih(s.id);
+    } else if (ev.key === 'Escape' && !box.hidden) { ev.preventDefault(); ev.stopPropagation(); tutup(); }
+  };
+  inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) tutup(); }, 150);
+  box.onmousedown = ev => ev.preventDefault();   // fokus tetap di kotak cari saat memilih hasil
+  box.onclick = ev => { const b = ev.target.closest('[data-sid]'); if (b) pilih(b.dataset.sid); };
+}
+// Tekan "/" (di luar kotak isian) untuk langsung mengetik di kotak Cari sekolah
+document.addEventListener('keydown', ev => {
+  const el = document.activeElement;
+  if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || $('.modal') || (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) return;
+  const c = $('#cariSekolah'); if (c) { ev.preventDefault(); c.focus(); }
+});
 const lingkupPengguna = p => p.peran === 'pengawas' ? 'Gugus: ' + (namaGugusId(p.gugus_id) || '(gugus terhapus)')
   : p.peran === 'dinas' ? `Kabupaten: ${tanpaAwalanKab(p.kabupaten)} (${sekolahSeKab(p.kabupaten).length} sekolah)` : namaSekolahId(p.sekolah_id);
 const penggunaTampil = () => daftarPengguna.filter(p => { if (!filterPengguna || p.sekolah_id === filterPengguna) return true; const s = daftarSekolah.find(x => x.id === filterPengguna);
@@ -2484,9 +2573,11 @@ const penggunaTampil = () => daftarPengguna.filter(p => { if (!filterPengguna ||
 Object.assign(PAGES, {
   daftar() {
     const pengawasGugus = id => daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === id).map(p => esc(p.nama || p.username)).join(', ');
+    const tampilSek = cariSekolah(daftarSekolah, qSek);
     return `<div class="stack"><div class="tools noprint">${act('refsek-buka','Ambil dari Data Referensi','','')}${act('sekolah-baru','Tambah sekolah','','alt')}${act('gugus-baru','Tambah gugus','','alt')}</div>
-    <div class="card stack"><div class="row"><h2>Sekolah terdaftar (${daftarSekolah.length})</h2><small>Tekan "Buka" untuk mengelola data sekolah tersebut.</small></div>
-    ${table(['NPSN','Nama sekolah','Gugus','Kepala sekolah','Pengguna','Aksi'], daftarSekolah.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}${s.dok?.kabupaten ? ' \u00b7 ' + esc(s.dok.kabupaten) : ''}</small></td><td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), 'Belum ada sekolah. Tekan "Ambil dari Data Referensi" untuk memilih SD resmi dari Data Referensi Pendidikan Kemendikdasmen, tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div>
+    <div class="card stack"><div class="row"><h2>Sekolah terdaftar (${jumlahSaring(tampilSek, daftarSekolah)})</h2><small>Tekan "Buka" untuk mengelola data sekolah tersebut.</small></div>
+    ${daftarSekolah.length ? kotakSaringSekolah() : ''}
+    ${table(['NPSN','Nama sekolah','Gugus','Kepala sekolah','Pengguna','Aksi'], tampilSek.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}${s.dok?.kabupaten ? ' \u00b7 ' + esc(s.dok.kabupaten) : ''}</small></td><td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), daftarSekolah.length ? kosongSaring(daftarSekolah) : 'Belum ada sekolah. Tekan "Ambil dari Data Referensi" untuk memilih SD resmi dari Data Referensi Pendidikan Kemendikdasmen, tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div>
     <div class="card stack"><div class="row"><h2>Gugus (${daftarGugus.length})</h2><small>Wilayah binaan pengawas. Pengawas melihat sekolah di gugusnya; akun Dinas melihat semua gugus yang Kabupaten/Kota-nya sama.</small></div>
     ${table(['Nama gugus','Kecamatan','Kabupaten/Kota','Sekolah','Pengawas','Aksi'], daftarGugus.map(g => `<tr><td><b>${esc(g.nama)}</b></td><td>${esc(g.kecamatan) || '-'}</td><td>${esc(g.kabupaten) || '-'}</td><td>${daftarSekolah.filter(s => s.gugus_id === g.id).length}</td><td>${pengawasGugus(g.id) || '<span class="mut">Belum ada</span>'}</td><td><div class="tools">${act('gugus-ubah','Ubah',g.id)}${act('gugus-hapus','Hapus',g.id,'sm del')}</div></td></tr>`), 'Belum ada gugus. Tekan "Tambah gugus", lalu pilih gugusnya saat mengubah data sekolah.')}</div></div>`;
   },
@@ -2503,7 +2594,7 @@ Object.assign(PAGES, {
     // Dinas: rekap per gugus + saringan gugus; sekolah tanpa gugus di kabupaten yang sama dikelompokkan tersendiri
     const grup = [...daftarGugus.map(x => ({ id: x.id, nama: x.nama, kec: x.kecamatan, list: daftarSekolah.filter(s => s.gugus_id === x.id) })),
       ...(daftarSekolah.some(s => !s.gugus_id) ? [{ id: '-', nama: '(Tanpa gugus)', kec: '', list: daftarSekolah.filter(s => !s.gugus_id) }] : [])];
-    const tampil = dinas && filter ? (grup.find(x => x.id === filter)?.list || []) : daftarSekolah;
+    const lingkup = dinas && filter ? (grup.find(x => x.id === filter)?.list || []) : daftarSekolah, tampil = cariSekolah(lingkup, qSek);
     const kec = new Set(daftarGugus.map(x => x.kecamatan).filter(Boolean)).size;
     const kartu1 = dinas ? `<div class="stat"><small>Kabupaten ${esc(tanpaAwalanKab(me.kabupaten))}</small><b>${daftarSekolah.length} sekolah</b><small>${daftarGugus.length} gugus${kec ? ' \u00b7 ' + kec + ' kecamatan' : ''}</small></div>`
       : `<div class="stat"><small>${esc(g.nama || 'Gugus binaan')}</small><b>${daftarSekolah.length} sekolah</b><small>${g.kecamatan ? 'Kec. ' + esc(g.kecamatan) : ''}${g.kabupaten ? ' \u00b7 ' + esc(g.kabupaten) : ''}</small></div>`;
@@ -2511,9 +2602,10 @@ Object.assign(PAGES, {
       ${table(['Gugus','Kecamatan','Sekolah','Lengkap','Belum rapor','Anggaran ARKAS','Aksi'], grup.map(x => `<tr class="${filter === x.id ? 'aktif' : ''}"><td><b>${esc(x.nama)}</b></td><td>${esc(x.kec) || '-'}</td><td class="num">${x.list.length}</td><td class="num">${lengkapDi(x.list)}</td><td class="num">${belumDi(x.list)}</td><td class="num">${anggaranDi(x.list) ? rp(anggaranDi(x.list)) : '-'}</td><td>${filter === x.id ? act('saring-gugus','Semua gugus','','sm') : act('saring-gugus','Saring',x.id,'sm')}</td></tr>`), 'Belum ada gugus di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.')}</div>` : '';
     const judulDaftar = dinas ? (filter ? 'Sekolah \u00b7 ' + esc(grup.find(x => x.id === filter)?.nama || '') : 'Semua sekolah') : 'Sekolah binaan';
     return `<div class="stack"><div class="g3">${kartu1}<div class="stat"><small>Perencanaan lengkap</small><b>${lengkapDi(daftarSekolah)} sekolah</b><small>Rapor, Benahi, RKT, dan ARKAS terisi</small></div><div class="stat"><small>Belum unggah rapor</small><b>${belumDi(daftarSekolah)} sekolah</b><small>Perlu didampingi</small></div></div>
-    ${rekap}<div class="card stack"><div class="row"><h2>${judulDaftar} (${tampil.length})</h2><small>Tekan "Lihat" untuk membuka data sekolah (hanya baca).</small></div>
+    ${rekap}<div class="card stack"><div class="row"><h2>${judulDaftar} (${jumlahSaring(tampil, lingkup)})</h2><small>Tekan "Lihat" untuk membuka data sekolah (hanya baca).</small></div>
+    ${lingkup.length ? kotakSaringSekolah() : ''}
     ${table(['NPSN','Nama sekolah', ...(dinas ? ['Gugus'] : []),'Kepala sekolah','Rapor','Benahi','RKT','Anggaran ARKAS','Status','Aksi'], tampil.map(s => { const r = rk(s.id); return `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Dibuka</span>' : ''}</td>${dinas ? `<td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td>` : ''}<td>${esc(s.kepala) || '-'}</td><td>${r.tahun || '-'}</td><td class="num">${r.benahi ?? 0}</td><td class="num">${r.rkt ?? 0}</td><td class="num">${r.anggaran ? rp(r.anggaran) : '-'}</td><td><span class="tag ${r.status?.[1] || ''}">${esc(r.status?.[0] || '-')}</span></td><td>${s.id === SID ? act('go','Dashboard','dashboard') : act('sekolah-buka','Lihat',s.id,'sm')}</td></tr>`; }),
-      dinas ? 'Belum ada sekolah di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.' : 'Belum ada sekolah di gugus ini. Minta admin memasukkan sekolah ke gugus binaan Anda.')}</div></div>`;
+      lingkup.length ? kosongSaring(lingkup) : dinas ? 'Belum ada sekolah di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.' : 'Belum ada sekolah di gugus ini. Minta admin memasukkan sekolah ke gugus binaan Anda.')}</div></div>`;
   },
   cadangan() {
     const t = SID ? bacaLokal('sipbd-cadang-' + SID) : '';
@@ -2953,7 +3045,7 @@ async function keluar(paksa = false) {
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
   REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = ''; KARKAS.siap = false;
-  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = '';
+  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = ''; qSek = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
 
@@ -2968,7 +3060,6 @@ function render() {
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const pilihSekolah = (isAdmin() || isPemantau()) && daftarSekolah.length ? `<select id="pilihSekolah" aria-label="Sekolah aktif">${SID ? '' : '<option value="">Pilih sekolah\u2026</option>'}${daftarSekolah.map(x => `<option value="${esc(x.id)}" ${x.id === SID ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>` : '';
   const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
@@ -2976,13 +3067,14 @@ function render() {
     ${isPemantau() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
     <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${me.tipe === 'pengguna' ? act('akun', icon('key') + 'Keamanan akun', '', 'sm') : ''}${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
   <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
-  <div class="top"><div><h1>${namaMenu(MENU.find(m => m[0] === page))}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${pilihSekolah}</div></div>${PAGES[page]()}</main>
+  <div class="top"><div><h1>${namaMenu(MENU.find(m => m[0] === page))}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${htmlCariSekolah()}</div></div>${PAGES[page]()}</main>
   <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
   root.scrollTop = same ? y : 0;
   if (toastAktif) root.appendChild(toastAktif);
   const c = $('#cari'); if (c) c.oninput = ev => { q = ev.target.value; const p = ev.target.selectionStart; render(); const n = $('#cari'); n.focus(); try { n.setSelectionRange(p,p); } catch {} };
   const sel = $('#pilihRapor'); if (sel) sel.onchange = ev => { tahunRapor = ev.target.value; render(); };
-  const ps = $('#pilihSekolah'); if (ps) ps.onchange = ev => ev.target.value && run(async () => { tampilMemuat('Memuat data sekolah...'); try { await muatSekolah(ev.target.value); } catch (er) { render(); throw er; } if (halAdmin && page !== 'cadangan') page = 'dashboard'; toast('Sekolah aktif: ' + sekolah().nama); });
+  pasangCariSekolah();
+  const qs = $('#qSek'); if (qs) qs.oninput = ev => { qSek = ev.target.value; const p = ev.target.selectionStart; render(); const n = $('#qSek'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch {} } };
   const fpg = $('#filterPengguna'); if (fpg) fpg.onchange = ev => { filterPengguna = ev.target.value; render(); };
   const fs = $('#fSekolah'); if (fs) fs.onsubmit = ev => { ev.preventDefault(); run(async () => { await saveSekolah(); toast('Data sekolah disimpan'); }); };
   const fl = $('#fLogo'); if (fl) fl.onchange = () => fl.files[0] && run(async () => { await saveSekolah({ logo: await resizeLogo(fl.files[0]) }); toast('Logo disimpan'); });
