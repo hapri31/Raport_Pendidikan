@@ -3819,6 +3819,224 @@ const OPSI_WORD = {
 };
 
 
+/* ===== SLIDE RKT (.pptx) =====
+   Presentasi RKT berformat sama dengan contoh sekolah (16:9, Calibri, pita judul biru tua).
+   Semua isi diambil dari rapor yang diunggah, rekomendasi, Benahi, RKT, dan ARKAS sekolah.
+   Pustaka PptxGenJS dimuat dari CDN saat tombol ditekan. */
+const PPTX_CDN = ['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js', 'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'];
+let janjiPptx = null;
+function muatPptx() {
+  if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+  return janjiPptx ||= (async () => {
+    for (const src of PPTX_CDN) { try { await muatSkrip(src); if (window.PptxGenJS) return window.PptxGenJS; } catch {} }
+    janjiPptx = null;
+    throw new Error('Pustaka PowerPoint tidak bisa dimuat. Periksa koneksi internet.');
+  })();
+}
+const WS = { navy: '1F3864', biru: '2F6FDE', teks: '1D2330', abu: '5D6676', garis: 'BFC7D5', kartu: 'EEF3FA', hijau: '1A7F4B', merah: 'B42318', emas: 'F2B63D', lembut: 'AFC3E8', muda: 'DCE6F7', putih: 'FFFFFF' };
+const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const potongSlide = (t, n) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : s; };
+// Perkiraan tinggi baris tabel (inci) dari panjang teks, untuk memecah tabel panjang ke beberapa slide
+const barisSlide = (t, lebar, pt) => String(t ?? '').split('\n').reduce((n, s) => n + Math.max(1, Math.ceil(s.length / Math.max(6, (lebar - 0.2) * 150 / pt))), 0);
+const teksSel = c => { const x = c && typeof c === 'object' && !Array.isArray(c) ? c.t : c; return Array.isArray(x) ? x.join('\n') : String(x ?? ''); };
+function halamanTabel(rows, cols, pt, maks = 5.45) {
+  const tinggi = r => Math.max(...r.map((c, i) => barisSlide(teksSel(c), cols[i], pt))) * pt * 1.2 / 72 + 0.12;
+  const pages = []; let cur = [], h = pt * 1.2 / 72 + 0.14;
+  rows.forEach(r => { const t = tinggi(r); if (cur.length && h + t > maks) { pages.push(cur); cur = []; h = pt * 1.2 / 72 + 0.14; } cur.push(r); h += t; });
+  if (cur.length || !pages.length) pages.push(cur);
+  return pages;
+}
+function dataSlideRKT() {
+  const s = sekolah(), r = rapor(), pri = reks().filter(x => x.prioritas), rkt = rkts(), ark = arkasRows();
+  const kab = tanpaAwalanKab(pv('kabupaten')), kec = String(pv('kecamatan') || '').replace(/^kec(amatan)?\.?\s*/i, '');
+  const semua = inds().filter(i => num(i.skor) != null && short(i.capaian));
+  const kalimat = (i, kuat) => `${i.nama} (${i.kode}) ${kuat ? 'mencapai skor' : 'memiliki skor'} ${i.skor} dengan kategori ${short(i.capaian)}.`;
+  const kuat = semua.filter(i => tone(i.capaian) === 'ok').sort((a, b) => num(b.skor) - num(a.skor)).slice(0, 5);
+  let lemah = semua.filter(i => tone(i.capaian) === 'bad').sort((a, b) => num(a.skor) - num(b.skor)).slice(0, 5);
+  if (lemah.length < 3) lemah = [...lemah, ...semua.filter(i => tone(i.capaian) === 'mid').sort((a, b) => num(a.skor) - num(b.skor))].slice(0, 5);
+  const UTAMA = ['A.1', 'A.2', 'A.3', 'D.1', 'D.4', 'D.8'];
+  const L1 = level1().filter(i => num(i.skor) != null || short(i.capaian));
+  const kartu = [...UTAMA.map(k => L1.find(i => i.kode === k)).filter(Boolean), ...L1.filter(i => !UTAMA.includes(i.kode))].slice(0, 6);
+  const grupKode = new Map(); pri.forEach(x => { const k = x.identifikasi; if (!grupKode.has(k)) grupKode.set(k, []); grupKode.get(k).push(x); });
+  const benahi = benahis().length ? benahis().map(b => ({ akar: b.akar, strategi: b.program || b.kegiatan })) : pri.map(x => ({ akar: x.akar, strategi: x.kegiatan }));
+  const grupRKT = new Map(); rkt.forEach(x => { const k = x.identifikasi + '\u0001' + x.akar; if (!grupRKT.has(k)) grupRKT.set(k, { identifikasi: x.identifikasi, akar: x.akar, list: [] }); grupRKT.get(k).list.push(x); });
+  const anggaran = rkt.filter(x => x.berbiaya === 'Ya' || ark.some(a => a.rkt_id === x.id)).map(x => {
+    const items = ark.filter(a => a.rkt_id === x.id).sort((a, b) => BULAN.indexOf(a.bulan) - BULAN.indexOf(b.bulan));
+    return { kegiatan: x.kegiatan, items, bulan: [...new Set(items.map(a => a.bulan))].sort((a, b) => BULAN.indexOf(a) - BULAN.indexOf(b)), total: items.reduce((t, a) => t + Number(a.total || 0), 0) };
+  });
+  const dana = [...new Set(ark.map(a => a.sumber_dana).filter(Boolean))];
+  return { s, r, pri, rkt, ark, kab, kec, kuat: kuat.map(i => kalimat(i, true)), lemah: lemah.map(i => kalimat(i, false)), lemahInd: lemah, kartu, grupKode, benahi, grupRKT: [...grupRKT.values()], anggaran, dana,
+    akarUnik: new Set(rkt.map(x => x.identifikasi + '|' + x.akar)).size, berbiaya: rkt.filter(x => x.berbiaya === 'Ya').length, total: totalArkas() };
+}
+async function buatSlideRKT() {
+  if (!D.rapor.length) throw new Error('Belum ada Rapor Pendidikan. Unggah rapor terlebih dahulu.');
+  toast('Menyiapkan slide RKT...');
+  const PptxGenJS = await muatPptx(), d = dataSlideRKT(), th = tahunRKT(), NAMA = String(d.s.nama || 'Sekolah').toUpperCase();
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE'; pptx.author = 'SIPBD'; pptx.title = `RKT ${d.s.nama || ''} ${th}`; pptx.subject = 'Rencana Kerja Tahunan berbasis Rapor Pendidikan';
+  pptx.theme = { headFontFace: 'Calibri', bodyFontFace: 'Calibri' };
+  const F = 'Calibri', kaki = `${NAMA}  |  RKT ${th}`;
+  pptx.defineSlideMaster({ title: 'SAMPUL', background: { color: WS.navy }, objects: [] });
+  pptx.defineSlideMaster({ title: 'ISI', background: { color: WS.putih }, margin: [0.5, 0.5, 0.5, 0.5],
+    objects: [{ rect: { x: 0, y: 0, w: 13.333, h: 0.95, fill: { color: WS.navy }, line: { color: WS.navy } } },
+      { text: { text: kaki, options: { x: 0.5, y: 7.05, w: 8, h: 0.3, fontFace: F, fontSize: 10, color: WS.abu, margin: 0, valign: 'middle' } } },
+      { placeholder: { options: { name: 'judul', type: 'title', x: 0.5, y: 0.12, w: 9.2, h: 0.7, fontFace: F, fontSize: 24, bold: true, color: WS.putih, align: 'left', valign: 'middle', margin: 0 }, text: '' } }],
+    slideNumber: { x: 12.2, y: 7.05, w: 0.7, h: 0.3, fontFace: F, fontSize: 10, color: WS.abu, align: 'right' } });
+  const isi = (judul, tag) => {
+    const sl = pptx.addSlide({ masterName: 'ISI' });
+    sl.addText(judul, { placeholder: 'judul' });
+    sl.addText(tag, { x: 9.6, y: 0.12, w: 3.3, h: 0.7, fontFace: F, fontSize: 12, color: WS.lembut, align: 'right', valign: 'middle', margin: 0, isTextBox: true });
+    return sl;
+  };
+  const garis = { type: 'solid', pt: 0.75, color: WS.garis };
+  const tabel = (sl, head, rows, cols, pt, y = 1.2, rowH) => {
+    const kepala = head.map(h => ({ text: h, options: { bold: true, color: WS.putih, fill: { color: WS.navy }, align: 'center', valign: 'middle', fontSize: pt, border: garis } }));
+    const badan = rows.map((r, i) => r.map(c => {
+      const x = c && typeof c === 'object' && !Array.isArray(c) ? c : { t: c }, lines = Array.isArray(x.t) ? x.t : [x.t];
+      return { text: lines.length > 1 ? lines.map((l, j) => ({ text: String(l ?? ''), options: { breakLine: j < lines.length - 1, bold: x.b || undefined } })) : String(lines[0] ?? ''),
+        options: { fontSize: pt, color: WS.teks, bold: x.b || undefined, valign: x.v || 'top', align: x.a || 'left', fill: { color: x.f || (i % 2 ? WS.kartu : WS.putih) }, border: garis } };
+    }));
+    sl.addTable([kepala, ...badan], { x: 0.5, y, w: cols.reduce((a, b) => a + b, 0), colW: cols, fontFace: F, autoPage: false, ...(rowH ? { rowH } : {}) });
+  };
+  const kosongBaris = (n, teks) => [[{ t: teks, a: 'center' }, ...Array(n - 1).fill('')]];
+  const banyak = (judul, tag, head, rows, cols, pt, kosong) => {
+    const pages = halamanTabel(rows, cols, pt);
+    pages.forEach((p, i) => tabel(isi(pages.length > 1 ? `${judul} (${i + 1}/${pages.length})` : judul, tag), head, p.length ? p : kosongBaris(head.length, kosong), cols, pt));
+  };
+  const kartuDaftar = (sl, x, judul, warna, items, pt) => {
+    sl.addShape(pptx.ShapeType.rect, { x, y: 1.3, w: 6.08, h: 0.55, fill: { color: warna }, line: { color: warna } });
+    sl.addText(judul, { x, y: 1.3, w: 6.08, h: 0.55, fontFace: F, fontSize: 18, bold: true, color: WS.putih, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    sl.addShape(pptx.ShapeType.rect, { x, y: 1.85, w: 6.08, h: 4.95, fill: { color: WS.kartu }, line: { color: WS.garis, width: 1 } });
+    const daftar = items.length ? items : ['Belum ada data.'];
+    sl.addText(daftar.map((t, i) => ({ text: t, options: { bullet: { indent: 18 }, breakLine: i < daftar.length - 1, paraSpaceAfter: 8 } })),
+      { x: x + 0.2, y: 2.0, w: 5.7, h: 4.7, fontFace: F, fontSize: pt, color: WS.teks, valign: 'top', margin: 0.05, isTextBox: true });
+  };
+  const ukuranDaftar = items => [17, 16, 15, 14, 13].find(pt => items.reduce((t, s) => t + barisSlide(s, 5.5, pt), 0) * pt * 1.2 + items.length * 8 <= 320) || 12;
+
+  // 1. Sampul
+  const s1 = pptx.addSlide({ masterName: 'SAMPUL' });
+  s1.addText('RENCANA KERJA TAHUNAN', { x: 0.8, y: 1.3, w: 11.7, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: WS.putih, margin: 0, valign: 'middle', isTextBox: true });
+  s1.addText(`Berbasis Rapor Pendidikan ${d.r?.tahun || ''}`, { x: 0.8, y: 2.2, w: 11.7, h: 0.6, fontFace: F, fontSize: 24, color: WS.lembut, margin: 0, valign: 'middle', isTextBox: true });
+  s1.addShape(pptx.ShapeType.rect, { x: 0.8, y: 3.1, w: 1.6, h: 0.06, fill: { color: WS.emas }, line: { color: WS.emas } });
+  s1.addText(NAMA, { x: 0.8, y: 3.4, w: 11.7, h: 0.8, fontFace: F, fontSize: 32, bold: true, color: WS.putih, margin: 0, valign: 'middle', isTextBox: true });
+  const lokasi = [d.kec && `Kecamatan ${d.kec}`, d.kab && `Kabupaten/Kota ${d.kab}`, pv('provinsi')].filter(Boolean).join(', ');
+  s1.addText([`NPSN ${d.s.npsn || '-'}`, lokasi, `Kepala Sekolah: ${d.s.kepala || '-'}`].filter(Boolean).map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1 } })),
+    { x: 0.8, y: 4.4, w: 11.7, h: 1.4, fontFace: F, fontSize: 18, color: WS.muda, margin: 0, valign: 'top', isTextBox: true });
+
+  // 2. Alur Perencanaan Berbasis Data
+  const s2 = isi('Alur Perencanaan Berbasis Data', 'GAMBARAN ALUR');
+  [['1. Rapor Pendidikan', 'Potret capaian layanan pendidikan sekolah', WS.biru], ['2. Rekomendasi Prioritas', 'Indikator dan akar masalah dari Kemendikdasmen', WS.biru], ['3. Identifikasi', 'Memilih masalah yang akan diintervensi', WS.navy],
+    ['4. Refleksi', 'Merumuskan akar masalah', WS.navy], ['5. Benahi', 'Menentukan program dan kegiatan', WS.navy], ['6. RKT dan RKAS', 'Jadwal, anggaran, dan pelaksanaan', WS.hijau]].forEach(([j, k, w], i) => {
+    const x = 0.5 + i * 2.05;
+    s2.addText(j, { shape: pptx.ShapeType.chevron, x, y: 1.5, w: 2.15, h: 0.95, fill: { color: w }, line: { color: w }, fontFace: F, fontSize: 13, bold: true, color: WS.putih, align: 'center', valign: 'middle', margin: [0, 2, 0, 2] });
+    s2.addText(k, { x: x + 0.1, y: 2.6, w: 1.8, h: 1.2, fontFace: F, fontSize: 12, color: WS.teks, valign: 'top', margin: 0.05, isTextBox: true });
+  });
+  s2.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 4.2, w: 12.33, h: 2.5, fill: { color: WS.kartu }, line: { color: WS.garis, width: 1 }, rectRadius: 0.08 });
+  s2.addText('Isi presentasi', { x: 0.9, y: 4.35, w: 11.5, h: 0.45, fontFace: F, fontSize: 18, bold: true, color: WS.navy, margin: 0, valign: 'middle', isTextBox: true });
+  const isiPres = [`Kondisi riil sekolah berdasarkan Rapor Pendidikan ${d.r?.tahun || ''}`, 'Rekomendasi prioritas dari Kemendikdasmen', 'Identifikasi, Refleksi, dan Benahi', 'RKT: kegiatan, anggaran, dan jadwal tahunan'];
+  s2.addText(isiPres.map((t, i) => ({ text: t, options: { bullet: { indent: 18 }, breakLine: i < isiPres.length - 1, paraSpaceAfter: 6 } })), { x: 0.9, y: 4.85, w: 11.5, h: 1.7, fontFace: F, fontSize: 16, color: WS.teks, valign: 'top', margin: 0.05, isTextBox: true });
+
+  // 3. Kondisi riil: indikator utama
+  const s3 = isi('Kondisi Riil: Indikator Utama', 'KONDISI RIIL');
+  d.kartu.forEach((i, n) => {
+    const x = 0.5 + (n % 3) * 4.17, y = 1.3 + Math.floor(n / 3) * 2.85, dlt = selisihInd(i);
+    s3.addShape(pptx.ShapeType.roundRect, { x, y, w: 4.0, h: 2.7, fill: { color: WS.kartu }, line: { color: WS.garis, width: 1 }, rectRadius: 0.08 });
+    const nm = `${i.kode} ${i.nama}`;
+    s3.addText(nm, { x: x + 0.15, y: y + 0.1, w: 3.7, h: 0.5, fontFace: F, fontSize: nm.length > 40 ? 12 : 14, bold: true, color: WS.navy, margin: 0, valign: 'middle', isTextBox: true });
+    s3.addText(String(i.skor ?? '-'), { x: x + 0.15, y: y + 0.62, w: 3.7, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: WS.biru, margin: 0, valign: 'middle', isTextBox: true });
+    s3.addText(short(i.capaian) || '-', { x: x + 0.15, y: y + 1.52, w: 3.7, h: 0.35, fontFace: F, fontSize: 14, bold: true, color: WS.teks, margin: 0, valign: 'middle', isTextBox: true });
+    s3.addText(dlt == null || dlt === 0 ? (dlt === 0 ? 'Tetap' : 'Perubahan: -') : `${dlt > 0 ? 'Naik' : 'Turun'} ${angka2(Math.abs(dlt))}`, { x: x + 0.15, y: y + 1.88, w: 3.7, h: 0.35, fontFace: F, fontSize: 13, bold: true, color: dlt > 0 ? WS.hijau : dlt < 0 ? WS.merah : WS.abu, margin: 0, valign: 'middle', isTextBox: true });
+    s3.addText(i.skor_lalu ? `Skor ${Number(d.r?.tahun) - 1 || 'tahun lalu'}: ${i.skor_lalu}` : `Rapor Pendidikan ${d.r?.tahun || ''}`, { x: x + 0.15, y: y + 2.22, w: 3.7, h: 0.35, fontFace: F, fontSize: 11, color: WS.abu, margin: 0, valign: 'middle', isTextBox: true });
+  });
+  if (!d.kartu.length) s3.addText('Belum ada data indikator di rapor.', { x: 0.5, y: 1.3, w: 12.3, h: 0.5, fontFace: F, fontSize: 16, color: WS.abu, isTextBox: true });
+
+  // 4. Kekuatan dan hal yang perlu dibenahi
+  const s4 = isi('Kondisi Riil: Kekuatan dan Hal yang Perlu Dibenahi', 'KONDISI RIIL');
+  const pt4 = Math.min(ukuranDaftar(d.kuat), ukuranDaftar(d.lemah));
+  kartuDaftar(s4, 0.5, 'Kekuatan', WS.hijau, d.kuat, pt4);
+  kartuDaftar(s4, 6.75, 'Perlu Perhatian', WS.merah, d.lemah, pt4);
+
+  // 5. Rekomendasi prioritas
+  banyak('Rekomendasi Prioritas Kemendikdasmen', 'REKOMENDASI PRIORITAS', ['No', 'Indikator Prioritas', 'Capaian', 'Skor', 'Akar Masalah (subindikator)'],
+    d.pri.map((x, n) => [{ t: n + 1, a: 'center' }, x.identifikasi, { t: short(x.capaian) || x.capaian || '-', a: 'center' }, { t: x.skor || '-', a: 'center' }, potongSlide(x.akar, 160)]), [0.62, 2.96, 1.97, 1.11, 5.67], 14, 'Rapor belum memuat rekomendasi prioritas');
+
+  // 6. Identifikasi
+  const grup = [...d.grupKode.entries()];
+  banyak('Identifikasi: Indikator yang Diintervensi', 'PBD 1 \u00b7 IDENTIFIKASI', ['Indikator Prioritas', 'Kategori Capaian', 'Skor', 'Jumlah Akar Masalah'],
+    grup.map(([k, l]) => [k, { t: short(l[0].capaian) || l[0].capaian || '-', a: 'center' }, { t: l[0].skor || '-', a: 'center' }, { t: l.length, a: 'center' }]), [5.0, 2.6, 2.0, 2.73], 14, 'Belum ada indikator prioritas');
+
+  // 7. Refleksi
+  banyak('Refleksi: Akar Masalah', 'PBD 2 \u00b7 REFLEKSI', ['Indikator Prioritas', 'Akar Masalah yang Perlu Dibenahi'],
+    grup.map(([k, l]) => [{ t: k, v: 'middle' }, { t: [...new Set(l.map(x => x.akar))].map(a => '\u2022 ' + potongSlide(a, 150)) }]), [4.0, 8.33], 14, 'Belum ada akar masalah prioritas');
+
+  // 8. Benahi
+  banyak('Benahi: Strategi Perbaikan', 'PBD 3 \u00b7 BENAHI', ['No', 'Akar Masalah', 'Strategi Benahi'],
+    d.benahi.map((x, n) => [{ t: n + 1, a: 'center' }, potongSlide(x.akar, 140), potongSlide(x.strategi, 260)]), [0.62, 3.95, 7.76], 14, 'Belum ada data Benahi');
+
+  // 9. RKT dalam angka
+  const s9 = isi('RKT dalam Angka', 'RKT');
+  [[d.akarUnik, 'Akar masalah yang dibenahi'], [d.rkt.length, 'Kegiatan dalam RKT'], [d.berbiaya, 'Kegiatan berbiaya (masuk ARKAS)'], [d.rkt.length - d.berbiaya, 'Kegiatan tanpa biaya'], [rp(d.total), 'Total estimasi anggaran']].forEach(([v, l], n) => {
+    const x = 0.5 + n * 2.5;
+    s9.addShape(pptx.ShapeType.roundRect, { x, y: 1.6, w: 2.3, h: 2.4, fill: { color: WS.kartu }, line: { color: WS.garis, width: 1 }, rectRadius: 0.08 });
+    const sv = String(v);
+    s9.addText(sv, { x: x + 0.1, y: 1.85, w: 2.1, h: 1.0, fontFace: F, fontSize: sv.length > 12 ? 18 : sv.length > 8 ? 22 : 40, bold: true, color: WS.biru, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    s9.addText(l, { x: x + 0.1, y: 2.95, w: 2.1, h: 0.9, fontFace: F, fontSize: 13, color: WS.teks, align: 'center', valign: 'top', margin: 0, isTextBox: true });
+  });
+  const catatan = [`Sumber dana kegiatan berbiaya: ${d.dana.length ? d.dana.join(', ') : 'BOSP'}, melalui RKAS/ARKAS.`, 'Kegiatan tanpa biaya (komunitas belajar, supervisi, pembiasaan) tetap dilaksanakan.', 'Harga satuan adalah estimasi dan disesuaikan dengan harga setempat.'];
+  s9.addText(catatan.map((t, i) => ({ text: t, options: { bullet: { indent: 18 }, breakLine: i < catatan.length - 1, paraSpaceAfter: 6 } })), { x: 0.5, y: 4.5, w: 12.3, h: 2.0, fontFace: F, fontSize: 16, color: WS.teks, valign: 'top', margin: 0.05, isTextBox: true });
+
+  // 10. RKT: kegiatan tahunan
+  banyak('RKT: Kegiatan Tahunan', 'RKT \u00b7 KEGIATAN', ['No', 'Indikator dan Akar Masalah', 'Kegiatan'],
+    d.grupRKT.map((g, n) => [{ t: n + 1, a: 'center' }, { t: [potongSlide(g.identifikasi, 90), potongSlide(g.akar, 120)] }, { t: g.list.map(x => `\u2022 ${potongSlide(x.kegiatan || x.implementasi, 230)} [${x.berbiaya === 'Ya' ? 'berbiaya' : 'tanpa biaya'}]`) }]), [0.62, 3.7, 8.01], 12, 'Belum ada kegiatan RKT');
+
+  // 12. RKT: rencana anggaran
+  const barisAng = d.anggaran.map((g, n) => [{ t: n + 1, a: 'center' }, potongSlide(g.kegiatan, 160), { t: g.bulan.length ? g.bulan.join(', ') : '-', a: 'center' },
+    { t: g.items.length ? g.items.map(a => `\u2022 ${potongSlide(a.uraian || a.kegiatan_arkas, 90)} (${fmt(Number(a.jumlah))} ${a.satuan || ''})`.replace(/\s+\)/, ')')) : ['Belum dirinci di menu ARKAS'] }, { t: g.items.length ? rp(g.total) : '-', a: 'right' }]);
+  const colAng = [0.62, 3.21, 1.23, 5.43, 1.84], pagesAng = halamanTabel(barisAng, colAng, 11, 5.1);
+  pagesAng.forEach((p, i) => {
+    const akhir = i === pagesAng.length - 1;
+    tabel(isi(pagesAng.length > 1 ? `RKT: Rencana Anggaran (${i + 1}/${pagesAng.length})` : 'RKT: Rencana Anggaran', 'RKT \u00b7 ANGGARAN'), ['No', 'Kegiatan', 'Bulan', 'Rincian Belanja', 'Total'],
+      [...(p.length ? p : kosongBaris(5, 'Belum ada kegiatan berbiaya')), ...(akhir ? [['', { t: 'JUMLAH', b: true }, '', '', { t: rp(d.total), a: 'right', b: true }].map(c => typeof c === 'object' ? { ...c, f: WS.muda } : { t: c, f: WS.muda })] : [])], colAng, 11);
+  });
+
+  // 14. RKT: jadwal kegiatan tahunan
+  const barisJadwal = d.anggaran.map(g => [{ t: potongSlide(g.kegiatan, 62), v: 'middle' }, ...BULAN.map(b => ({ t: '', f: g.bulan.includes(b) ? WS.biru : WS.putih }))]);
+  const colJadwal = [4.65, ...Array(12).fill(0.64)];
+  const pagesJadwal = []; for (let i = 0; i < Math.max(1, barisJadwal.length); i += 12) pagesJadwal.push(barisJadwal.slice(i, i + 12));
+  pagesJadwal.forEach((p, i) => {
+    const sl = isi(pagesJadwal.length > 1 ? `RKT: Jadwal Kegiatan Tahunan (${i + 1}/${pagesJadwal.length})` : 'RKT: Jadwal Kegiatan Tahunan', 'RKT \u00b7 JADWAL');
+    tabel(sl, ['Kegiatan', ...BLN3], p.length ? p : kosongBaris(13, 'Belum ada kegiatan berbiaya'), colJadwal, 10, 1.2, 0.38);
+    sl.addText(`Sumber dana: ${d.dana.length ? d.dana.join(', ') : 'BOSP'}. Kegiatan tanpa biaya berjalan sepanjang tahun sesuai kesepakatan sekolah.`, { x: 0.5, y: 6.55, w: 12.3, h: 0.35, fontFace: F, fontSize: 12, italic: true, color: WS.abu, margin: 0, valign: 'middle', isTextBox: true });
+  });
+
+  // 15. Pesan kunci dan tindak lanjut
+  const s15 = isi('Pesan Kunci dan Tindak Lanjut', 'PENUTUP');
+  const indPri = grup.map(([k]) => kodeNorm(k)).filter(Boolean);
+  const akarTop = [...new Set(d.pri.map(x => x.akar).filter(Boolean))].slice(0, 2).map(a => potongSlide(a.replace(/^\S+\s+/, ''), 60));
+  const pesan = [
+    indPri.length ? `Fokuskan perbaikan pada ${indPri.length} indikator prioritas: ${daftarKata(indPri)}.` : 'Gunakan Rapor Pendidikan sebagai dasar penentuan prioritas perbaikan.',
+    ...(akarTop.length ? [`Benahi akar masalah utama: ${daftarKata(akarTop.map(a => a.toLowerCase()))}.`] : []),
+    `Laksanakan ${d.rkt.length} kegiatan RKT; ${d.berbiaya} kegiatan berbiaya senilai ${rp(d.total)} dianggarkan melalui ARKAS.`];
+  const lanjut = [...d.lemahInd.slice(0, 3).map(i => `Menyusun langkah perbaikan untuk ${kecil(i.nama)} (${i.kode}) yang masih ${String(short(i.capaian)).toLowerCase()}.`),
+    `Memantau pelaksanaan RKT setiap semester dan mengevaluasi hasilnya pada Rapor Pendidikan ${th}.`];
+  const pt15 = Math.min(ukuranDaftar(pesan), ukuranDaftar(lanjut));
+  kartuDaftar(s15, 0.5, 'Pesan Kunci', WS.navy, pesan, pt15);
+  kartuDaftar(s15, 6.75, 'Tindak Lanjut', WS.hijau, lanjut, pt15);
+
+  // Simpan ulang tanpa entri folder di ZIP agar file bisa dibuka dan disunting bersama lewat OneDrive/SharePoint
+  const mentah = await pptx.write({ outputType: 'uint8array', compression: true }), MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  let blob;
+  try {
+    const Z = window.JSZip, z = await Z.loadAsync(mentah), bersih = new Z(), nama = [];
+    z.forEach((p, f) => { if (!f.dir) nama.push(p); });
+    for (const p of nama) bersih.file(p, await z.file(p).async('uint8array'), { createFolders: false });
+    blob = await bersih.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: MIME });
+  } catch { blob = new Blob([mentah], { type: MIME }); }
+  unduhBlob(blob, `Slide_RKT_${String(d.s.nama || 'sekolah').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '')}_${th}.pptx`);
+  toast('Slide RKT diunduh (.pptx). Buka di PowerPoint, Google Slides, atau WPS untuk menyesuaikan.');
+}
+
+
 /* ===== HALAMAN KHUSUS ADMIN ===== */
 const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
 const namaGugusId = id => daftarGugus.find(g => g.id === id)?.nama || '';
@@ -4404,7 +4622,7 @@ function render() {
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const tombol = ['tpmps','dpm'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
@@ -4480,6 +4698,7 @@ root.addEventListener('click', ev => {
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
   if (a === 'arkas-template' && isAdmin()) return run(templateKodeArkas, false);
+  if (a === 'slide') { b.disabled = true; return run(async () => { try { await buatSlideRKT(); } finally { b.disabled = false; } }, false); }
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(OPSI_WORD[page]?.()); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPemantau())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPemantau() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (a === 'saring-gugus' && isDinas()) { filter = id || ''; return render(); }
