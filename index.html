@@ -287,6 +287,29 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .qsek{max-width:440px}
 @media(max-width:760px){#sk .csek{width:100%}#sk .csl{left:0;right:0;width:auto}}
 
+/* SPMI: SK TPMPS dan Dokumen Penjaminan Mutu */
+#sk .spg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media(max-width:980px){#sk .spg{grid-template-columns:minmax(0,1fr)}}
+#sk .skdl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:13px}
+#sk .skdl dt{color:var(--mut);font-weight:600}#sk .skdl dd{margin:0}
+#sk td.aksi{white-space:nowrap}#sk td.aksi .btn{margin:2px}
+#sk .kpick[hidden]{display:none!important}
+#sk .dpmind{max-height:260px;overflow:auto}#sk .dpmind legend{font-size:12px;font-weight:600;padding:0 4px}
+:is(#sk,#pdoc) .pg table.lay{font-size:inherit;line-height:1.45;margin-bottom:4px}
+:is(#sk,#pdoc) .pg table.lay td{border:none;padding:0 4px 2px 0;background:none}
+:is(#sk,#pdoc) .pg table.lay td.j{text-align:justify}
+:is(#sk,#pdoc) .pg .kopsk{display:grid;grid-template-columns:24mm 1fr 24mm;align-items:center;border-bottom:3px double #000;padding-bottom:4px;margin-bottom:10px;text-align:center}
+:is(#sk,#pdoc) .pg .kopsk p{text-align:center;line-height:1.3}
+:is(#sk,#pdoc) .pg .kopsk .kp{font-weight:700;font-size:13pt}
+:is(#sk,#pdoc) .pg .kopsk .ks{font-weight:700;font-size:15pt}
+:is(#sk,#pdoc) .pg .kopsk .ka{font-style:italic;font-size:9pt}
+:is(#sk,#pdoc) .pg .kopsk .kl{display:grid;place-items:center}
+:is(#sk,#pdoc) .pg .kopsk img{max-width:22mm;max-height:22mm;object-fit:contain}
+:is(#sk,#pdoc) .pg .skj p{padding-bottom:2px;line-height:1.4}
+:is(#sk,#pdoc) .pg .cover.nob{border:none}
+:is(#sk,#pdoc) .pg p.no>span+span{min-width:0;flex:1}
+:is(#sk,#pdoc) .pg .siklus p{line-height:1.6}
+:is(#sk,#pdoc) .pg p.ind{padding-left:38px}
 /* Analisis rapor di formulir RKT */
 #sk .rkti{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(239,237,255,.9);border:1px solid #DCD7FF;font-size:12.5px;line-height:1.45;color:var(--ink)}
 #sk .rkti p{margin:0}#sk .rkti .turun{color:#C62F34;font-weight:600}#sk .rkti .naik{color:#178237;font-weight:600}
@@ -405,6 +428,8 @@ const rapikanBaris = r => {
 const potongan = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
 
 const I = {
+ sk:'M6 2h9l5 5v15H6zM14 2v6h6M9 14l2 2 4-4',
+ mutu:'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4',
  dash:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  school:'M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6',
  up:'M12 16V4M7 9l5-5 5 5M4 20h16',
@@ -430,7 +455,7 @@ const I = {
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
-const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['kuitansi','Kuitansi','kwt'],['pajak','Pajak BOS','pajak'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],
+const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['kuitansi','Kuitansi','kwt'],['pajak','Pajak BOS','pajak'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],['tpmps','SK TPMPS','sk'],['dpm','Dokumen Penjaminan Mutu','mutu'],
   ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
   ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
@@ -3105,12 +3130,12 @@ function paginate(root, sections) {
   return pages.length;
 }
 let jumlahHalaman = 0;
-async function renderDokumen() {
+async function renderDokumen(susun = susunDokumen) {
   const el = $('#pbd'); if (!el) return;
   try { await document.fonts.ready; } catch {}
   await Promise.all(validLogo(sekolah().logo) ? [new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = sekolah().logo; })] : []);
   el.style.zoom = 1;
-  jumlahHalaman = paginate(el, susunDokumen());
+  jumlahHalaman = paginate(el, susun());
   const lebar = el.parentElement.clientWidth - 24;
   el.style.zoom = Math.min(1, lebar / Math.max(...[...el.children].map(p => p.offsetWidth)));
   const info = $('#info'); if (info) info.textContent = `${jumlahHalaman} halaman siap cetak`;
@@ -3122,12 +3147,12 @@ function pageDokumen() {
   <div class="tools noprint">${act('print','Cetak / Simpan PDF','','')}${act('word','Simpan Word (.docx)','','alt')}${canEdit() ? `<label class="btn alt" for="fPlan" style="margin:0">Impor data perencanaan (.json)</label><input type="file" id="fPlan" accept=".json" style="display:none">` : ''}<small id="info">Menyusun halaman...</small></div>
   <div class="pbdwrap"><div id="pbd" class="pbd"></div></div></div>`;
 }
-function cetakDokumen() {
+function cetakDokumen(judul = '') {
   const el = $('#pbd'); if (!el?.children.length) return toast('Dokumen belum selesai disusun');
   document.getElementById('pdoc')?.remove();
   const box = document.createElement('div'); box.id = 'pdoc'; box.className = 'pbd'; box.innerHTML = el.innerHTML;
   document.body.appendChild(box); document.body.classList.add('printdoc');
-  const judulLama = document.title; document.title = `PBD ${sekolah().nama} ${ta(tahunRKT()).replace('/','-')}`;
+  const judulLama = document.title; document.title = judul || `PBD ${sekolah().nama} ${ta(tahunRKT()).replace('/','-')}`;
   window.addEventListener('afterprint', () => { box.remove(); document.body.classList.remove('printdoc'); document.title = judulLama; }, { once:true });
   window.print();
 }
@@ -3147,7 +3172,7 @@ function muatDocx() {
   })();
 }
 
-async function simpanWord() {
+async function simpanWord(o = {}) {
   const pbd = $('#pbd');
   if (!pbd?.children.length) return toast('Dokumen belum selesai disusun');
   toast('Menyiapkan file Word...');
@@ -3210,11 +3235,11 @@ async function simpanWord() {
     const out = [
       para(potongan(h1, { b: 1 }), { align: TENGAH, size: 40, before: mm(6), after: 240, line: 360 }),
       para(potongan(h2[0], { b: 1 }), { align: TENGAH, size: 26, after: mm(12) }),
-      logo ? new X.Paragraph({ alignment: TENGAH, spacing: { after: mm(12), line: 240, lineRule: X.LineRuleType.AUTO }, children: [keRun({ img: 1 })] }) : new X.Paragraph({ spacing: { after: mm(50) } })
+      logo ? new X.Paragraph({ alignment: TENGAH, spacing: { after: mm(12), line: 240, lineRule: X.LineRuleType.AUTO }, children: [keRun({ img: 1 })] }) : new X.Paragraph({ spacing: { after: mm(o.kosongSampul ?? 50) } })
     ];
     if (h2[1]) out.push(para(potongan(h2[1], { b: 1 }), { align: TENGAH, size: 26, after: 120 }));
     ps.forEach(p => out.push(para(potongan(p), { align: TENGAH, after: 60 })));
-    if (kaki) out.push(para(potongan(kaki, { b: 1 }), { align: TENGAH, before: mm(55), after: 0 }));
+    if (kaki) out.push(para(potongan(kaki, { b: 1 }), { align: TENGAH, before: mm(o.kakiSampul ?? 55), after: 0 }));
     return out;
   };
 
@@ -3223,6 +3248,26 @@ async function simpanWord() {
     borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa },
     rows: [new X.TableRow({ cantSplit: true, children: [...n.children].slice(0, 2).map(d => new X.TableCell({ borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa }, children: [para(potongan(d), { align: TENGAH, before: 200, after: 0 })] })) })]
   });
+
+  // Tabel tata letak tanpa garis (Menimbang, Mengingat, diktum, lampiran) dan kop surat sekolah
+  const tanpaGaris = { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa };
+  const tabelLetak = (n, lebar) => {
+    const w = String(n.dataset.w || '').split(',').map(Number).filter(x => x > 0), jumlah = w.reduce((a, b) => a + b, 0) || 1;
+    const lebarKolom = w.map(x => Math.round(lebar * x / jumlah));
+    return [new X.Table({ width: { size: lebar, type: X.WidthType.DXA }, columnWidths: lebarKolom, layout: X.TableLayoutType.FIXED, borders: tanpaGaris,
+      rows: [...n.querySelectorAll('tr')].map(tr => new X.TableRow({ cantSplit: true, children: [...tr.children].map(td => new X.TableCell({
+        borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa }, columnSpan: td.colSpan > 1 ? td.colSpan : undefined, margins: { top: 0, bottom: 0, left: 40, right: 40 },
+        children: [para(potongan(td), { align: td.classList.contains('j') ? RATA : td.classList.contains('c') ? TENGAH : KIRI, after: 60 })] })) })) }), pemisah(0)];
+  };
+  const kopWord = (n, lebar) => {
+    const ukuran = { kp: 26, ks: 30, ka: 18 }, kiri = mm(24), tengah = lebar - kiri * 2;
+    const teksKop = [...n.querySelectorAll('.kt p')].map(p => para(potongan(p, p.classList.contains('ka') ? { i: 1 } : { b: 1 }), { align: TENGAH, size: ukuran[p.className] || 24, after: 0, line: 260 }));
+    const gambar = logo ? [new X.Paragraph({ alignment: TENGAH, children: [new X.ImageRun({ type: 'png', data: logo.data, transformation: { width: Math.round(logo.w * 0.5), height: Math.round(logo.h * 0.5) } })] })] : [new X.Paragraph('')];
+    const sel = (isi, w) => new X.TableCell({ borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa }, width: { size: w, type: X.WidthType.DXA }, verticalAlign: X.VerticalAlign.CENTER, children: isi });
+    return [new X.Table({ width: { size: lebar, type: X.WidthType.DXA }, columnWidths: [kiri, tengah, kiri], layout: X.TableLayoutType.FIXED, borders: tanpaGaris,
+      rows: [new X.TableRow({ children: [sel(gambar, kiri), sel(teksKop.length ? teksKop : [new X.Paragraph('')], tengah), sel([new X.Paragraph('')], kiri)] })] }),
+      new X.Paragraph({ border: { bottom: { style: X.BorderStyle.DOUBLE, size: 6, color: '000000', space: 1 } }, spacing: { before: 0, after: 200 }, children: [] })];
+  };
 
   // Elemen HTML blok -> paragraf/tabel Word
   const elemen = (n, ctx, warisan = {}) => {
@@ -3243,10 +3288,13 @@ async function simpanWord() {
       if (cls.contains('n')) return [para(potongan(n, { b: 1 }), { align: KIRI, keepNext: true })];
       if (cls.contains('visi')) return [para(potongan(n, { b: 1 }), { align: TENGAH, indent: { left: 400, right: 400 } })];
       if (cls.contains('ket')) return [para(potongan(n, { i: 1 }), { size: 17, align: KIRI })];
-      if (warisan.kanan) return [para(potongan(n), { align: KIRI, indent: { left: Math.round(ctx.lebar * 0.55) }, after: 0 })];
+      if (cls.contains('ind')) return [para(potongan(n), { indent: { left: 567 } })];
+      if (warisan.kanan) return [para(potongan(n), { align: KIRI, indent: { left: Math.round(ctx.lebar * 0.55) }, after: 0, keepLines: true })];
       return [para(potongan(n), { align: cls.contains('c') || warisan.align === 'c' ? TENGAH : RATA, after: warisan.align === 'c' ? 120 : 90 })];
     }
+    if (tag === 'TABLE' && cls.contains('lay')) return tabelLetak(n, ctx.lebar);
     if (tag === 'DIV') {
+      if (cls.contains('kopsk')) return kopWord(n, ctx.lebar);
       if (cls.contains('cover')) return sampul(n);
       if (cls.contains('ttd')) return [tabelTtd(n, ctx.lebar), pemisah(0)];
       if (n.id === 'toc') return [daftarIsi()];
@@ -3292,8 +3340,8 @@ async function simpanWord() {
   const kakiKosong = new X.Footer({ children: [new X.Paragraph('')] });
   const garisSampul = { style: X.BorderStyle.DOUBLE, size: 18, color: '000000', space: 31 };
 
-  const sections = susunDokumen().map((sec, idx) => {
-    const lanskap = !!sec.land, lebar = lanskap ? LEBAR_LANSKAP : LEBAR_POTRET, sampulBagian = idx === 0;
+  const sections = (o.susun || susunDokumen)().map((sec, idx) => {
+    const lanskap = !!sec.land, lebar = lanskap ? LEBAR_LANSKAP : LEBAR_POTRET, sampulBagian = idx === 0 && !o.tanpaSampul;
     const anak = sec.blocks.flatMap(b => b.table ? tabelData(b.table, lebar) : blokHTML(b.h, { lebar, toc: !!b.toc }));
     return {
       properties: {
@@ -3305,7 +3353,7 @@ async function simpanWord() {
           pageNumbers: sampulBagian ? { start: 1, formatType: X.NumberFormat.LOWER_ROMAN }
             : sec.restart ? { start: 1, formatType: X.NumberFormat.DECIMAL }
             : { formatType: sec.roman ? X.NumberFormat.LOWER_ROMAN : X.NumberFormat.DECIMAL },
-          ...(sampulBagian ? { borders: { pageBorders: { display: X.PageBorderDisplay.ALL_PAGES, offsetFrom: X.PageBorderOffsetFrom.TEXT },
+          ...(sampulBagian && !o.tanpaBingkai ? { borders: { pageBorders: { display: X.PageBorderDisplay.ALL_PAGES, offsetFrom: X.PageBorderOffsetFrom.TEXT },
             pageBorderTop: garisSampul, pageBorderBottom: garisSampul, pageBorderLeft: garisSampul, pageBorderRight: garisSampul } } : {})
         }
       },
@@ -3315,7 +3363,7 @@ async function simpanWord() {
   });
 
   const doc = new X.Document({
-    creator: 'SIPBD', title: `Dokumen PBD ${s.nama || ''} ${periode()}`, description: 'Dokumen Perencanaan Berbasis Data Rapor Pendidikan',
+    creator: 'SIPBD', title: o.judul || `Dokumen PBD ${s.nama || ''} ${periode()}`, description: 'Dokumen Perencanaan Berbasis Data Rapor Pendidikan',
     styles: {
       default: { document: { run: { font: FONT, size: 23 }, paragraph: { spacing: { line: 348 } } } },
       paragraphStyles: [
@@ -3330,10 +3378,445 @@ async function simpanWord() {
   const blob = await X.Packer.toBlob(doc);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Dokumen_PBD_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${ta(tahunRKT()).replace('/', '-')}.docx`;
+  a.download = o.file || `Dokumen_PBD_${String(s.npsn || 'sekolah').replace(/\W/g, '')}_${ta(tahunRKT()).replace('/', '-')}.docx`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  toast('File Word diunduh. Di Word, klik kanan Daftar Isi lalu pilih Update Field untuk menyesuaikan nomor halaman.');
+  toast(o.pesan || 'File Word diunduh. Di Word, klik kanan Daftar Isi lalu pilih Update Field untuk menyesuaikan nomor halaman.');
 }
+
+
+/* ===== SPMI: SK TPMPS DAN DOKUMEN PENJAMINAN MUTU =====
+   Susunan tim, isian SK, dan pengaturan dokumen disimpan di profil sekolah (sekolah.dok.spmi, per tahun RKT)
+   sehingga ikut tercadangkan tanpa tabel baru. Semua angka mutu diambil dari Rapor Pendidikan yang diunggah. */
+const KEDUDUKAN_TIM = ['Pengarah', 'Penanggung jawab', 'Ketua', 'Sekretaris', 'Anggota'];
+const JABATAN_TIM = ['Pengawas Sekolah', 'Kepala Sekolah', 'Guru', 'Ketua Komite', 'Pengurus Komite', 'Tenaga Kependidikan', 'Operator Sekolah'];
+const URUTAN_DIKTUM = ['PERTAMA', 'KEDUA', 'KETIGA', 'KEEMPAT', 'KELIMA', 'KEENAM', 'KETUJUH', 'KEDELAPAN', 'KESEMBILAN', 'KESEPULUH', 'KESEBELAS', 'KEDUA BELAS'];
+const SK_BAWAAN = {
+  menimbang: [
+    'bahwa untuk memastikan seluruh proses penyelenggaraan pendidikan telah sesuai dengan standar mutu dan aturan yang telah ditetapkan;',
+    'bahwa untuk dapat melakukan penjaminan mutu pendidikan dengan baik diperlukan adanya Sistem Penjaminan Mutu di {sekolah};',
+    'bahwa untuk maksud pada huruf b tersebut di atas, perlu ditetapkan Tim Penjaminan Mutu Pendidikan Sekolah {sekolah} Tahun Pelajaran {tp};',
+    'bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf b dan huruf c di atas perlu ditetapkan dengan Surat Keputusan Kepala Sekolah;'
+  ].join('\n'),
+  mengingat: [
+    'Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;',
+    'Peraturan Pemerintah Nomor 17 Tahun 2010 tentang Pengelolaan dan Penyelenggaraan Pendidikan;',
+    'Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan;',
+    'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 9 Tahun 2022 tentang Evaluasi Sistem Pendidikan oleh Pemerintah Pusat dan Pemerintah Daerah terhadap Pendidikan Anak Usia Dini, Pendidikan Dasar, dan Pendidikan Menengah;',
+    'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 21 Tahun 2026 tentang Sistem Penjaminan Mutu Pendidikan;'
+  ].join('\n'),
+  diktum: [
+    'Membentuk Tim Penjaminan Mutu Pendidikan Sekolah (TPMPS) {sekolah} Tahun Pelajaran {tp};',
+    'Nama-nama yang tercantum dalam Lampiran I keputusan ini ditetapkan sebagai Tim Penjaminan Mutu Pendidikan Sekolah (TPMPS) {sekolah};',
+    'Tim Penjaminan Mutu Pendidikan Sekolah dimaksud melaksanakan tugas-tugas sebagaimana tertuang pada Lampiran II keputusan ini;',
+    'Dalam melaksanakan tugasnya, Tim Penjaminan Mutu Pendidikan Sekolah bertanggung jawab kepada Kepala {sekolah};',
+    'Segala biaya yang timbul akibat pelaksanaan keputusan ini dibebankan pada Rencana Kegiatan dan Anggaran Sekolah (RKAS) Tahun {tahun};',
+    'Keputusan ini mulai berlaku sejak tanggal ditetapkan dengan ketentuan apabila di kemudian hari ternyata terdapat kekeliruan di dalam penetapannya akan diadakan perubahan dan perbaikan sebagaimana mestinya.'
+  ].join('\n'),
+  tembusan: [
+    'Kepala {dinas} di {tempat};',
+    'Pengawas Satuan Pendidikan di {tempat};',
+    'Yang bersangkutan untuk diketahui dan dilaksanakan sebagaimana mestinya;',
+    'Arsip.'
+  ].join('\n'),
+  tugas: [
+    'Mengoordinasikan pelaksanaan penjaminan mutu di tingkat satuan pendidikan.',
+    'Melakukan pembinaan, pembimbingan, pendampingan, dan supervisi terhadap pelaku pendidikan di satuan pendidikan dalam melaksanakan penjaminan mutu.',
+    'Melaksanakan pemetaan mutu di satuan pendidikan berdasarkan Rapor Pendidikan dan data sekolah lainnya.',
+    'Melakukan pemantauan dan evaluasi proses pelaksanaan pemenuhan mutu yang telah dilakukan.',
+    'Memberikan rekomendasi strategi pemenuhan mutu berdasarkan hasil pemetaan mutu satuan pendidikan.',
+    'Menyusun dan memutakhirkan Dokumen Penjaminan Mutu Sekolah bersama kepala sekolah.'
+  ].join('\n')
+};
+const LABEL_SK = { menimbang: 'Menimbang', mengingat: 'Mengingat', diktum: 'Memutuskan (diktum)', tembusan: 'Tembusan', tugas: 'Uraian tugas tim (Lampiran II)' };
+const hariIni = () => new Date().toLocaleDateString('sv-SE');
+const spmiSemua = () => { const x = dok().spmi; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
+function spmiData() {
+  const th = String(tahunRKT()), semua = spmiSemua(), x = semua[th];
+  if (x) return { sk: { ...(x.sk || {}) }, tim: [...(x.tim || [])], dpm: { ...(x.dpm || {}) }, ada: true, dari: '' };
+  const lalu = Object.keys(semua).filter(k => k < th).sort().pop();
+  return { sk: {}, tim: lalu ? [...(semua[lalu].tim || [])] : [], dpm: {}, ada: false, dari: lalu || '' };
+}
+async function simpanSPMI(ubah) {
+  const th = String(tahunRKT()), kini = spmiData();
+  const isi = { sk: ubah.sk ?? kini.sk, tim: ubah.tim ?? kini.tim, dpm: ubah.dpm ?? kini.dpm };
+  await save('sekolah', [{ ...sekolah(), dok: { ...dok(), spmi: { ...spmiSemua(), [th]: isi } } }]);
+}
+const tempatBawaan = () => pv('tempat') || tanpaAwalanKab(pv('kabupaten')) || '';
+function nilaiSK(sk = {}) {
+  const tanggal = sk.tanggal || hariIni();
+  return { sekolah: sekolah().nama || 'sekolah', tp: sk.tp || ta(tahunRKT()), tahun: tanggal.slice(0, 4), tanggal,
+    dinas: pv('dinas') || 'Dinas Pendidikan', tempat: sk.tempat || tempatBawaan() || '....................' };
+}
+const gantiSK = (t, v) => String(t || '').replace(/\{(sekolah|tp|tahun|dinas|tempat)\}/g, (m, k) => v[k] ?? m);
+const teksSK = (sk, k) => String(sk[k] || '').trim() ? sk[k] : SK_BAWAAN[k];
+const butirSK = (sk, k, v) => baris(gantiSK(teksSK(sk, k), v)).map(x => x.replace(/^(\(?[a-z]\)|[a-z]\.|\d+[.)])\s+/i, ''));
+const urutTim = tim => tim.map((t, i) => [t, i]).sort((a, b) => KEDUDUKAN_TIM.indexOf(a[0].kedudukan) - KEDUDUKAN_TIM.indexOf(b[0].kedudukan) || (a[0].urut ?? a[1]) - (b[0].urut ?? b[1])).map(x => x[0]);
+const ketuaTim = () => urutTim(spmiData().tim).find(t => t.kedudukan === 'Ketua');
+function kurangUnsur(tim) {
+  const j = tim.map(t => `${t.jabatan} ${t.kedudukan}`.toLowerCase());
+  return [['pimpinan satuan pendidikan (kepala sekolah)', /kepala sekolah/], ['pendidik (guru)', /guru/], ['komite sekolah', /komite/]].filter(([, r]) => !j.some(x => r.test(x))).map(([n]) => n);
+}
+const daftarKata = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' dan ' + l[l.length - 1];
+const alamatSekolah = () => [sekolah().alamat, pv('desa'), pv('kecamatan') ? 'Kec. ' + String(pv('kecamatan')).replace(/^kec(amatan)?\.?\s*/i, '') : '', pv('kabupaten'), pv('kode_pos')].filter(Boolean).join(', ');
+const pemdaTeks = () => { const p = String(pv('pemda') || '').trim(); return p ? (/^pemerintah/i.test(p) ? p : 'Pemerintah ' + p) : 'Pemerintah Daerah'; };
+
+/* ----- Blok dokumen bersama (dipakai paginate, cetak, dan Word) ----- */
+const selDok = c => typeof c === 'object' && c !== null ? c : { v: c };
+const tataLetak = (w, rows) => H(`<table class="lay" data-w="${w.join(',')}"><colgroup>${w.map(x => `<col style="width:${x}%">`).join('')}</colgroup>${rows.map(r => `<tr>${r.map(selDok).map(c => `<td${c.cls ? ` class="${c.cls}"` : ''}${c.span ? ` colspan="${c.span}"` : ''}>${c.v}</td>`).join('')}</tr>`).join('')}</table>`);
+const tabelDok = (head, rows, cols, cls = '') => ({ table: { head: `<tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>`, rows, cols, cls } });
+const pDok = (t, cls = '') => H(`<p${cls ? ` class="${cls}"` : ''}>${t}</p>`);
+const nomorDok = (list, huruf = false) => list.map((t, i) => H(`<p class="no"><span>${huruf ? String.fromCharCode(97 + i) : i + 1}.</span>${t}</p>`));
+const ttdKanan = isi => H(`<div class="kanan"><p>${isi}</p></div>`);
+const namaTtd = (nama, nip) => `<b><u>${kosong(nama)}</u></b>${nip !== undefined ? '<br>NIP. ' + (esc(nip) || '........................') : ''}`;
+const kopSekolah = () => H(`<div class="kopsk"><div class="kl">${logoImg()}</div><div class="kt"><p class="kp">${esc(pemdaTeks()).toUpperCase()}</p><p class="kp">${esc(pv('dinas') || 'Dinas Pendidikan').toUpperCase()}</p><p class="ks">${esc(sekolah().nama || '........................').toUpperCase()}</p><p class="ka">${alamatSekolah() ? 'Alamat: ' + esc(alamatSekolah()) : ''}${pv('telepon') ? ' Telp. ' + esc(pv('telepon')) : ''}${pv('email') ? ' Email: ' + esc(pv('email')) : ''}</p></div><div class="kl"></div></div>`);
+
+/* ----- SK TPMPS ----- */
+function susunSK() {
+  const s = sekolah(), { sk, tim } = spmiData(), v = nilaiSK(sk), nama = esc(s.nama || '........................'), NAMA = nama.toUpperCase();
+  const nomorTeks = sk.nomor ? esc(sk.nomor) : `.........../........./${v.tahun}`;
+  const sec = [], add = (blocks, o = {}) => sec.push({ blocks, nonum: true, ...o });
+  const W4 = [16, 3, 5, 76], W3 = [16, 3, 81];
+  const bagian = (label, list, huruf) => list.map((t, i) => tataLetak(W4, [[i ? '' : label, i ? '' : ':', `${huruf ? String.fromCharCode(97 + i) : i + 1}.`, { v: esc(t), cls: 'j' }]]));
+  const kepala = `Kepala ${nama}<br><br><br><br><br>${namaTtd(s.kepala, s.nip_kepala)}`;
+  add([kopSekolah(),
+    H(`<div class="c skj"><p><b><u>SURAT KEPUTUSAN</u></b></p><p><b>KEPALA ${NAMA}</b></p><p><b>NOMOR : ${nomorTeks}</b></p><p><b>TENTANG</b></p><p><b>PEMBENTUKAN TIM PENJAMINAN MUTU PENDIDIKAN SEKOLAH (TPMPS)<br>TAHUN PELAJARAN ${esc(v.tp)}</b></p></div>`),
+    pDok(`<b>KEPALA ${NAMA},</b>`),
+    ...bagian('Menimbang', butirSK(sk, 'menimbang', v), true),
+    ...bagian('Mengingat', butirSK(sk, 'mengingat', v), false),
+    H('<p class="c"><b>MEMUTUSKAN :</b></p>', true),
+    tataLetak(W3, [['Menetapkan', ':', '']]),
+    ...butirSK(sk, 'diktum', v).map((t, i) => tataLetak(W3, [[URUTAN_DIKTUM[i] || `KE-${i + 1}`, ':', { v: esc(t), cls: 'j' }]])),
+    ttdKanan(`Ditetapkan di : ${esc(v.tempat)}<br>Pada tanggal : ${esc(tgl(v.tanggal))}<br><br>${kepala}`),
+    H('<p><b><u>Tembusan</u> :</b></p>', true), ...nomorDok(butirSK(sk, 'tembusan', v).map(esc))]);
+  const lampiran = (no, tentang) => tataLetak([38, 17, 3, 42], [['', `Lampiran ${no}`, ':', `Keputusan Kepala ${nama}`], ['', 'Nomor', ':', nomorTeks], ['', 'Tanggal', ':', esc(tgl(v.tanggal))], ['', 'Tentang', ':', tentang]]);
+  const barisTim = urutTim(tim).map((t, n) => [C(`${n + 1}.`, { c: 1 }), C(`${esc(t.nama)}${t.nip ? '<br>NIP. ' + esc(t.nip) : ''}`), e(t.pangkat || '-'), e(t.jabatan || '-'), e(t.kedudukan || '-')]);
+  add([lampiran('I', 'Pembentukan Tim Penjaminan Mutu Pendidikan Sekolah (TPMPS)'),
+    H(`<div class="c"><p><br><b>DAFTAR NAMA TIM PENJAMINAN MUTU PENDIDIKAN SEKOLAH (TPMPS)<br>${NAMA}<br>TAHUN PELAJARAN ${esc(v.tp)}</b></p></div>`, true),
+    tabelDok(['No', 'Nama / NIP', 'Pangkat / Gol. Ruang', 'Jabatan Organik', 'Kedudukan dalam Tim'], barisTim, [7, 33, 20, 20, 20], 'besar'),
+    ttdKanan(kepala)]);
+  add([lampiran('II', 'Uraian Tugas Tim Penjaminan Mutu Pendidikan Sekolah (TPMPS)'),
+    H(`<div class="c"><p><br><b>URAIAN TUGAS TIM PENJAMINAN MUTU PENDIDIKAN SEKOLAH (TPMPS)<br>${NAMA}</b></p></div>`, true),
+    ...nomorDok(butirSK(sk, 'tugas', v).map(esc)),
+    ttdKanan(kepala)]);
+  return sec;
+}
+
+/* ----- Pemetaan mutu dari rapor ----- */
+const DEF_IND = [
+  [/literasi/i, 'menggambarkan kemampuan murid dalam memahami, menggunakan, mengevaluasi, dan merefleksikan berbagai jenis teks.'],
+  [/numerasi/i, 'menggambarkan kemampuan murid dalam menggunakan konsep, prosedur, fakta, dan alat matematika untuk menyelesaikan permasalahan dalam berbagai konteks kehidupan.'],
+  [/karakter/i, 'menggambarkan perkembangan karakter murid yang mendukung kehidupan sebagai pribadi, pembelajar, dan anggota masyarakat.'],
+  [/kualitas pembelajaran/i, 'menggambarkan kualitas proses pembelajaran yang dialami murid di satuan pendidikan.'],
+  [/refleksi/i, 'menggambarkan kebiasaan guru merefleksikan dan memperbaiki praktik pembelajarannya.'],
+  [/kepemimpinan/i, 'menggambarkan peran kepala sekolah dalam memimpin peningkatan kualitas pembelajaran.'],
+  [/keamanan/i, 'menggambarkan kondisi lingkungan sekolah yang memberikan rasa aman secara fisik maupun psikologis bagi murid dan warga sekolah.'],
+  [/kebinekaan|kebhinekaan/i, 'menggambarkan kondisi sekolah dalam membangun sikap toleransi, kesetaraan, penghargaan terhadap keberagaman, serta komitmen terhadap kehidupan bersama dalam keberagaman.'],
+  [/inklusi/i, 'menggambarkan sikap dan dukungan warga sekolah terhadap murid dengan beragam kebutuhan belajar.'],
+  [/gender/i, 'menggambarkan sikap dan praktik warga sekolah dalam memberikan kesempatan yang setara bagi murid laki-laki dan perempuan.'],
+  [/partisipasi/i, 'menggambarkan keterlibatan orang tua/wali dan warga dalam mendukung pembelajaran dan kegiatan sekolah.'],
+  [/bencana|perubahan iklim/i, 'menggambarkan kesiapan sekolah dalam mencegah, menghadapi, dan memulihkan diri dari bencana serta menyikapi perubahan iklim.'],
+  [/fasilitas|sarana/i, 'menggambarkan ketersediaan dan kondisi sarana prasarana yang mendukung layanan pendidikan.']
+];
+const defInd = i => { const d = DEF_IND.find(([r]) => r.test(i.nama)); return `Indikator ${i.nama} ${d ? d[1] : 'merupakan salah satu indikator Rapor Pendidikan yang digunakan untuk memetakan mutu layanan satuan pendidikan.'}`; };
+function ranahMutu(i) {
+  const n = String(i.nama).toLowerCase(), r = (bukti, evaluasi, metode, pj, guru = true) => ({ bukti, evaluasi, metode, pj, guru });
+  if (/literasi|numerasi/.test(n)) return r('Modul ajar, LKPD, bahan bacaan atau soal kontekstual, hasil pekerjaan murid, portofolio, dokumentasi kegiatan, dan jurnal refleksi guru', 'Analisis hasil asesmen, observasi pembelajaran, telaah perangkat ajar, analisis hasil pekerjaan murid, serta refleksi guru', 'Observasi, telaah perangkat, analisis hasil pekerjaan murid', 'Kepala Sekolah dan TPMPS');
+  if (/karakter/.test(n)) return r('Modul ajar, lembar aktivitas, hasil projek atau karya murid, rubrik penilaian, jurnal refleksi, dokumentasi kegiatan, dan portofolio murid', 'Observasi perilaku murid, penilaian projek, telaah portofolio, jurnal refleksi, serta refleksi guru terhadap perkembangan karakter murid', 'Observasi, jurnal, asesmen sikap, portofolio', 'Kepala Sekolah, Guru, dan TPMPS');
+  if (/pembelajaran|refleksi|kepemimpinan/.test(n)) return r('Instrumen supervisi, perangkat pembelajaran, catatan observasi kelas, jurnal refleksi guru, dan dokumentasi komunitas belajar', 'Observasi pembelajaran, supervisi akademik, telaah perangkat pembelajaran, refleksi guru, dan umpan balik murid', 'Observasi kelas, supervisi, telaah perangkat', 'Kepala Sekolah dan TPMPS');
+  if (/keamanan|kebinekaan|kebhinekaan|inklusi|gender/.test(n)) return r('Catatan monitoring, kebijakan sekolah, daftar hadir sosialisasi, dokumentasi kegiatan, dan laporan pelaksanaan program', 'Observasi lingkungan sekolah, pemantauan kejadian, wawancara warga sekolah, telaah pelaksanaan kebijakan, serta analisis Rapor Pendidikan berikutnya', 'Observasi, wawancara, telaah dokumen, pencatatan kejadian', 'Kepala Sekolah, Guru, dan TPMPS');
+  if (/partisipasi|orang tua|komite/.test(n)) return r('Daftar hadir pertemuan orang tua/wali, notulen komite, dokumentasi kegiatan, dan catatan komunikasi dengan orang tua/wali', 'Analisis kehadiran dan keterlibatan orang tua/wali, umpan balik komite, serta refleksi bersama warga sekolah', 'Daftar hadir, angket, wawancara', 'Kepala Sekolah, Komite Sekolah, dan TPMPS', false);
+  if (/fasilitas|sarana|prasarana|sanitasi/.test(n)) return r('Data inventaris, foto kondisi sarana, laporan pemeliharaan, dan bukti belanja', 'Pemeriksaan kondisi sarana prasarana, telaah inventaris, dan umpan balik warga sekolah', 'Pemeriksaan fisik, telaah inventaris', 'Kepala Sekolah dan pengelola sarana prasarana', false);
+  if (/bencana|iklim/.test(n)) return r('Dokumen rencana kesiapsiagaan, peta jalur evakuasi, dokumentasi simulasi, dan daftar hadir kegiatan', 'Evaluasi pelaksanaan simulasi, telaah kelengkapan sarana kesiapsiagaan, dan refleksi warga sekolah', 'Observasi simulasi, telaah dokumen', 'Kepala Sekolah dan Tim SPAB', false);
+  return r('Dokumentasi kegiatan, daftar hadir, laporan pelaksanaan, dan hasil refleksi', 'Observasi, telaah dokumen, dan refleksi warga sekolah', 'Observasi, telaah dokumen', 'Kepala Sekolah dan TPMPS', false);
+}
+const ubahTeks = d => d == null ? '-' : d > 0 ? `Naik ${angka2(d)}` : d < 0 ? `Turun ${angka2(-d)}` : 'Tetap';
+function petaIndikator(i) {
+  const d = selisihInd(i), t = tone(i.capaian), skor = x => num(x.skor) ?? 0;
+  const subs = inds().filter(x => x.kode.startsWith(i.kode + '.') && x.kode.split('.').length === 3).sort(urutKode).map(x => ({ x, d: selisihInd(x), t: tone(x.capaian) }));
+  const perhatian = subs.filter(s => s.t === 'bad' || s.t === 'mid' || (s.d != null && s.d <= -3)).sort((a, b) => (a.d ?? 0) - (b.d ?? 0) || skor(a.x) - skor(b.x)).slice(0, 3);
+  const kuat = subs.filter(s => s.t === 'ok' && (s.d == null || s.d >= 0)).sort((a, b) => skor(b.x) - skor(a.x)).slice(0, 2);
+  const status = t === 'bad' ? 'Perlu diperbaiki' : t === 'mid' ? 'Perlu diperkuat'
+    : t === 'ok' ? (d == null || d >= 0 ? 'Dipertahankan & dikembangkan' : d > -3 ? 'Dipertahankan & diperkuat' : 'Perlu diperkuat')
+    : d != null && d < 0 ? 'Perlu diperkuat' : 'Dipantau';
+  const reksI = reks().filter(r => kodeNorm(r.identifikasi) === i.kode), rktI = rkts().filter(r => kodeNorm(r.identifikasi) === i.kode);
+  const kekuatan = status.startsWith('Dipertahankan');
+  const fokusNama = perhatian.map(s => kecil(s.x.nama));
+  const arah = kekuatan && !perhatian.length ? `Mempertahankan capaian ${kecil(i.nama)} dan mengembangkannya secara berkelanjutan.`
+    : kekuatan ? `Mempertahankan capaian ${kecil(i.nama)} dan memperkuat ${daftarKata(fokusNama)}.`
+    : `Memperkuat ${fokusNama.length ? daftarKata(fokusNama) : kecil(i.nama)}.`;
+  const lalu = num(i.skor_lalu) ?? (d != null && num(i.skor) != null ? num(i.skor) - d : null), thn = Number(rapor()?.tahun) || tahunRKT() - 1;
+  const fokusTeks = fokusNama.length ? `, terutama pada ${daftarKata(fokusNama)}` : '';
+  const target = t === 'ok' ? (d != null && d < 0 && lalu != null ? `Mempertahankan kategori Baik dan mengembalikan skor ${i.kode} minimal ke ${angka2(lalu)} (skor ${thn - 1})${fokusTeks}.` : `Mempertahankan kategori Baik (skor ${i.skor})${fokusNama.length ? ' dan meningkatkan ' + daftarKata(fokusNama) : ' dan mengembangkan capaian secara berkelanjutan'}.`)
+    : t === 'mid' ? `Meningkatkan skor ${i.kode} dari ${i.skor} menuju kategori Baik${fokusTeks}.`
+    : t === 'bad' ? `Meningkatkan skor ${i.kode} dari ${i.skor} sekurang-kurangnya ke kategori Sedang${fokusTeks}.`
+    : `Meningkatkan capaian ${kecil(i.nama)}${fokusTeks}.`;
+  const program = `${kekuatan && !perhatian.length ? 'Pengembangan' : 'Penguatan'} ${i.nama}`;
+  return { i, d, t, subs, perhatian, kuat, status, reksI, rktI, arah, target, program, fokusNama, kekuatan, lalu, ranah: ranahMutu(i) };
+}
+function indikatorSPMI() {
+  const pilih = spmiData().dpm.indikator, L = level1().filter(i => num(i.skor) != null || short(i.capaian));
+  if (Array.isArray(pilih) && pilih.length) return L.filter(i => pilih.includes(i.kode)).sort(urutKode);
+  const k = new Set([...reks().filter(r => r.prioritas).map(r => kodeNorm(r.identifikasi)), ...rkts().map(r => kodeNorm(r.identifikasi))]);
+  let out = L.filter(i => k.has(i.kode));
+  if (!out.length) out = L.filter(i => tone(i.capaian) !== 'ok' || (selisihInd(i) ?? 0) < 0);
+  return out.sort(urutKode);
+}
+
+/* ----- Dokumen Penjaminan Mutu ----- */
+function susunDPM() {
+  const s = sekolah(), { dpm } = spmiData(), nama = esc(s.nama || '........................'), NAMA = nama.toUpperCase();
+  const thn = rapor()?.tahun || '....', TP = esc(ta(tahunRKT())), tanggal = dpm.tanggal || hariIni(), tempat = esc(dpm.tempat || tempatBawaan() || '....................');
+  const P = petaIndikator, peta = indikatorSPMI().map(P), daftarInd = daftarKata(peta.map(p => esc(`${p.i.kode} ${p.i.nama}`)));
+  const ketua = ketuaTim(), sec = [], add = (blocks, o = {}) => sec.push({ blocks, ...o });
+  const judul = t => H(`<h2>${t}</h2>`, true), sub = t => H(`<h3>${t}</h3>`, true), sub4 = t => H(`<h4>${t}</h4>`, true);
+  const li = list => list.map(t => pDok(t, 'li'));
+  const kec = String(pv('kecamatan') || '').replace(/^kec(amatan)?\.?\s*/i, ''), kab = tanpaAwalanKab(pv('kabupaten'));
+  const kondisi = p => `${esc(short(p.i.capaian) || '-')} (${esc(p.i.skor)})`;
+
+  add([H(`<div class="cover nob"><h1>DOKUMEN PENJAMINAN MUTU SEKOLAH</h1><h2>PERENCANAAN BERBASIS DATA (PBD)<br>PEMETAAN MUTU \u2022 PERENCANAAN \u2022 PERBAIKAN MUTU<br>\u2022 MONITORING DAN EVALUASI \u2022 TINDAK LANJUT</h2><div class="clogo">${logoImg()}</div><h2>NPSN ${esc(s.npsn || '....................')}<br>${NAMA}</h2><div class="cfoot">KECAMATAN ${esc(kec || '....................').toUpperCase()} KABUPATEN ${esc(kab || '....................').toUpperCase()}<br>PROVINSI ${esc(pv('provinsi') || '....................').toUpperCase()}<br>TAHUN ${esc(tanggal.slice(0, 4))}</div></div>`)], { nonum: true });
+
+  add([judul('LEMBAR PENGESAHAN<br>DOKUMEN PENJAMINAN MUTU SEKOLAH'),
+    pDok(`Dokumen Penjaminan Mutu Sekolah ini disusun sebagai pedoman dalam pelaksanaan Sistem Penjaminan Mutu Internal (SPMI) di ${nama}. Dokumen ini disusun berdasarkan hasil pemetaan mutu, data Rapor Pendidikan Tahun ${thn} dan Perencanaan Berbasis Data (PBD), hasil refleksi satuan pendidikan, serta rencana perbaikan mutu yang akan dilaksanakan secara berkelanjutan.`),
+    pDok(`Dokumen ini menjadi acuan bagi seluruh warga sekolah dalam melaksanakan, memantau, mengevaluasi, dan menindaklanjuti upaya peningkatan mutu pendidikan di ${nama}. Dengan demikian, Dokumen Penjaminan Mutu Sekolah ini disahkan untuk digunakan sebagai pedoman pelaksanaan penjaminan mutu internal di ${nama} Tahun Pelajaran ${TP}.`),
+    H(`<div class="c"><p><br>Ditetapkan di : ${tempat}<br>Tanggal : ${esc(tgl(tanggal))}</p></div>`),
+    H(`<div class="ttd"><div>Ketua Tim Penjaminan Mutu Pendidikan<br>${nama}<br><br><br><br><br>${namaTtd(ketua?.nama, ketua ? ketua.nip : undefined)}</div><div>Mengetahui,<br>Kepala ${nama}<br><br><br><br><br>${namaTtd(s.kepala, s.nip_kepala)}</div></div>`)], { roman: true });
+
+  // BAB I
+  const urutKuat = [...peta].filter(p => p.kekuatan).sort((a, b) => (num(b.i.skor) ?? 0) - (num(a.i.skor) ?? 0));
+  const lemahSemua = peta.flatMap(p => p.perhatian.map(x => ({ p, ...x }))).filter(x => x.d != null && x.d < 0).sort((a, b) => a.d - b.d);
+  const kuat1 = urutKuat[0], lemah1 = lemahSemua[0];
+  add([judul('BAB I<br>PENDAHULUAN'), sub('A. Latar Belakang'),
+    pDok('Peningkatan mutu pendidikan merupakan proses yang harus dilakukan secara terencana, sistematis, dan berkelanjutan. Satuan pendidikan tidak hanya dituntut untuk memenuhi standar yang telah ditetapkan, tetapi juga perlu membangun budaya mutu yang mendorong seluruh warga sekolah untuk senantiasa melakukan refleksi, evaluasi, dan perbaikan terhadap layanan pendidikan yang diberikan kepada murid.'),
+    pDok('Sistem Penjaminan Mutu Internal (SPMI) merupakan bagian penting dalam upaya membangun budaya mutu di satuan pendidikan. SPMI dilaksanakan secara mandiri oleh satuan pendidikan dengan melibatkan seluruh warga sekolah dan pemangku kepentingan yang relevan. Melalui SPMI, sekolah dapat mengenali kondisi mutu yang dimiliki, menentukan prioritas perbaikan, merencanakan program, melaksanakan perbaikan, melakukan monitoring dan evaluasi, serta menetapkan tindak lanjut berdasarkan hasil evaluasi.'),
+    pDok(`Pelaksanaan penjaminan mutu di ${nama} perlu dilaksanakan dengan menggunakan data yang objektif sebagai dasar pengambilan keputusan. Salah satu sumber data penting yang digunakan adalah Rapor Pendidikan dan Perencanaan Berbasis Data (PBD). Rapor Pendidikan memberikan gambaran mengenai kondisi dan capaian berbagai indikator mutu satuan pendidikan, sedangkan PBD membantu sekolah memaknai data tersebut untuk menentukan prioritas perbaikan dan menyusun kegiatan pembenahan yang sesuai dengan kebutuhan sekolah.`),
+    pDok(`Rapor Pendidikan ${nama} Tahun ${thn} memuat ${level1().length} indikator utama, ${inds().length - level1().length} subindikator, ${reks().length} rekomendasi (${reks().filter(r => r.prioritas).length} di antaranya rekomendasi prioritas), beserta akar masalah, inspirasi kegiatan benahi, dan padanan kegiatan ARKAS. Data tersebut menjadi dasar dalam menentukan area yang perlu dipertahankan, diperkuat, maupun diperbaiki, sehingga perencanaan mutu sekolah diarahkan berdasarkan kondisi nyata yang ditunjukkan oleh data.`),
+    ...(kuat1 ? [pDok(`Hasil Rapor Pendidikan menunjukkan adanya capaian yang telah baik dan perlu dipertahankan. Salah satunya adalah ${esc(kuat1.i.nama)} dengan skor ${esc(kuat1.i.skor)} pada kategori ${esc(short(kuat1.i.capaian))}${kuat1.kuat[0] ? `, terutama pada ${esc(kecil(kuat1.kuat[0].x.nama))} (skor ${esc(kuat1.kuat[0].x.skor)})` : ''}. Kondisi tersebut menjadi kekuatan yang perlu dipertahankan sekaligus dikembangkan secara berkelanjutan.`)] : []),
+    ...(lemah1 ? [pDok(`Di sisi lain, terdapat indikator yang perlu mendapatkan perhatian lebih lanjut. Pada ${esc(lemah1.p.i.nama)}, ${esc(kecil(lemah1.x.nama))} memperoleh skor ${esc(lemah1.x.skor)} dan mengalami penurunan sebesar ${angka2(-lemah1.d)} poin. Data tersebut menjadi salah satu dasar bagi sekolah untuk melakukan refleksi dan menentukan strategi perbaikan yang lebih terarah.`)] : []),
+    pDok(`Berdasarkan kondisi tersebut, ${nama} menyusun Dokumen Penjaminan Mutu Sekolah sebagai dokumen yang memadukan hasil pemetaan mutu dengan perencanaan dan pelaksanaan perbaikan mutu sekolah. Dokumen ini diharapkan menjadi pedoman bersama bagi kepala sekolah, guru, tenaga kependidikan, komite sekolah, dan pihak terkait lainnya dalam melaksanakan peningkatan mutu secara terarah dan berkelanjutan.`),
+    pDok('Dokumen ini tidak dimaksudkan hanya sebagai pemenuhan administrasi, tetapi sebagai instrumen kerja untuk membangun kebiasaan sekolah dalam menggunakan data, melakukan refleksi, melaksanakan perbaikan, mengukur hasilnya, dan menetapkan tindak lanjut. Dengan demikian, penjaminan mutu menjadi bagian dari budaya kerja sekolah dan berorientasi pada peningkatan kualitas layanan serta hasil belajar murid.'),
+    sub('B. Dasar Pengembangan Dokumen'), pDok(`Dokumen Penjaminan Mutu Sekolah ${nama} dikembangkan dengan memperhatikan:`),
+    ...nomorDok(['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 21 Tahun 2026 tentang Sistem Penjaminan Mutu Pendidikan serta ketentuan lain yang berlaku mengenai penjaminan mutu pendidikan.', 'Prinsip Sistem Penjaminan Mutu Internal (SPMI) pada satuan pendidikan.', `Data dan informasi yang terdapat dalam Rapor Pendidikan ${nama} Tahun ${thn}.`, `Hasil Perencanaan Berbasis Data (PBD) ${nama}.`, 'Rekomendasi keseluruhan dan rekomendasi prioritas PBD.', 'Identifikasi akar masalah yang memengaruhi capaian indikator mutu.', `Hasil refleksi dan kondisi nyata yang relevan dengan penyelenggaraan pendidikan di ${nama}.`, 'Hasil penetapan prioritas perbaikan mutu yang disepakati oleh satuan pendidikan.', 'Ketersediaan sumber daya sekolah, termasuk sumber daya manusia, sarana prasarana, waktu, dan pembiayaan.']),
+    pDok('PBD menempatkan data Rapor Pendidikan sebagai salah satu referensi utama untuk memahami kondisi satuan pendidikan. Selanjutnya, sekolah melakukan identifikasi, refleksi, dan menentukan perbaikan prioritas sebelum menyusun rencana kegiatan pembenahan.'),
+    sub('C. Tujuan'), pDok(`Dokumen Penjaminan Mutu Sekolah ${nama} disusun dengan tujuan:`),
+    ...nomorDok([`Menjadi pedoman pelaksanaan Sistem Penjaminan Mutu Internal di ${nama}.`, 'Menggambarkan kondisi mutu sekolah berdasarkan data yang tersedia.', 'Menentukan prioritas perbaikan mutu berdasarkan hasil pemetaan dan analisis data.', 'Mengintegrasikan hasil Rapor Pendidikan dan PBD ke dalam perencanaan program sekolah.', 'Menyusun Rencana Kerja Tahunan (RKT) yang berbasis kebutuhan dan data.', 'Menetapkan program perbaikan mutu yang terarah, terukur, dan realistis.', 'Menentukan mekanisme monitoring dan evaluasi terhadap pelaksanaan program perbaikan mutu.', 'Menetapkan rencana tindak lanjut berdasarkan hasil monitoring dan evaluasi.', 'Mendorong keterlibatan seluruh warga sekolah dan pemangku kepentingan dalam peningkatan mutu.', `Membangun budaya mutu yang dilaksanakan secara berkelanjutan di ${nama}.`]),
+    sub('D. Prinsip Pelaksanaan Penjaminan Mutu'), pDok(`Pelaksanaan penjaminan mutu di ${nama} berlandaskan pada prinsip:`),
+    ...[['Berbasis Data', 'Setiap keputusan dan perencanaan perbaikan mutu diupayakan berdasarkan data yang dapat dipertanggungjawabkan, terutama data Rapor Pendidikan dan sumber data sekolah yang relevan.'], ['Berorientasi pada Murid', 'Seluruh program perbaikan diarahkan pada peningkatan kualitas layanan pendidikan dan perkembangan murid.'], ['Kolaboratif', 'Penjaminan mutu dilaksanakan dengan melibatkan kepala sekolah, guru, tenaga kependidikan, murid, komite sekolah, orang tua/wali, serta pihak lain yang relevan sesuai kebutuhan.'], ['Kontekstual', `Program perbaikan disesuaikan dengan kondisi, kebutuhan, kapasitas, dan sumber daya ${nama}.`], ['Berkelanjutan', 'Perbaikan mutu tidak berhenti setelah suatu program selesai, tetapi dilanjutkan melalui evaluasi, pembelajaran dari hasil pelaksanaan, dan tindak lanjut untuk perbaikan berikutnya.'], ['Transparan dan Akuntabel', 'Proses perencanaan, pelaksanaan, monitoring, evaluasi, dan tindak lanjut dilakukan secara terbuka dan dapat dipertanggungjawabkan kepada pihak yang berkepentingan.'], ['Efektif dan Efisien', 'Sumber daya sekolah digunakan secara optimal dengan memprioritaskan kegiatan yang memberikan dampak terhadap peningkatan mutu layanan pendidikan.']].flatMap(([j, t], n) => [H(`<p class="no"><span>${n + 1}.</span><b>${j}</b></p>`, true), pDok(t, 'ind')]),
+    sub('E. Siklus Penjaminan Mutu'), pDok(`Penjaminan mutu ${nama} dilaksanakan sebagai suatu siklus yang saling berhubungan, yaitu:`),
+    H('<div class="c siklus"><p><b>PEMETAAN MUTU<br>\u2193<br>PERENCANAAN PERBAIKAN MUTU<br>\u2193<br>PELAKSANAAN PROGRAM<br>\u2193<br>MONITORING DAN EVALUASI<br>\u2193<br>TINDAK LANJUT<br>\u2193<br>PERBAIKAN DAN PEMUTAKHIRAN PEMETAAN MUTU</b></p></div>'),
+    pDok('Siklus tersebut sejalan dengan siklus SPMI dalam Permendikdasmen Nomor 21 Tahun 2026, yaitu menetapkan, memetakan, merencanakan, melaksanakan, mengevaluasi, dan mengendalikan mutu, yang dijalankan sekurang-kurangnya satu kali dalam setahun. Siklus ini memastikan bahwa hasil evaluasi tidak berhenti sebagai laporan, tetapi digunakan sebagai dasar untuk menentukan tindakan perbaikan berikutnya.'),
+    pDok('Dalam PBD, proses perbaikan dilaksanakan melalui tahapan Identifikasi \u2013 Refleksi \u2013 Benahi. Setelah rencana perbaikan disepakati, sekolah mengimplementasikannya bersama warga sekolah dan melakukan evaluasi secara berkala. Perencanaan dapat disesuaikan apabila terjadi perubahan kondisi murid, proses pembelajaran, anggaran, proses belajar pendidik dan tenaga kependidikan, maupun umpan balik dari murid, orang tua/wali, atau pihak eksternal.'),
+    pDok(`Dengan demikian, Dokumen Penjaminan Mutu Sekolah ini menjadi dokumen yang bersifat dinamis, yang dapat diperbaiki dan diperbarui berdasarkan hasil pelaksanaan, monitoring, evaluasi, serta perkembangan kondisi mutu ${nama}.`)], { restart: true });
+
+  // BAB II
+  const blokInd = (p, n) => {
+    const d = p.d, i = p.i;
+    return [sub4(`${n}. ${esc(i.kode)} ${esc(i.nama)}`), pDok(esc(defInd(i))),
+      pDok(`Berdasarkan Rapor Pendidikan Tahun ${thn}, indikator ${esc(i.nama)} berada pada kategori ${esc(short(i.capaian) || '-')} dengan skor ${esc(i.skor)}${d < 0 ? `, namun mengalami penurunan sebesar ${angka2(-d)} poin` : d > 0 ? ` dan mengalami kenaikan sebesar ${angka2(d)} poin` : d === 0 ? ' dan tidak berubah dibanding tahun sebelumnya' : ''}.`),
+      ...(p.subs.length ? [pDok('Capaian subindikatornya adalah:'), tabelDok(['Subindikator', 'Skor', 'Perubahan / Capaian'], p.subs.map(x => [C(esc(`${x.x.kode} ${x.x.nama}`)), C(esc(x.x.skor || '-'), { c: 1 }), C(esc(x.d != null ? ubahTeks(x.d) : short(x.x.capaian) || '-'), { c: 1 })]), [58, 17, 25])] : []),
+      ...(p.kuat.length ? [pDok(`Data tersebut menunjukkan bahwa ${esc(daftarKata(p.kuat.map(x => `${kecil(x.x.nama)} (skor ${x.x.skor})`)))} merupakan kekuatan yang perlu dipertahankan.`)] : []),
+      ...(p.perhatian.length ? [pDok(`Bagian yang perlu mendapat perhatian adalah ${esc(daftarKata(p.perhatian.map(x => `${kecil(x.x.nama)} (skor ${x.x.skor}${x.d != null && x.d < 0 ? ', turun ' + angka2(-x.d) + ' poin' : ''})`)))}.`)] : []),
+      pDok(p.kekuatan && !p.perhatian.length ? 'Sekolah perlu mempertahankan capaian ini sekaligus mengembangkannya secara berkelanjutan.' : 'Kondisi tersebut menjadi dasar bagi sekolah untuk melakukan refleksi dan menentukan strategi perbaikan yang lebih terarah.')];
+  };
+  const kuatList = peta.filter(p => p.kekuatan), perluList = peta.filter(p => !p.kekuatan || (p.d != null && p.d < 0));
+  const subTurun = [...new Set(peta.flatMap(p => p.perhatian.map(x => kecil(x.x.nama))))];
+  add([judul(`BAB II<br>PETA MUTU ${NAMA}`), sub('A. Gambaran Umum Peta Mutu'),
+    pDok(`Peta Mutu ${nama} disusun berdasarkan hasil Rapor Pendidikan Tahun ${thn} sebagai gambaran kondisi mutu satuan pendidikan. Peta mutu ini menjadi dasar bagi sekolah dalam menentukan prioritas peningkatan mutu dan menyusun perencanaan perbaikan yang berbasis data.`),
+    pDok(peta.length ? `Dalam dokumen ini, pemetaan mutu difokuskan pada ${peta.length} indikator prioritas Rapor Pendidikan, yaitu:` : 'Belum ada indikator prioritas. Unggah Rapor Pendidikan dan susun RKT terlebih dahulu.'),
+    ...nomorDok(peta.map(p => esc(`${p.i.kode} ${p.i.nama}`))),
+    pDok('Peta mutu disusun dengan memperhatikan capaian indikator, perubahan capaian dari tahun sebelumnya, kondisi subindikator, serta rekomendasi yang terdapat dalam Rapor Pendidikan. Hasil pemetaan selanjutnya digunakan sebagai dasar dalam menentukan program perbaikan mutu pada bab berikutnya.'),
+    sub('B. Peta Mutu Berdasarkan Indikator Prioritas'), ...peta.flatMap((p, n) => blokInd(p, n + 1)),
+    sub(`C. Rekapitulasi Peta Mutu ${peta.length} Indikator Prioritas`),
+    tabelDok(['No', 'Kode', 'Indikator Prioritas', `Kondisi ${thn}`, 'Perubahan', 'Status dalam Peta Mutu'], peta.map((p, n) => [C(n + 1, { c: 1 }), C(esc(p.i.kode), { c: 1 }), e(p.i.nama), C(kondisi(p)), C(esc(ubahTeks(p.d))), e(p.status)]), [6, 9, 30, 19, 15, 21]),
+    sub('D. Analisis Prioritas Peta Mutu'),
+    pDok(`Berdasarkan ${peta.length} indikator prioritas tersebut, kategori baik tidak selalu berarti tidak memerlukan perbaikan. Perubahan capaian dari tahun sebelumnya menjadi salah satu informasi penting dalam menentukan arah peningkatan mutu ${nama}. Hasil pemetaan menunjukkan tiga pola utama.`),
+    sub4('1. Indikator yang Menjadi Kekuatan'),
+    pDok(kuatList.length ? `${esc(daftarKata(kuatList.map(p => `${p.i.kode} ${p.i.nama}`)))} merupakan indikator yang menunjukkan kondisi kuat dan perlu dipertahankan.` : 'Belum ada indikator prioritas yang berada pada kategori Baik tanpa penurunan berarti, sehingga seluruh indikator prioritas memerlukan penguatan.'),
+    sub4('2. Indikator yang Perlu Diperkuat'),
+    pDok(perluList.length ? `${esc(daftarKata(perluList.map(p => `${p.i.kode} ${p.i.nama}`)))} perlu mendapatkan perhatian dalam siklus perbaikan mutu${subTurun.length ? ', terutama pada subindikator berikut:' : '.'}` : 'Tidak ada indikator prioritas yang mengalami penurunan.'),
+    ...li(subTurun.map(esc)),
+    sub4('3. Prioritas Perbaikan Diarahkan pada Akar Masalah'),
+    pDok('Sekolah tidak hanya melihat nilai indikator, tetapi perlu melakukan refleksi untuk mengetahui mengapa capaian tersebut terjadi dan apa yang dapat dilakukan untuk memperbaikinya. Oleh karena itu, hasil pemetaan pada BAB II ini menjadi dasar untuk melakukan identifikasi dan refleksi lebih lanjut sebelum menetapkan kegiatan perbaikan dalam RKT Berbasis Data.'),
+    sub('E. Peta Arah Perbaikan Mutu'), pDok(`Berdasarkan indikator prioritas, arah perbaikan mutu ${nama} dirumuskan sebagai berikut:`),
+    ...peta.flatMap(p => [H(`<p class="n">${esc(p.i.kode)} ${esc(p.i.nama)}</p>`, true), pDok(`\u2192 ${esc(p.arah)}`, 'ind')]),
+    pDok('Peta arah perbaikan tersebut selanjutnya menjadi dasar dalam penyusunan BAB III Rencana Kerja Tahunan (RKT) Berbasis Data, dengan mempertimbangkan hasil identifikasi masalah, akar masalah, kegiatan benahi, indikator keberhasilan, sumber daya, dan kemampuan sekolah dalam melaksanakan program.')]);
+
+  // BAB III
+  const rktSemua = [...rkts()].sort((a, b) => urutKode({ kode: kodeNorm(a.identifikasi) }, { kode: kodeNorm(b.identifikasi) }) || a.urut - b.urut);
+  const indKode = k => level1().find(x => x.kode === k);
+  const identSel = k => { const i = indKode(k); if (!i) return esc(k); const d = selisihInd(i); return `<b>${esc(i.kode)} ${esc(i.nama)}</b><br>Skor ${esc(i.skor)}${short(i.capaian) ? ', kategori ' + esc(short(i.capaian)) : ''}${d ? (d < 0 ? ', turun ' : ', naik ') + angka2(Math.abs(d)) + ' poin' : ''}.`; };
+  const sumberMatriks = rktSemua.length ? rktSemua.map(r => ({ k: kodeNorm(r.identifikasi), akar: r.akar, kegiatan: r.kegiatan, impl: r.implementasi, biaya: r.berbiaya || '-' }))
+    : reks().filter(r => r.prioritas).map(r => ({ k: kodeNorm(r.identifikasi), akar: r.akar, kegiatan: r.kegiatan, impl: inspirasiList(r.inspirasi)[0] || '', biaya: arkasList(r.kegiatan_arkas).length ? 'Ya' : 'Tidak' }));
+  const noGrup = {}; sumberMatriks.forEach(m => { noGrup[m.k] ??= Object.keys(noGrup).length + 1; });
+  const rincian = (p, n) => {
+    const kegiatan = [...new Set([...p.rktI.map(r => r.kegiatan), ...p.reksI.flatMap(r => inspirasiList(r.inspirasi))].map(t => String(t || '').trim()).filter(Boolean))].slice(0, 7);
+    const umum = [`Refleksi bersama guru terhadap capaian ${kecil(p.i.nama)} pada Rapor Pendidikan ${thn}.`, `Penyusunan langkah perbaikan pada ${p.fokusNama.length ? daftarKata(p.fokusNama) : kecil(p.i.nama)}.`, 'Pelaksanaan kegiatan perbaikan melalui intrakurikuler, kokurikuler, pembiasaan, dan komunitas belajar.', 'Pemantauan pelaksanaan, dokumentasi kegiatan, dan refleksi hasil.'];
+    const akar = [...new Set(p.reksI.map(r => r.akar).filter(Boolean))];
+    return [sub4(`${n}. ${esc(p.program)}`), pDok('<b>Kondisi Awal</b>'),
+      pDok(`${esc(p.i.nama)} berada pada kategori ${esc(short(p.i.capaian) || '-')} dengan skor ${esc(p.i.skor)}${p.d ? (p.d < 0 ? `, turun ${angka2(-p.d)} poin` : `, naik ${angka2(p.d)} poin`) : ''}.${p.perhatian.length ? ` Subindikator yang menjadi perhatian adalah ${esc(daftarKata(p.perhatian.map(x => `${kecil(x.x.nama)} (skor ${x.x.skor}${x.d != null && x.d < 0 ? ', turun ' + angka2(-x.d) + ' poin' : ''})`)))}.` : ''}`),
+      pDok('<b>Arah Perbaikan</b>'), pDok(esc(p.arah)), pDok('<b>Rencana Kegiatan</b>'),
+      ...nomorDok((kegiatan.length ? kegiatan : umum).map(esc), true),
+      ...(akar.length ? [pDok(`Rencana tersebut mengacu pada rekomendasi PBD untuk ${esc(daftarKata(akar))}.`)] : [])];
+  };
+  add([judul('BAB III<br>RENCANA KERJA TAHUNAN (RKT)<br>BERBASIS DATA'), sub('A. Dasar Penyusunan RKT'),
+    pDok(`Rencana Kerja Tahunan (RKT) ${nama} disusun berdasarkan hasil pemetaan mutu sebagaimana diuraikan pada BAB II. Data utama yang digunakan adalah Rapor Pendidikan dan Perencanaan Berbasis Data (PBD) Tahun ${thn}, yang kemudian dianalisis untuk menentukan kondisi yang perlu dipertahankan, diperkuat, dan diperbaiki. Penyusunan RKT menggunakan pendekatan berbasis data dengan mempertimbangkan:`),
+    ...nomorDok(['capaian indikator prioritas Rapor Pendidikan;', 'perubahan capaian dibandingkan tahun sebelumnya;', 'subindikator yang menjadi penyebab atau akar masalah;', 'rekomendasi kegiatan benahi yang tersedia dalam PBD;', 'kebutuhan pembelajaran murid;', 'kebutuhan pengembangan kompetensi pendidik dan tenaga kependidikan;', 'kebutuhan penguatan lingkungan belajar;', 'ketersediaan sumber daya sekolah; dan', 'kegiatan yang memerlukan maupun tidak memerlukan anggaran.']),
+    pDok(`Dengan demikian, RKT ${nama} tidak hanya berisi daftar kegiatan, tetapi merupakan rencana kerja yang menghubungkan data mutu dengan tindakan perbaikan yang terukur dan dapat dilaksanakan.`),
+    sub('B. Prioritas Rencana Kerja Tahunan'),
+    pDok(`Berdasarkan hasil pemetaan terhadap indikator prioritas Rapor Pendidikan, arah RKT ${nama} Tahun Pelajaran ${TP} ditetapkan dengan memperhatikan dua prinsip. Pertama, indikator yang telah menunjukkan capaian baik tetap dipertahankan dan dikembangkan. Kedua, indikator atau subindikator yang mengalami penurunan atau masih membutuhkan penguatan diberikan intervensi yang lebih terarah. Dengan demikian, RKT tidak memosisikan seluruh indikator sebagai masalah, melainkan menentukan kegiatan berdasarkan kebutuhan nyata sekolah.`),
+    sub('C. Matriks Rencana Kerja Tahunan Berbasis Data'),
+    ...(rktSemua.length ? [] : [pDok('<i>RKT belum diisi di aplikasi, sehingga matriks ini memakai rekomendasi prioritas Rapor Pendidikan.</i>')]),
+    tabelDok(['No', 'Identifikasi / Indikator Prioritas', 'Akar Masalah', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Biaya'],
+      sumberMatriks.map(m => [C(noGrup[m.k], { c: 1, g: 'n' + m.k }), C(identSel(m.k), { g: 'i' + m.k }), e(m.akar), e(m.kegiatan), e(m.impl), C(esc(m.biaya), { c: 1 })]), [5, 20, 19, 18, 30, 8], 'kecil'),
+    sub('D. Rincian Rencana Kerja Berdasarkan Prioritas'), ...peta.flatMap((p, n) => rincian(p, n + 1)),
+    sub('E. Target Rencana Kerja Tahunan'),
+    pDok(`RKT ${nama} menetapkan target perbaikan yang bersifat terukur dan berorientasi pada peningkatan mutu.`),
+    tabelDok(['No', 'Indikator', 'Target RKT'], peta.map((p, n) => [C(n + 1, { c: 1 }), e(`${p.i.kode} ${p.i.nama}`), e(p.target)]), [7, 30, 63]),
+    pDok('Target tersebut menjadi dasar dalam penyusunan Program Perbaikan Mutu pada BAB IV dan menjadi acuan dalam monitoring serta evaluasi pada BAB V.'),
+    sub('F. Pelaksanaan RKT'),
+    pDok('Pelaksanaan RKT dilakukan secara kolaboratif dengan melibatkan kepala sekolah, guru, tenaga kependidikan, murid, komite sekolah, orang tua/wali, dan pihak lain yang relevan sesuai kebutuhan. Pelaksanaan kegiatan dilakukan melalui:'),
+    ...nomorDok(['Kegiatan intrakurikuler, terutama untuk penguatan literasi, numerasi, karakter, dan kualitas pembelajaran.', 'Kegiatan kokurikuler, untuk memberikan pengalaman belajar yang lebih kontekstual dan mendukung pembentukan karakter.', 'Kegiatan ekstrakurikuler, untuk mendukung pengembangan karakter, kreativitas, kerja sama, dan kebiasaan positif murid.', 'Pengembangan kompetensi pendidik, melalui komunitas belajar, diskusi, refleksi, pelatihan, belajar mandiri, dan berbagi praktik baik.', 'Penguatan lingkungan sekolah, terutama dalam menjaga keamanan, toleransi, kesetaraan, dan kenyamanan seluruh warga sekolah.', 'Pemanfaatan sumber daya sekolah secara efektif dan efisien untuk mendukung program prioritas.']),
+    pDok(`Kegiatan yang membutuhkan pembiayaan direncanakan lebih lanjut dalam ARKAS dan RKAS ${tahunRKT()} sesuai ketentuan yang berlaku. Kegiatan yang tidak membutuhkan anggaran tetap dicatat dan dilaksanakan sebagai bagian dari budaya kerja dan budaya mutu sekolah.`),
+    sub('G. Pengendalian Pelaksanaan RKT'), pDok(`Untuk memastikan RKT berjalan sesuai dengan rencana, ${nama} melakukan pengendalian melalui:`),
+    ...nomorDok(['penetapan penanggung jawab setiap kegiatan;', 'penyusunan jadwal pelaksanaan;', 'dokumentasi setiap kegiatan;', 'pemantauan keterlaksanaan program;', 'pemeriksaan ketercapaian target;', 'refleksi bersama warga sekolah;', 'pencatatan kendala dan faktor pendukung;', 'evaluasi hasil kegiatan; dan', 'penetapan tindak lanjut.']),
+    pDok(`Hasil monitoring dan evaluasi RKT digunakan sebagai dasar dalam melakukan perbaikan program dan menjadi bahan penyusunan Rencana Tindak Lanjut (RTL). Dengan demikian, RKT ${nama} merupakan bagian dari siklus penjaminan mutu yang berkelanjutan, yaitu pemetaan kondisi mutu \u2192 perencanaan berbasis data \u2192 pelaksanaan perbaikan \u2192 monitoring dan evaluasi \u2192 tindak lanjut perbaikan.`)]);
+
+  // BAB IV
+  const strategi = p => { const k = [...new Set([...p.rktI.map(r => r.kegiatan), ...p.reksI.map(r => inspirasiList(r.inspirasi)[0])].map(t => pendek(String(t || '').trim(), 140)).filter(Boolean))].slice(0, 4);
+    return k.length ? daftarKata(k.map(t => t.replace(/[.;]+$/, ''))) + '.' : `Refleksi praktik, penyusunan langkah perbaikan, pelaksanaan kegiatan penguatan ${kecil(p.i.nama)}, pendampingan, serta berbagi praktik baik melalui komunitas belajar.`; };
+  const tujuan = p => p.kekuatan ? `Mempertahankan capaian ${kecil(p.i.nama)} yang sudah baik${p.fokusNama.length ? ' serta meningkatkan ' + daftarKata(p.fokusNama) : ' dan mengembangkannya secara berkelanjutan'}.` : `Meningkatkan ${kecil(p.i.nama)}${p.fokusNama.length ? ' melalui penguatan ' + daftarKata(p.fokusNama) : ''}.`;
+  const latar = p => { const akar = [...new Set(p.reksI.map(r => r.akar).filter(Boolean))];
+    return `${esc(p.i.nama)} ${nama} berada pada kategori ${esc(short(p.i.capaian) || '-')} dengan skor ${esc(p.i.skor)}${p.d ? (p.d < 0 ? `, turun ${angka2(-p.d)} poin` : `, naik ${angka2(p.d)} poin`) : ''}.${akar.length ? ` Rekomendasi PBD menetapkan ${esc(daftarKata(akar))} sebagai akar masalah yang perlu diperhatikan.` : p.fokusNama.length ? ` Bagian yang perlu diperkuat adalah ${esc(daftarKata(p.fokusNama))}.` : ''}`; };
+  const HURUF = n => String.fromCharCode(65 + n);
+  add([judul('BAB IV<br>PROGRAM PERBAIKAN MUTU'),
+    ...peta.flatMap((p, n) => [sub(`${HURUF(n)}. Program ${n + 1} \u2013 ${esc(p.program)}`), pDok(`<b>Latar masalah:</b> ${latar(p)}`),
+      tabelDok(['Komponen', 'Uraian'], [['Tujuan', tujuan(p)], ['Strategi', strategi(p)], ['Target', p.target + (p.ranah.guru ? ' Minimal 80% guru menerapkan strategi program ini dalam pembelajaran atau kegiatan sekolah.' : '')], ['Bukti', p.ranah.bukti + '.'], ['Evaluasi', p.ranah.evaluasi + '.']].map(([k, v]) => [C(`<b>${k}</b>`), e(v)]), [20, 80])]),
+    sub(`${HURUF(peta.length)}. Rekapitulasi Program Perbaikan Mutu`),
+    tabelDok(['No', 'Indikator Prioritas', 'Program Perbaikan Mutu', 'Fokus Utama'], peta.map((p, n) => [C(n + 1, { c: 1 }), e(`${p.i.kode} ${p.i.nama}`), e(p.program), e(p.fokusNama.length ? daftarKata(p.fokusNama) : 'Mempertahankan dan mengembangkan capaian')]), [7, 28, 30, 35])]);
+
+  // BAB V
+  add([judul('BAB V<br>RENCANA MONITORING DAN EVALUASI MUTU'), sub('A. Matriks Rencana Monitoring dan Evaluasi Mutu'),
+    tabelDok(['No', 'Indikator Prioritas', 'Program', 'Fokus Monitoring', 'Metode / Instrumen', 'Waktu', 'Penanggung Jawab', 'Bukti'],
+      peta.map((p, n) => [C(n + 1, { c: 1 }), e(`${p.i.kode} ${p.i.nama}`), e(p.program), e(p.fokusNama.length ? 'Perkembangan ' + daftarKata(p.fokusNama) : 'Keterlaksanaan program dan keberlanjutan capaian'), e(p.ranah.metode), e('Berkala setiap semester'), e(p.ranah.pj), e(p.ranah.bukti)]), [5, 13, 14, 17, 14, 10, 12, 15], 'kecil'),
+    sub('B. Evaluasi Pelaksanaan Program'),
+    pDok('Evaluasi dilakukan setelah program atau tahapan kegiatan tertentu selesai dilaksanakan. Evaluasi tidak hanya melihat apakah kegiatan telah dilaksanakan, tetapi juga menilai efektivitas, efisiensi, relevansi, hasil, dan dampaknya terhadap peningkatan kualitas sekolah. Evaluasi dilakukan dengan membandingkan kondisi awal \u2192 pelaksanaan program \u2192 hasil yang dicapai \u2192 target \u2192 dampak \u2192 tindak lanjut. Evaluasi setiap program mencakup:'),
+    ...[['Evaluasi Keterlaksanaan', 'Menilai apakah kegiatan telah dilaksanakan sesuai rencana, jadwal, sasaran, dan penanggung jawab.'], ['Evaluasi Hasil', 'Menilai perubahan yang terjadi setelah kegiatan dilaksanakan.'], ['Evaluasi Dampak', 'Menilai apakah program memberikan kontribusi terhadap peningkatan kualitas pembelajaran, karakter, keamanan, dan kebinekaan murid.'], ['Evaluasi Efektivitas', 'Menilai apakah strategi yang digunakan benar-benar memberikan hasil sesuai tujuan.'], ['Evaluasi Efisiensi', 'Menilai kesesuaian penggunaan waktu, tenaga, sarana, dan biaya dengan hasil yang diperoleh.']].flatMap(([j, t], n) => [H(`<p class="no"><span>${n + 1}.</span><b>${j}</b></p>`, true), pDok(t, 'ind')]),
+    sub('C. Instrumen Monitoring dan Evaluasi'), pDok(`Instrumen monitoring dan evaluasi yang digunakan ${nama} dapat berupa:`),
+    ...nomorDok(['lembar observasi pelaksanaan kegiatan;', 'lembar observasi pembelajaran;', 'instrumen supervisi akademik;', 'jurnal kegiatan;', 'jurnal refleksi guru;', 'jurnal atau refleksi murid;', 'daftar hadir kegiatan;', 'lembar telaah perangkat pembelajaran;', 'hasil asesmen murid;', 'portofolio murid;', 'hasil karya atau projek murid;', 'dokumentasi kegiatan;', 'catatan kejadian sekolah;', 'wawancara atau diskusi dengan warga sekolah; dan', 'dokumen laporan pelaksanaan program.'])]);
+
+  // BAB VI
+  const tindak = p => p.kekuatan ? `Mempertahankan praktik yang sudah baik${p.fokusNama.length ? ' dan memperkuat ' + daftarKata(p.fokusNama) : ''}, serta mendokumentasikan dan berbagi praktik baik.` : `Memperbaiki ${p.fokusNama.length ? daftarKata(p.fokusNama) : kecil(p.i.nama)} melalui ${pendek(strategi(p).replace(/\.$/, '').toLowerCase(), 160)}.`;
+  add([judul('BAB VI<br>RENCANA TINDAK LANJUT (RTL) PERBAIKAN MUTU'), sub('A. Matriks Rencana Tindak Lanjut (RTL) Perbaikan Mutu'),
+    tabelDok(['No', 'Indikator Prioritas', 'Program Perbaikan', 'Tindak Lanjut Utama', 'Penanggung Jawab', 'Waktu Pelaksanaan', 'Indikator Keberhasilan', 'Bukti'],
+      peta.map((p, n) => [C(n + 1, { c: 1 }), e(`${p.i.kode} ${p.i.nama}`), e(p.program), e(tindak(p)), e('Kepala Sekolah, Guru, dan TPMPS'), e(p.kekuatan ? 'Berkelanjutan' : 'Setiap semester'), e(p.target), e(p.ranah.bukti)]), [5, 12, 13, 20, 11, 10, 15, 14], 'kecil'),
+    sub('B. Dokumentasi dan Bukti Pelaksanaan RTL'),
+    pDok('Setiap pelaksanaan RTL didokumentasikan sebagai bukti bahwa hasil monitoring dan evaluasi benar-benar telah ditindaklanjuti. Dokumen atau bukti yang dapat digunakan meliputi:'),
+    ...nomorDok(['dokumen RTL;', 'surat tugas atau pembagian tugas;', 'jadwal kegiatan;', 'perangkat pembelajaran yang telah diperbaiki;', 'hasil kegiatan komunitas belajar;', 'jurnal refleksi guru;', 'hasil asesmen murid;', 'hasil karya atau projek murid;', 'instrumen pemantauan;', 'hasil supervisi;', 'dokumentasi kegiatan;', 'notulen rapat atau refleksi;', 'laporan pelaksanaan tindak lanjut; dan', 'hasil evaluasi setelah tindak lanjut.'])]);
+
+  // BAB VII
+  add([judul('BAB VII<br>PENUTUP'),
+    pDok(`Dokumen Penjaminan Mutu Sekolah ${nama} Tahun Pelajaran ${TP} disusun sebagai pedoman dalam melaksanakan penjaminan dan peningkatan mutu pendidikan secara sistematis, terencana, berbasis data, dan berkelanjutan. Dokumen ini menjadi acuan bagi sekolah dalam mengidentifikasi kondisi mutu, menentukan prioritas perbaikan, melaksanakan program, melakukan pemantauan dan evaluasi, serta menetapkan tindak lanjut berdasarkan hasil yang diperoleh.`),
+    pDok(`Penyusunan dokumen ini mengacu pada hasil Rapor Pendidikan Tahun ${thn} dan Perencanaan Berbasis Data (PBD) ${nama}${peta.length ? `, khususnya pada ${peta.length} indikator prioritas yang menjadi fokus peningkatan mutu, yaitu ${daftarInd}` : ''}.`),
+    pDok('Pelaksanaan penjaminan mutu tidak berhenti pada penyusunan dokumen dan pelaksanaan program. Setiap kegiatan harus dipantau dan dievaluasi untuk mengetahui tingkat ketercapaian, menemukan kendala, serta memastikan bahwa program memberikan dampak nyata terhadap peningkatan kualitas layanan pendidikan. Hasil pemantauan dan evaluasi selanjutnya digunakan sebagai dasar penyusunan Rencana Tindak Lanjut (RTL) dan menjadi bahan untuk melakukan perbaikan pada siklus berikutnya.'),
+    pDok('Keberhasilan pelaksanaan penjaminan mutu memerlukan komitmen dan keterlibatan seluruh warga sekolah. Kepala sekolah, guru, tenaga kependidikan, murid, orang tua/wali, serta pihak terkait perlu membangun kerja sama dan budaya mutu yang berorientasi pada perbaikan berkelanjutan.'),
+    pDok(`Dengan adanya Dokumen Penjaminan Mutu Sekolah ${nama}, seluruh proses peningkatan mutu diharapkan dapat dilaksanakan secara konsisten, terarah, dan dapat dipertanggungjawabkan. Dokumen ini juga menjadi instrumen yang dinamis sehingga dapat diperbaiki dan disesuaikan berdasarkan hasil evaluasi, perubahan kebutuhan sekolah, serta perkembangan kondisi satuan pendidikan.`),
+    H(`<p>Pada akhirnya, pelaksanaan SPMI di ${nama} diharapkan mampu membentuk budaya mutu yang nyata, meningkatkan kualitas proses dan hasil pembelajaran, serta memberikan layanan pendidikan yang aman, inklusif, berkualitas, dan sesuai dengan kebutuhan murid.</p><div class="kanan"><p><br>${tempat}, ${esc(tgl(tanggal))}<br>Kepala ${nama}<br><br><br><br><br>${namaTtd(s.kepala, s.nip_kepala)}</p></div>`)]);
+  return sec;
+}
+
+/* ----- Halaman SK TPMPS ----- */
+PAGES.tpmps = () => {
+  const s = sekolah(), { sk, tim, ada, dari } = spmiData(), v = nilaiSK(sk), kurang = kurangUnsur(tim), urut = urutTim(tim);
+  const profil = ['kepala', 'nip_kepala', 'pemda', 'dinas', 'alamat', 'kabupaten'].filter(k => !pv(k));
+  const ubah = canEdit();
+  return `<div class="stack">
+  ${profil.length ? `<div class="warn noprint">Profil sekolah belum lengkap untuk kop dan tanda tangan SK: ${profil.map(k => esc(labelProfil(k).replace(/ \(.*/, ''))).join(', ')}. ${act('go', 'Lengkapi profil', 'sekolah')}</div>` : ''}
+  ${!ada && dari ? `<div class="warn noprint">Susunan tim diambil dari SK tahun ${esc(dari)}. ${ubah ? 'Perubahan apa pun akan disimpan sebagai SK tahun ini.' : ''}</div>` : ''}
+  ${tim.length && kurang.length ? `<div class="warn noprint">Tim belum memuat unsur ${esc(daftarKata(kurang))}. Permendikdasmen Nomor 21 Tahun 2026 Pasal 11 meminta tim penjaminan mutu paling sedikit memuat unsur pimpinan satuan pendidikan, pendidik, dan komite.</div>` : ''}
+  <div class="spg">
+    <div class="card stack"><div class="row"><h2>Data SK</h2>${ubah ? act('sk-ubah', 'Ubah data SK', '', 'sm alt') : ''}</div>
+      <dl class="skdl"><dt>Nomor</dt><dd>${esc(sk.nomor) || '<i>belum diisi</i>'}</dd><dt>Ditetapkan</dt><dd>${esc(v.tempat)}, ${esc(tgl(v.tanggal))}</dd><dt>Tahun pelajaran</dt><dd>${esc(v.tp)}</dd><dt>Kepala sekolah</dt><dd>${esc(s.kepala) || '-'}</dd><dt>Teks SK</dt><dd>${['menimbang', 'mengingat', 'diktum', 'tembusan', 'tugas'].some(k => String(sk[k] || '').trim()) ? 'Disesuaikan sekolah' : 'Teks bawaan'}</dd></dl></div>
+    <div class="card stack"><div class="row"><h2>Susunan TPMPS (${tim.length} orang)</h2>${ubah ? `<div class="tools">${act('tim-profil', 'Isi dari profil sekolah', '', 'sm alt')}${act('tim-tambah', 'Tambah anggota', '', 'sm')}</div>` : ''}</div>
+      ${table(['No', 'Nama / NIP', 'Pangkat / Gol.', 'Jabatan', 'Kedudukan', ...(ubah ? [''] : [])], urut.map((t, n) => `<tr><td>${n + 1}</td><td>${esc(t.nama)}${t.nip ? `<br><small>NIP ${esc(t.nip)}</small>` : ''}</td><td>${esc(t.pangkat || '-')}</td><td>${esc(t.jabatan || '-')}</td><td>${esc(t.kedudukan || '-')}</td>${ubah ? `<td class="aksi">${act('tim-ubah', 'Ubah', t.id, 'sm alt')}${act('tim-hapus', 'Hapus', t.id, 'sm del')}</td>` : ''}</tr>`), ubah ? 'Belum ada anggota tim. Tekan "Isi dari profil sekolah" atau "Tambah anggota".' : 'Belum ada anggota tim.')}</div>
+  </div>
+  <div class="tools noprint">${act('print', 'Cetak / Simpan PDF', '', '')}${act('word', 'Simpan Word (.docx)', '', 'alt')}<small id="info">Menyusun halaman...</small></div>
+  <div class="pbdwrap"><div id="pbd" class="pbd"></div></div></div>`;
+};
+function formSK() {
+  const { sk } = spmiData(), v = nilaiSK(sk), area = k => [k, LABEL_SK[k], 'area', teksSK(sk, k)];
+  modal('Data SK TPMPS', [['nomor', 'Nomor SK', 'text', sk.nomor || ''], ['tanggal', 'Tanggal ditetapkan', 'date', v.tanggal], ['tempat', 'Ditetapkan di', 'text', sk.tempat || tempatBawaan()], ['tp', 'Tahun pelajaran', 'text', v.tp],
+    area('menimbang'), area('mengingat'), area('diktum'), area('tembusan'), area('tugas')],
+    v2 => {
+      const baru = { ...sk, nomor: v2.nomor.trim(), tanggal: v2.tanggal, tempat: v2.tempat.trim(), tp: v2.tp.trim() };
+      Object.keys(SK_BAWAAN).forEach(k => { const t = String(v2[k] || '').trim(); baru[k] = !t || t === SK_BAWAAN[k].trim() ? '' : t; });
+      return simpanSPMI({ sk: baru });
+    });
+  Object.keys(SK_BAWAAN).forEach(k => { const t = $('#f_' + k); if (t) t.rows = k === 'mengingat' || k === 'diktum' ? 8 : 5; });
+  $('#f_menimbang').parentElement.insertAdjacentHTML('beforebegin', '<small class="mut">Satu butir per baris. Huruf a, b, c, nomor, dan PERTAMA, KEDUA dibuat otomatis. Tulisan {sekolah}, {tp}, {tahun}, {dinas}, dan {tempat} diganti otomatis.</small>');
+  $('.modal form').lastElementChild.insertAdjacentHTML('beforebegin', '<div><button type="button" class="btn sm alt" id="skBawaan">Pulihkan teks bawaan</button></div>');
+  $('#skBawaan').onclick = () => Object.keys(SK_BAWAAN).forEach(k => { const t = $('#f_' + k); if (t) t.value = SK_BAWAAN[k]; });
+}
+function formTim(x = {}) {
+  modal(x.id ? 'Ubah anggota tim' : 'Tambah anggota tim', [['nama', 'Nama lengkap dan gelar', 'text', x.nama || ''], ['nip', 'NIP (kosongkan bila tidak ada)', 'text', x.nip || ''], ['pangkat', 'Pangkat / golongan ruang', 'text', x.pangkat || ''], ['jabatan', 'Jabatan organik', 'text', x.jabatan || 'Guru'], ['kedudukan', 'Kedudukan dalam tim', 'select', x.kedudukan || 'Anggota', KEDUDUKAN_TIM]],
+    v => {
+      if (!v.nama.trim()) throw new Error('Nama anggota wajib diisi');
+      const tim = spmiData().tim, row = { id: x.id || uid(), nama: v.nama.trim(), nip: v.nip.trim(), pangkat: v.pangkat.trim(), jabatan: v.jabatan.trim(), kedudukan: v.kedudukan, urut: x.urut ?? Math.max(0, ...tim.map(t => t.urut || 0)) + 1 };
+      return simpanSPMI({ tim: x.id ? tim.map(t => t.id === x.id ? row : t) : [...tim, row] });
+    });
+  const j = $('#f_jabatan'); j.setAttribute('list', 'dlJabatan'); j.insertAdjacentHTML('afterend', `<datalist id="dlJabatan">${JABATAN_TIM.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`);
+}
+async function timDariProfil() {
+  const s = sekolah(), { tim } = spmiData();
+  if (tim.length && !confirm('Ganti susunan tim yang sudah ada dengan data dari profil sekolah?')) return;
+  const sama = (a, b) => normTeks(a) && normTeks(a) === normTeks(b);
+  let n = 0; const row = (nama, nip, jabatan, kedudukan) => ({ id: uid(), nama, nip: nip || '', pangkat: '', jabatan, kedudukan, urut: ++n });
+  const out = [];
+  if (pv('pengawas')) out.push(row(pv('pengawas'), pv('nip_pengawas'), 'Pengawas Sekolah', 'Pengarah'));
+  if (s.komite) out.push(row(s.komite, '', 'Ketua Komite', 'Pengarah'));
+  if (s.kepala) out.push(row(s.kepala, s.nip_kepala, 'Kepala Sekolah', 'Penanggung jawab'));
+  const anggota = baris(s.tim).map(t => { const [nama, ...jab] = t.split(/\s+[-\u2013\u2014]\s+/); return { nama: nama.trim(), jabatan: jab.join(' - ').trim() || 'Guru' }; })
+    .filter(a => a.nama && ![s.kepala, s.komite, pv('pengawas')].some(x => sama(x, a.nama)));
+  anggota.forEach((a, i) => out.push(row(a.nama, '', a.jabatan, i === 0 ? 'Ketua' : i === 1 ? 'Sekretaris' : 'Anggota')));
+  if (!out.length) return toast('Profil sekolah belum memuat kepala sekolah, komite, pengawas, atau tim penyusun. Isi di menu Sekolah atau tambah anggota satu per satu.');
+  await simpanSPMI({ tim: out });
+  toast(`${out.length} anggota diisi dari profil sekolah. Lengkapi NIP dan pangkat lewat tombol Ubah.`);
+}
+
+/* ----- Halaman Dokumen Penjaminan Mutu ----- */
+PAGES.dpm = () => {
+  const { dpm, tim } = spmiData(), peta = indikatorSPMI(), pilihan = Array.isArray(dpm.indikator) && dpm.indikator.length;
+  const tanggal = dpm.tanggal || hariIni(), ubah = canEdit(), ketua = tim.find(t => t.kedudukan === 'Ketua');
+  const peringatan = [
+    ...(!D.rapor.length ? [`Belum ada Rapor Pendidikan. ${act('go', 'Unggah rapor', 'upload')}`] : []),
+    ...(D.rapor.length && !rkts().length ? ['RKT belum diisi, sehingga matriks BAB III memakai rekomendasi prioritas rapor.'] : []),
+    ...(!ketua ? [`Ketua TPMPS belum ditetapkan untuk tanda tangan lembar pengesahan. ${act('go', 'Buka SK TPMPS', 'tpmps')}`] : [])];
+  return `<div class="stack">
+  ${peringatan.length ? `<div class="warn noprint">${peringatan.map(t => `<p>${t}</p>`).join('')}</div>` : ''}
+  <div class="card stack"><div class="row"><h2>Sumber data dokumen</h2>${ubah ? act('dpm-atur', 'Atur dokumen', '', 'sm alt') : ''}</div>
+    <dl class="skdl"><dt>Rapor Pendidikan</dt><dd>${D.rapor.length ? `Tahun ${esc(rapor()?.tahun)} \u00b7 ${level1().length} indikator utama \u00b7 ${inds().length - level1().length} subindikator \u00b7 ${reks().length} rekomendasi (${reks().filter(r => r.prioritas).length} prioritas)` : 'belum diunggah'}</dd>
+    <dt>Perencanaan</dt><dd>RKT ${tahunRKT()}: ${rkts().length} kegiatan \u00b7 Benahi: ${benahis().length} baris</dd>
+    <dt>Indikator dipetakan</dt><dd>${peta.length ? peta.map(i => `<span class="tag ${tone(i.capaian)}">${esc(i.kode)}</span>`).join(' ') : '-'} <small class="mut">${pilihan ? 'dipilih sekolah' : 'otomatis dari rekomendasi prioritas dan RKT'}</small></dd>
+    <dt>Pengesahan</dt><dd>${esc(dpm.tempat || tempatBawaan() || '-')}, ${esc(tgl(tanggal))} \u00b7 Ketua TPMPS: ${esc(ketua?.nama || '-')}</dd></dl></div>
+  <div class="tools noprint">${act('print', 'Cetak / Simpan PDF', '', '')}${act('word', 'Simpan Word (.docx)', '', 'alt')}<small id="info">Menyusun halaman...</small></div>
+  <div class="pbdwrap"><div id="pbd" class="pbd"></div></div></div>`;
+};
+function formDPM() {
+  const { dpm } = spmiData(), pilih = Array.isArray(dpm.indikator) && dpm.indikator.length, aktif = new Set(indikatorSPMI().map(i => i.kode));
+  modal('Atur Dokumen Penjaminan Mutu', [['tempat', 'Ditetapkan di', 'text', dpm.tempat || tempatBawaan()], ['tanggal', 'Tanggal pengesahan', 'date', dpm.tanggal || hariIni()],
+    ['mode', 'Indikator yang dipetakan', 'select', pilih ? 'pilih' : 'otomatis', [['otomatis', 'Otomatis: indikator di rekomendasi prioritas dan RKT'], ['pilih', 'Pilih sendiri']]]],
+    v => {
+      const kode = [...document.querySelectorAll('.modal input[name="ind"]:checked')].map(c => c.value);
+      if (v.mode === 'pilih' && !kode.length) throw new Error('Pilih sekurang-kurangnya satu indikator');
+      return simpanSPMI({ dpm: { ...dpm, tempat: v.tempat.trim(), tanggal: v.tanggal, indikator: v.mode === 'pilih' ? kode : null } });
+    });
+  const L = level1().filter(i => num(i.skor) != null || short(i.capaian)).sort(urutKode);
+  $('#f_mode').parentElement.insertAdjacentHTML('afterend', `<fieldset class="kpick dpmind" ${pilih ? '' : 'hidden'}><legend>Centang indikator yang dipetakan</legend>${L.length ? L.map(i => `<label class="kcek"><input type="checkbox" name="ind" value="${esc(i.kode)}" ${aktif.has(i.kode) ? 'checked' : ''}> ${esc(i.kode)} ${esc(i.nama)} <span class="tag ${tone(i.capaian)}">${esc(short(i.capaian) || '-')}</span></label>`).join('') : '<small class="mut">Belum ada indikator. Unggah rapor terlebih dahulu.</small>'}</fieldset>`);
+  $('#f_mode').onchange = e => { $('.modal .dpmind').hidden = e.target.value !== 'pilih'; };
+}
+const JUDUL_DOK = { tpmps: () => `SK TPMPS ${sekolah().nama || ''} ${nilaiSK(spmiData().sk).tp.replace('/', '-')}`, dpm: () => `Dokumen Penjaminan Mutu ${sekolah().nama || ''} ${ta(tahunRKT()).replace('/', '-')}` };
+const OPSI_WORD = {
+  tpmps: () => ({ susun: susunSK, tanpaSampul: true, judul: JUDUL_DOK.tpmps(), file: `SK_TPMPS_${String(sekolah().npsn || 'sekolah').replace(/\W/g, '')}_${nilaiSK(spmiData().sk).tp.replace('/', '-')}.docx`, pesan: 'File Word SK TPMPS diunduh.' }),
+  dpm: () => ({ susun: susunDPM, tanpaBingkai: true, kakiSampul: 28, kosongSampul: 30, judul: JUDUL_DOK.dpm(), file: `Dokumen_Penjaminan_Mutu_${String(sekolah().npsn || 'sekolah').replace(/\W/g, '')}_${ta(tahunRKT()).replace('/', '-')}.docx`, pesan: 'File Word Dokumen Penjaminan Mutu diunduh.' })
+};
 
 
 /* ===== HALAMAN KHUSUS ADMIN ===== */
@@ -3921,11 +4404,11 @@ function render() {
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const tombol = page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const tombol = ['tpmps','dpm'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
-    ${isPemantau() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(nav).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
+    ${isPemantau() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(m => (m[0] === 'tpmps' ? '<div class="navsep">SPMI</div>' : '') + nav(m)).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
     <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${me.tipe === 'pengguna' ? act('akun', icon('key') + 'Keamanan akun', '', 'sm') : ''}${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
   <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
   <div class="top"><div><h1>${namaMenu(MENU.find(m => m[0] === page))}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${htmlCariSekolah()}</div></div>${PAGES[page]()}</main>
@@ -3940,7 +4423,7 @@ function render() {
   const fpg = $('#filterPengguna'); if (fpg) fpg.onchange = ev => { filterPengguna = ev.target.value; render(); };
   const fs = $('#fSekolah'); if (fs) fs.onsubmit = ev => { ev.preventDefault(); run(async () => { await saveSekolah(); toast('Data sekolah disimpan'); }); };
   const fl = $('#fLogo'); if (fl) fl.onchange = () => fl.files[0] && run(async () => { await saveSekolah({ logo: await resizeLogo(fl.files[0]) }); toast('Logo disimpan'); });
-  if (page === 'dokumen') renderDokumen();
+  if (page === 'dokumen') renderDokumen(); else if (page === 'tpmps') renderDokumen(susunSK); else if (page === 'dpm') renderDokumen(susunDPM);
   const fp = $('#fPlan'); if (fp) fp.onchange = () => fp.files[0] && run(async () => {
     const p = JSON.parse(await fp.files[0].text());
     if (!confirm(`Ganti data Benahi, RKJM, RKT, dan ARKAS periode ${ta(tahunRKT())} dengan isi file ini?`)) return;
@@ -3991,13 +4474,13 @@ root.addEventListener('click', ev => {
   if (a === 'tab') { filter = id; return render(); }
   if (a === 'lap') { tabLap = id; return render(); }
   if (a === 'kw-cetak') return pilihCetakKw(id);
-  if (a === 'print') return page === 'dokumen' ? cetakDokumen() : run(page === 'rkas' ? cetakRKAS : page === 'sp3b' ? cetakSP3B : printPage, false);
+  if (a === 'print') return ['dokumen','tpmps','dpm'].includes(page) ? cetakDokumen(JUDUL_DOK[page]?.()) : run(page === 'rkas' ? cetakRKAS : page === 'sp3b' ? cetakSP3B : printPage, false);
   if (a === 'excel') return run(page === 'rkas' ? excelRKAS : page === 'sp3b' ? excelSP3B : exportExcel, false);
   if (a === 'sp3b-tahap') { sp3bTahap = Number(id) === 2 ? 2 : 1; return render(); }
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
   if (a === 'arkas-template' && isAdmin()) return run(templateKodeArkas, false);
-  if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(); } finally { b.disabled = false; } }, false); }
+  if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(OPSI_WORD[page]?.()); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPemantau())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPemantau() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
   if (a === 'saring-gugus' && isDinas()) { filter = id || ''; return render(); }
   if (isAdmin()) {
@@ -4031,6 +4514,12 @@ root.addEventListener('click', ev => {
   if (a === 'gen-rkjm') return run(generateRKJM);
   if (a === 'rkas-terima') return formPenerimaan();
   if (a === 'sp3b-atur') return formSP3B();
+  if (a === 'sk-ubah') return formSK();
+  if (a === 'tim-tambah') return formTim();
+  if (a === 'tim-ubah') { const t = spmiData().tim.find(x => x.id === id); return t && formTim(t); }
+  if (a === 'tim-hapus') { const t = spmiData().tim.find(x => x.id === id); if (!t || !confirm(`Hapus ${t.nama} dari tim?`)) return; return run(() => simpanSPMI({ tim: spmiData().tim.filter(x => x.id !== id) })); }
+  if (a === 'tim-profil') return run(timDariProfil);
+  if (a === 'dpm-atur') return formDPM();
   if (a === 'kw-tambah') return kwTabel ? toast('Tabel kuitansi belum ada di database. Jalankan ulang file SQL terbaru.') : formKuitansi();
   if (a === 'rkas-ambil') return run(ambilDariArkas);
   if (a === 'addrek') return run(() => addRKT([D.rekomendasi.find(r => r.id === id)]));
