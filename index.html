@@ -1080,6 +1080,74 @@ function htmlDaftarKode(teks, sel = -1, saran = [], judulSaran = 'Dipakai di ARK
 }
 
 // Pemilih kode di formulir Tambah/Ubah belanja: cari, pilih, lalu kolom kode & program terisi otomatis.
+/* ----- ARKAS: uraian barang/jasa dari Standar Harga (SSH) ----- */
+function pasangSSHArkas(x = {}) {
+  const kolom = $('#f_uraian')?.parentElement; if (!kolom) return;
+  const th = tahunRKT(), kec = kecSekolah();
+  kolom.insertAdjacentHTML('beforebegin', `<div class="kpick"><label for="f_cari_ssh">Cari uraian barang/jasa di Standar Harga (SSH ${th})</label>
+    <div class="kcari"><input id="f_cari_ssh" type="search" autocomplete="off" placeholder="Mis. kertas HVS, snack rapat, honorarium narasumber">
+    <select id="f_jenis_ssh" aria-label="Jenis standar harga"><option value="">Semua jenis</option></select></div>
+    ${kec ? `<label class="kcek"><input type="checkbox" id="f_kec_ssh" checked> Harga Kec. ${esc(kec)} saja (harga kecamatan lain disembunyikan)</label>` : ''}
+    <select id="f_pilih_ssh" size="7" aria-label="Hasil pencarian standar harga"></select>
+    <small id="f_ssh_info" class="mut" aria-live="polite">Memilih barang/jasa mengisi uraian, satuan, dan harga satuan. Uraian tetap bisa diketik sendiri bila tidak ada di SSH.</small></div>`);
+  const cariS = $('#f_cari_ssh'), jenisS = $('#f_jenis_ssh'), pilihS = $('#f_pilih_ssh'), infoS = $('#f_ssh_info'), kecS = $('#f_kec_ssh');
+  const isiJenis = () => {
+    if (!pilihS.isConnected) return;
+    const info = REF.info || {}, j = Object.keys(info.jenis || {}).sort(), lama = jenisS.value;
+    jenisS.innerHTML = '<option value="">Semua jenis</option>' + j.map(v => `<option ${v === lama ? 'selected' : ''}>${esc(v)}</option>`).join('');
+    if (!info.ssh) infoS.textContent = 'Daftar SSH belum diimpor admin (menu Referensi SSH). Uraian, satuan, dan harga bisa diketik sendiri.';
+  };
+  if (REF.siap) isiJenis(); else muatReferensi().then(isiJenis, () => {});
+  let hasil = [], nomor = 0, tunda;
+  const cari = async () => {
+    const kata = cariS.value.trim(), no = ++nomor;
+    if (!kata && !jenisS.value) { hasil = []; pilihS.innerHTML = '<option disabled>Ketik nama barang/jasa untuk mencari di SSH</option>'; return; }
+    pilihS.innerHTML = '<option disabled>Mencari...</option>';
+    try {
+      const r = await cariSSH(kata, { kecamatan: kecS?.checked ? kec : '', jenis: jenisS.value, batas: 120 });
+      if (no !== nomor || !pilihS.isConnected) return;
+      hasil = r;
+      const grup = new Map(); r.forEach((v, i) => { if (!grup.has(v.kode_rekening)) grup.set(v.kode_rekening, []); grup.get(v.kode_rekening).push(i); });
+      pilihS.innerHTML = r.length ? [...grup].map(([k, list]) => `<optgroup label="${esc(`${k} ${namaRek(k) || r[list[0]].kelompok}`)}">${list.map(i => { const v = r[i];
+        return `<option value="${i}">${esc(`${v.uraian}${v.spesifikasi ? ' \u00b7 ' + pendek(v.spesifikasi, 60) : ''} \u00b7 ${v.satuan} \u00b7 ${rp(v.harga)}`)}</option>`; }).join('')}</optgroup>`).join('')
+        + (r.length >= 120 ? '<option disabled>Hasil dibatasi 120 baris. Tambah kata pencarian agar lebih tepat.</option>' : '')
+        : '<option disabled>Tidak ada barang/jasa yang cocok. Uraian bisa diketik sendiri.</option>';
+    } catch (e) { if (no === nomor && pilihS.isConnected) pilihS.innerHTML = `<option disabled>${esc(e.message)}</option>`; }
+  };
+  cariS.oninput = () => { clearTimeout(tunda); tunda = setTimeout(cari, 300); };
+  jenisS.onchange = cari; if (kecS) kecS.onchange = cari;
+  const hargaIn = $('#f_harga'), jumlahIn = $('#f_jumlah');
+  hargaIn.insertAdjacentHTML('afterend', '<small id="f_total_arkas" class="mut" aria-live="polite"></small>');
+  const total = () => { $('#f_total_arkas').textContent = 'Total: ' + rp(Math.round((Number(jumlahIn.value) || 0) * (Number(hargaIn.value) || 0) * 100) / 100); };
+  [hargaIn, jumlahIn].forEach(el => el.addEventListener('input', total));
+  pilihS.onchange = () => {
+    const v = hasil[Number(pilihS.value)]; if (!v) return;
+    $('#f_uraian').value = v.uraian; $('#f_satuan').value = v.satuan; hargaIn.value = v.harga;
+    const spek = /^\s*kec\./i.test(v.spesifikasi) ? '' : pendek(v.spesifikasi, 80);
+    infoS.textContent = `Terpilih: ${v.uraian}${spek ? ' \u00b7 ' + spek : ''} \u00b7 ${v.satuan} \u00b7 ${rp(v.harga)} \u00b7 rekening ${v.kode_rekening}${/^\s*kec\./i.test(v.spesifikasi) ? ' \u00b7 ' + v.spesifikasi : ''}`;
+    total();
+  };
+  total();
+  if (x.uraian) cariS.value = x.uraian.split(/\s+/).slice(0, 3).join(' ');
+  cari();
+}
+// Rincian ARKAS yang uraian, satuan, dan harganya sama persis dengan satu barang SSH ikut membawa kode rekening, spesifikasi, dan ID standarnya.
+async function lengkapiDariSSH(rows) {
+  const simpan = new Map(), sama = (a, b) => normTeks(a) === normTeks(b);
+  let n = 0;
+  for (const r of rows) {
+    if (!r.uraian || r.kode_rekening) continue;
+    try {
+      if (!simpan.has(r.uraian)) simpan.set(r.uraian, await cariSSH(r.uraian, { batas: 200 }));
+      const cocok = simpan.get(r.uraian).filter(v => sama(v.uraian, r.uraian) && sama(v.satuan, r.satuan) && Number(v.harga) === Number(r.harga));
+      if (!cocok.length || cocok.some(v => v.kode_rekening !== cocok[0].kode_rekening)) continue;
+      const spek = v => /^\s*kec\./i.test(v.spesifikasi) ? '' : pendek(v.spesifikasi, 120);
+      r.kode_rekening = cocok[0].kode_rekening; n++;
+      if (cocok.every(v => spek(v) === spek(cocok[0]))) { r.spesifikasi = spek(cocok[0]); r.ssh_id = cocok.length === 1 ? cocok[0].id_standar || '' : ''; }
+    } catch { /* referensi SSH belum tersedia: kode rekening dilengkapi lewat tombol Ubah */ }
+  }
+  return n;
+}
 function pasangPemilihKode() {
   const kolom = $('#f_kode_program')?.parentElement; if (!kolom) return;
   kolom.insertAdjacentHTML('beforebegin', `<div class="kpick"><label for="f_cari_kode">Pilih kode kegiatan ARKAS</label>
@@ -1254,6 +1322,7 @@ const FORMS = {
       v => { const r = list.find(r => r.id === v.rkt) || cur, j = Number(v.jumlah) || 0, h = Number(v.harga) || 0;
         return save('arkas', [{ sumber_dana:v.sumber_dana, kode_program:v.kode_program, program:v.program, kode_sub:v.kode_sub, sub_program:v.sub_program, kode_kegiatan:v.kode_kegiatan, id:x.id || uid(), sekolah_id:SID, rkt_id:r.id, kegiatan_arkas:v.kegiatan_arkas, uraian:v.uraian, bulan:v.bulan, jumlah:j, satuan:v.satuan, harga:h, total:Math.round(j*h*100)/100 }]); });
     const sel = $('#f_rkt'); sel.onchange = () => { const r = list.find(r => r.id === sel.value); $('#f_kegiatan_arkas').innerHTML = opsi(r).map(o => `<option>${esc(o)}</option>`).join(''); $('#f_kegiatan_arkas').dispatchEvent(new Event('change')); };
+    pasangSSHArkas(x);
     pasangPemilihKode();
   }
 };
@@ -1823,8 +1892,9 @@ async function ambilDariArkas() {
       uraian: a.uraian || a.kegiatan_arkas, spesifikasi: '', volume: Number(a.jumlah) || 0, volume1: awal ? Number(a.jumlah) || 0 : 0, volume2: awal ? 0 : Number(a.jumlah) || 0, satuan: a.satuan, harga: Number(a.harga) || 0, jumlah: total, tahap1: awal ? total : 0, tahap2: awal ? 0 : total, ssh_id: '', arkas_id: a.id };
   });
   if (!rows.length) return toast(arkasRows().length ? 'Semua belanja ARKAS sudah ada di RKAS' : 'Belum ada belanja ARKAS. Isi menu ARKAS dulu.');
+  const berkode = await lengkapiDariSSH(rows);
   await save('rkas', rows);
-  toast(`${rows.length} rincian diambil dari ARKAS (bulan Januari\u2013Juni masuk Tahap I, Juli\u2013Desember Tahap II). Lengkapi kode rekeningnya lewat tombol Ubah.`);
+  toast(`${rows.length} rincian diambil dari ARKAS (bulan Januari\u2013Juni masuk Tahap I, Juli\u2013Desember Tahap II). ${berkode === rows.length ? 'Semua kode rekening terisi dari SSH.' : berkode ? `${berkode} kode rekening terisi dari SSH; lengkapi sisanya lewat tombol Ubah.` : 'Lengkapi kode rekeningnya lewat tombol Ubah.'}`);
 }
 
 /* ----- Susunan berjenjang (layar, cetak, Excel) ----- */
