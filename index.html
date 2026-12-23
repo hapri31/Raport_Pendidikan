@@ -287,6 +287,11 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .qsek{max-width:440px}
 @media(max-width:760px){#sk .csek{width:100%}#sk .csl{left:0;right:0;width:auto}}
 
+/* Analisis rapor di formulir RKT */
+#sk .rkti{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(239,237,255,.9);border:1px solid #DCD7FF;font-size:12.5px;line-height:1.45;color:var(--ink)}
+#sk .rkti p{margin:0}#sk .rkti .turun{color:#C62F34;font-weight:600}#sk .rkti .naik{color:#178237;font-weight:600}
+#sk .rkti .rkts{color:var(--mut);font-size:11.5px}
+#sk .rktc{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:500;color:var(--ink)}
 /* Perbandingan skor indikator */
 #sk .sbh{align-items:flex-start}#sk .sbt{display:flex;gap:8px;flex-wrap:wrap}
 #sk .sbt .btn.sm{border-radius:99px;padding:7px 14px;font-size:12.5px}
@@ -1211,11 +1216,34 @@ const FORMS = {
       v => save('rkjm', [{ id:x.id || uid(), sekolah_id:SID, awal:Number(v.awal) || tahunRKT(), indikator:v.indikator || '', program:v.program, baseline:num0(v.baseline), target1:num0(v.target1), target2:num0(v.target2), target3:num0(v.target3), target4:num0(v.target4) }]));
   },
   rkt(x = {}) {
-    const rek = D.rekomendasi.find(r => r.id === x.rekomendasi_id), opsi = inspirasiList(rek?.inspirasi);
-    modal(x.id ? 'Ubah kegiatan RKT' : 'Tambah kegiatan RKT', [['identifikasi','Identifikasi indikator','select',x.identifikasi,level1().map(i => i.kode+' '+i.nama)],['akar','Akar masalah','text',x.akar],['kegiatan','Kegiatan benahi','area',x.kegiatan],
+    const baru = !x.id;
+    if (baru && x._kand == null) return bukaFormRKT(x.identifikasi || '', null, x);
+    const { _kand: kand = [], _pilih: pilih = 0, ...xx } = x;
+    const rek = D.rekomendasi.find(r => r.id === x.rekomendasi_id), opsi = inspirasiList(rek?.inspirasi), daftar = level1().map(i => i.kode+' '+i.nama);
+    const lain = baru ? kand.filter((c, j) => j !== pilih && c.jenis === 'rek' && !c.diRKT) : [];
+    modal(baru ? 'Tambah kegiatan RKT' : 'Ubah kegiatan RKT', [['identifikasi','Identifikasi indikator','select',x.identifikasi || '',baru ? [['','\u2014 Pilih indikator \u2014'], ...daftar] : daftar],
+      ...(kand.length > 1 ? [['sumber','Isi otomatis dari','select',String(pilih),kand.map((c, j) => [String(j), c.label])]] : []),
+      ['akar','Akar masalah','area',x.akar],['kegiatan','Kegiatan benahi','area',x.kegiatan],
       ...(opsi.length ? [['pilih','Ganti implementasi dengan inspirasi (opsional)','select','(tetap)',['(tetap)',...opsi]]] : []),
       ['inspirasi','Kegiatan (inspirasi benahi)','area',x.inspirasi],['implementasi','Penjelasan kegiatan','area',x.implementasi],['sasaran','Sasaran','text',x.sasaran],['pic','Penanggung jawab (PIC)','text',x.pic],['waktu','Waktu pelaksanaan','text',x.waktu],['sumber_daya','Sumber daya','text',x.sumber_daya],['berbiaya','Membutuhkan biaya?','select',x.berbiaya || 'Ya',['Ya','Tidak']]],
-      v => save('rkt', [{ ...x, inspirasi:v.inspirasi, sasaran:v.sasaran, pic:v.pic, waktu:v.waktu, sumber_daya:v.sumber_daya, id:x.id || uid(), sekolah_id:SID, tahun:x.tahun || tahunRKT(), urut:x.urut ?? rkts().length, rekomendasi_id:x.rekomendasi_id || null, identifikasi:v.identifikasi || '', akar:v.akar, kegiatan:v.kegiatan, implementasi:v.pilih && v.pilih !== '(tetap)' ? v.pilih : v.implementasi, berbiaya:v.berbiaya, kegiatan_arkas:x.kegiatan_arkas || '' }]));
+      async v => {
+        const utama = { ...xx, inspirasi:v.inspirasi, sasaran:v.sasaran, pic:v.pic, waktu:v.waktu, sumber_daya:v.sumber_daya, id:x.id || uid(), sekolah_id:SID, tahun:x.tahun || tahunRKT(), urut:x.urut ?? rkts().length, rekomendasi_id:x.rekomendasi_id || null, identifikasi:v.identifikasi || '', akar:v.akar, kegiatan:v.kegiatan, implementasi:v.pilih && v.pilih !== '(tetap)' ? v.pilih : v.implementasi, berbiaya:v.berbiaya, kegiatan_arkas:x.kegiatan_arkas || '' };
+        const rows = [utama];
+        if (v.semua && lain.length) {
+          const ada = new Set([...rkts(), utama].map(r => r.identifikasi + '|' + r.akar)); let n = utama.urut + 1;
+          lain.forEach(c => { const r = { ...c.isi, id:uid(), sekolah_id:SID, tahun:tahunRKT(), urut:n, identifikasi:v.identifikasi || '' };
+            if (!ada.has(r.identifikasi + '|' + r.akar)) { ada.add(r.identifikasi + '|' + r.akar); rows.push(r); n++; } });
+        }
+        await save('rkt', rows);
+        if (rows.length > 1) toast(rows.length + ' kegiatan ditambahkan ke RKT');
+      });
+    if (baru) {
+      const form = $('.modal form'), sel = $('#f_identifikasi'), sumber = $('#f_sumber');
+      sel.onchange = () => bukaFormRKT(sel.value, null, {}, 'f_identifikasi');
+      if (sumber) sumber.onchange = () => bukaFormRKT(x.identifikasi, Number(sumber.value), {}, 'f_sumber');
+      form.querySelector('h2').insertAdjacentHTML('afterend', infoAnalisisRKT(x));
+      if (lain.length) form.lastElementChild.insertAdjacentHTML('beforebegin', `<label class="kcek rktc"><input type="checkbox" name="semua" value="ya"> Tambahkan juga ${lain.length} rekomendasi rapor lain untuk indikator ini</label>`);
+    }
   },
   arkas(x = {}) {
     const list = rkts().filter(r => r.berbiaya === 'Ya');
@@ -1229,6 +1257,91 @@ const FORMS = {
     pasangPemilihKode();
   }
 };
+/* ===== ANALISIS RAPOR UNTUK ISIAN RKT ===== */
+// Menyusun usulan isian RKT untuk satu indikator dari data rapor yang tersimpan:
+// 1) rekomendasi rapor untuk indikator itu, 2) baris Benahi sekolah, 3) rekomendasi indikator lain
+// yang akar masalahnya berada di indikator ini, 4) analisis skor indikator dan sub-indikatornya.
+const kodeNorm = t => String(t || '').trim().split(/\s+/)[0].replace(/\.+$/, '');
+const kecil = t => String(t || '').split(' ').map(w => /^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase()).join(' ');
+const waktuRKT = () => `Januari\u2013Desember ${tahunRKT()}`;
+const sumberDayaRKT = (berbiaya, arkas = []) => berbiaya === 'Ya' ? `Dana BOS${arkas.length ? ' (' + arkas.slice(0, 2).join('; ') + ')' : ''}, kepala sekolah, guru, dan tenaga kependidikan` : 'Kepala sekolah, guru, dan tenaga kependidikan';
+function pelaksanaRKT(k, nama) {
+  const n = String(nama || '').toLowerCase(), r = (sasaran, pic) => ({ sasaran, pic });
+  if (/bencana|perubahan iklim/.test(n)) return r('Peserta didik, guru, dan tenaga kependidikan', 'Tim Satuan Pendidikan Aman Bencana (SPAB)');
+  if (/keamanan|kekerasan|perundungan/.test(n)) return r('Peserta didik, guru, dan tenaga kependidikan', 'Tim Pencegahan dan Penanganan Kekerasan (TPPK)');
+  if (/gender|kebinekaan|kebhinekaan|inklusi/.test(n)) return r('Peserta didik, guru, dan tenaga kependidikan', 'Kepala sekolah dan guru kelas');
+  if (/partisipasi|orang tua|komite/.test(n)) return r('Orang tua/wali murid dan komite sekolah', 'Kepala sekolah dan komite sekolah');
+  if (/fasilitas|sarana|prasarana|sanitasi/.test(n)) return r('Sarana dan prasarana sekolah', 'Kepala sekolah dan pengelola sarana prasarana');
+  if (/kepemimpinan/.test(n)) return r('Kepala sekolah dan guru', 'Kepala sekolah');
+  if (/pembelajaran|refleksi|guru/.test(n)) return r('Guru', 'Kepala sekolah');
+  if (/^A/.test(k) || /literasi|numerasi|karakter|membaca|matematika/.test(n)) return r('Peserta didik', 'Guru kelas');
+  return r('Warga sekolah', 'Kepala sekolah');
+}
+const selisihInd = i => { const v = num(i.skor), l = num(i.skor_lalu); return v != null && l != null ? Math.round((v - l) * 100) / 100 : delta(i); };
+const subLemah = (k, maks = 2) => {
+  const bobot = x => ({ bad: 0, mid: 1, '': 2, ok: 3 })[tone(x.capaian)];
+  const urut = inds().filter(x => x.kode.startsWith(k + '.') && x.kode.split('.').length === 3 && num(x.skor) != null)
+    .sort((a, b) => bobot(a) - bobot(b) || num(a.skor) - num(b.skor));
+  const lemah = urut.filter(x => tone(x.capaian) !== 'ok').slice(0, maks);
+  return lemah.length ? lemah : urut.slice(0, 1);
+};
+function analisisRKT(k) {
+  const i = level1().find(x => x.kode === k); if (!i) return [];
+  const thn = Number(rapor()?.tahun), kand = [], ada = new Set();
+  const tambah = (jenis, label, isi, sumber) => {
+    const kunci = String(isi.akar || '').trim().toLowerCase();
+    if (kunci && ada.has(kunci)) return; ada.add(kunci); kand.push({ jenis, label, isi, sumber });
+  };
+  const isiRek = r => {
+    const arkas = arkasList(r.kegiatan_arkas), berbiaya = arkas.length ? 'Ya' : 'Tidak';
+    return { rekomendasi_id: r.id, akar: r.akar, kegiatan: r.kegiatan, inspirasi: r.kegiatan, implementasi: inspirasiList(r.inspirasi)[0] || '',
+      ...pelaksanaRKT(kodeNorm(r.akar) || k, r.akar || i.nama), waktu: waktuRKT(), sumber_daya: sumberDayaRKT(berbiaya, arkas), berbiaya, kegiatan_arkas: r.kegiatan_arkas || '' };
+  };
+  reks().filter(r => kodeNorm(r.identifikasi) === k).sort((a, b) => (b.prioritas ? 1 : 0) - (a.prioritas ? 1 : 0) || a.urut - b.urut)
+    .forEach(r => { const jenis = r.prioritas ? 'prioritas' : 'keseluruhan';
+      tambah('rek', `Rekomendasi ${jenis} rapor: ${pendek(r.akar, 60)}`, isiRek(r), `rekomendasi ${jenis} Rapor Pendidikan ${thn}`); });
+  benahis().filter(b => kodeNorm(b.identifikasi) === k).forEach(b => {
+    const rek = reks().find(r => r.akar === b.akar && kodeNorm(r.identifikasi) === k);
+    tambah('benahi', `Benahi sekolah: ${pendek(b.akar, 60)}`, { rekomendasi_id: rek?.id || null, akar: b.akar, kegiatan: b.program, inspirasi: b.program, implementasi: b.kegiatan,
+      ...pelaksanaRKT(kodeNorm(b.akar) || k, b.akar || i.nama), waktu: waktuRKT(), sumber_daya: sumberDayaRKT('Ya', arkasList(rek?.kegiatan_arkas)), berbiaya: 'Ya', kegiatan_arkas: rek?.kegiatan_arkas || '' }, `menu Benahi ${b.awal}`);
+  });
+  reks().filter(r => kodeNorm(r.identifikasi) !== k && (kodeNorm(r.akar_utama) === k || kodeNorm(r.akar).startsWith(k + '.')))
+    .forEach(r => tambah('akar', `Akar masalah ${kodeNorm(r.identifikasi)} di rapor: ${pendek(r.akar, 55)}`, isiRek(r), `rekomendasi rapor untuk ${kodeNorm(r.identifikasi)} yang akar masalahnya berada di ${k}`));
+  // Analisis skor: indikator + sub-indikator terlemah
+  const d = selisihInd(i), lalu = num(i.skor_lalu) ?? (d != null && num(i.skor) != null ? num(i.skor) - d : null);
+  const subs = subLemah(k), fokus = subs.length ? subs : [i];
+  const skorTeks = x => `skor ${x.skor || '-'}${short(x.capaian) ? ', ' + short(x.capaian) : ''}`;
+  const akar = subs.length ? subs.map(x => `${x.kode} ${x.nama} (${skorTeks(x)})`).join('; ')
+    : `${i.kode} ${i.nama} ${d != null && d < 0 ? `turun ${angka2(-d)} poin dibanding ${thn - 1}` : `masih ${kecil(short(i.capaian) || 'rendah')}`} (skor ${i.skor})`;
+  const target = d != null && d < 0 && lalu != null ? `kembali minimal ke ${angka2(lalu)}` : tone(i.capaian) === 'bad' ? 'naik ke capaian Sedang' : 'naik ke capaian Baik';
+  const p = pelaksanaRKT(k, i.nama);
+  const implementasi = `Rapor Pendidikan ${thn} menunjukkan skor ${i.kode} ${i.nama} ${i.skor} (${short(i.capaian) || 'capaian tidak tersedia'})` +
+    (d != null ? `, ${d < 0 ? 'turun' : d > 0 ? 'naik' : 'tetap'}${d ? ' ' + angka2(Math.abs(d)) : ''} dibanding ${thn - 1}` : '') + '. ' +
+    (subs.length ? `Bagian yang paling perlu dibenahi: ${subs.map(x => `${x.kode} ${x.nama} (${skorTeks(x)})`).join('; ')}. ` : '') +
+    `Sekolah memetakan penyebabnya bersama ${kecil(p.sasaran)}, menyusun langkah perbaikan, melaksanakannya sepanjang ${tahunRKT()}, dan memantau hasilnya pada Rapor Pendidikan berikutnya dengan target skor ${i.kode} ${target}.`;
+  const kegiatan = `Penguatan ${fokus.map(x => kecil(x.nama)).join(' serta ')}`;
+  tambah('skor', `Analisis skor rapor ${thn}: ${subs.length ? 'sub-indikator ' + subs.map(x => x.kode).join(', ') : i.kode}`,
+    { rekomendasi_id: null, akar, kegiatan, inspirasi: kegiatan, implementasi, ...p, waktu: waktuRKT(), sumber_daya: sumberDayaRKT('Ya'), berbiaya: 'Ya', kegiatan_arkas: '' },
+    `analisis skor indikator dan sub-indikator Rapor Pendidikan ${thn}`);
+  return kand;
+}
+function bukaFormRKT(identifikasi = '', n = null, awal = {}, fokus = '') {
+  const kand = identifikasi ? analisisRKT(kodeNorm(identifikasi)) : [];
+  const sudah = new Set(rkts().map(r => r.identifikasi + '|' + r.akar));
+  kand.forEach(c => { c.diRKT = sudah.has(identifikasi + '|' + c.isi.akar); if (c.diRKT) c.label += ' (sudah di RKT)'; });
+  const c = n != null ? kand[n] : kand.find(y => !y.diRKT) || kand[0];
+  FORMS.rkt({ ...awal, identifikasi, ...(c ? c.isi : {}), _kand: kand, _pilih: c ? kand.indexOf(c) : 0 });
+  if (fokus) $('#' + fokus)?.focus();
+}
+function infoAnalisisRKT(x) {
+  const k = kodeNorm(x.identifikasi), i = level1().find(y => y.kode === k), c = x._kand?.[x._pilih];
+  if (!i || !c) return '';
+  const d = selisihInd(i), subs = subLemah(k, 3), adaRek = x._kand.some(y => y.jenis === 'rek');
+  return `<div class="rkti" role="note"><b>Hasil analisis Rapor Pendidikan ${esc(rapor()?.tahun)}</b>
+    <p>${esc(i.kode + ' ' + i.nama)}: skor <b>${esc(i.skor)}</b> <span class="tag ${tone(i.capaian)}">${esc(short(i.capaian) || 'Tidak tersedia')}</span>${d != null && d !== 0 ? ` <span class="${d < 0 ? 'turun' : 'naik'}">${d < 0 ? '\u25bc turun' : '\u25b2 naik'} ${angka2(Math.abs(d))}</span>` : ''}</p>
+    ${subs.length ? `<p>Sub-indikator terendah: ${subs.map(y => `${esc(y.kode + ' ' + pendek(y.nama, 60))} <b>${esc(y.skor)}</b>`).join(' \u00b7 ')}</p>` : ''}
+    <p class="rkts">Isian diambil dari ${esc(c.sumber)}${adaRek ? '' : `. Rapor tidak memuat rekomendasi khusus untuk ${esc(k)}`}. Sasaran, PIC, waktu, dan sumber daya berupa usulan; periksa dan sesuaikan sebelum menyimpan.</p></div>`;
+}
 async function addRKT(list) { let n = rkts().length; const have = new Set(rkts().map(r => r.identifikasi+'|'+r.akar)); const rows = list.filter(Boolean).filter(r => !have.has(r.identifikasi+'|'+r.akar)).map(r => rktFrom(r, n++)); await save('rkt', rows); toast(rows.length ? rows.length + ' kegiatan ditambahkan ke RKT' : 'Sudah ada di RKT'); }
 
 /* ===== CETAK PDF & EXCEL (semua menu) ===== */
@@ -3852,12 +3965,10 @@ root.addEventListener('click', ev => {
   if (a === 'rkas-ambil') return run(ambilDariArkas);
   if (a === 'addrek') return run(() => addRKT([D.rekomendasi.find(r => r.id === id)]));
   if (a === 'prio') {
-    const i = level1().find(x => x.kode === id), list = reks().filter(r => kode(r.identifikasi) === id);
+    const i = level1().find(x => x.kode === id);
     if (!i) return;
-    if (list.length) return run(() => addRKT(list.filter(r => r.prioritas).length ? list.filter(r => r.prioritas) : list.slice(0,2)));
-    const sub = inds().filter(x => x.kode.startsWith(id + '.') && tone(x.capaian) === 'bad').map(x => x.kode + ' ' + x.nama);
     page = 'rkt'; render();
-    return FORMS.rkt({ identifikasi:i.kode+' '+i.nama, akar: sub.slice(0,2).join('; '), berbiaya:'Ya' });
+    return bukaFormRKT(i.kode + ' ' + i.nama);
   }
   if (a === 'import') {
     if (!parsed) return;
