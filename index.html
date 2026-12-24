@@ -334,6 +334,18 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .sbd{justify-self:end;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #sk .sbd.up{background:#E3F6E8;color:#178237}#sk .sbd.dn{background:#FDE7E8;color:#C62F34}#sk .sbd.n{background:#EEEDF7;color:var(--mut)}
 @media(max-width:760px){#sk .sbr{grid-template-columns:minmax(0,1fr) 54px 80px;gap:6px 10px}#sk .sbn{grid-column:1/-1}}
+/* Unduh Rapor */
+#sk .ufile{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px solid #DAD7F5;background:rgba(245,243,255,.75)}
+#sk .ufile>div{flex:1;min-width:180px}
+#sk .ufile small{display:block;color:var(--mut)}
+#sk .ufile>svg{flex:none;color:#5B4BFF}
+#sk .tools label.btn,#sk .ufile label.btn{margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#sk details.udet>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}
+#sk details.udet>summary::-webkit-details-marker{display:none}
+#sk details.udet>summary::before{content:'\25B8';color:#5B4BFF}
+#sk details.udet[open]>summary::before{content:'\25BE'}
+#sk details.udet[open]>summary{margin-bottom:10px}
+@media(max-width:760px){#sk .g3.ustat{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sk .ustat .stat{padding:10px}#sk .ustat .stat b{font-size:15px;overflow-wrap:anywhere}}
 /* Kuitansi & Pajak BOS */
 #sk .kwf fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0;display:grid;gap:10px;min-width:0;background:rgba(255,255,255,.55)}
 #sk .kwf legend{font-weight:700;padding:0 6px;color:var(--ink)}
@@ -433,6 +445,7 @@ const I = {
  dash:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  school:'M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6',
  up:'M12 16V4M7 9l5-5 5 5M4 20h16',
+ down:'M12 4v12M7 11l5 5 5-5M4 20h16',
  chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
  flag:'M5 21V4h13l-3 4 3 4H5',
  list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
@@ -455,7 +468,7 @@ const I = {
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
-const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['kuitansi','Kuitansi','kwt'],['pajak','Pajak BOS','pajak'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],['tpmps','SK TPMPS','sk'],['dpm','Dokumen Penjaminan Mutu','mutu'],
+const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['kuitansi','Kuitansi','kwt'],['pajak','Pajak BOS','pajak'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],['unduh','Unduh Rapor','down'],['tpmps','SK TPMPS','sk'],['dpm','Dokumen Penjaminan Mutu','mutu'],
   ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
   ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
@@ -1237,8 +1250,9 @@ dashboard() {
 sekolah() { return formSekolah(); },
 benahi() { return pageBenahi(); },
 dokumen() { return pageDokumen(); },
+unduh() { return pageUnduh(); },
 upload() {
-  return `<div class="stack">${canEdit() ? `<div class="drop" id="drop"><h2>Unggah file Rapor Pendidikan (.xlsx)</h2><p class="mut">Unduhan "Rapor PBD" satuan pendidikan. File dibaca di browser, lalu hasilnya disimpan ke database.</p><br><input type="file" id="fRapor" accept=".xlsx" aria-label="File rapor" style="max-width:320px"></div>` : ''}
+  return `<div class="stack">${canEdit() ? `<div class="drop" id="drop"><h2>Unggah file Rapor Pendidikan (.xlsx)</h2><p class="mut">Unduhan "Rapor PBD" satuan pendidikan. File dibaca di browser, lalu hasilnya disimpan ke database. File aslinya ikut disimpan agar bisa diunduh kembali dengan lembar RKJP dan ARKAS terisi (menu Unduh Rapor).</p><br><input type="file" id="fRapor" accept=".xlsx" aria-label="File rapor" style="max-width:320px"></div>` : ''}
   ${parsed ? `<div class="card stack"><div class="row"><div><h2>Pratinjau: ${esc(parsed.nama_file)}</h2><small>Tahun ${parsed.tahun} \u00b7 ${parsed.ind.length} indikator \u00b7 ${parsed.rek.length} rekomendasi \u00b7 ${parsed.rek.filter(r => r.prioritas).length} prioritas</small></div>${act('import','Simpan data','','')}</div>${table(['Prioritas','Skor','Akar masalah'], parsed.rek.filter(r => r.prioritas).map(r => `<tr><td>${esc(r.v[0])}</td><td>${esc(r.v[2])}</td><td>${esc(r.v[4])}</td></tr>`))}</div>` : ''}
   <div class="card stack"><h2>Rapor tersimpan</h2>${table(['Tahun','File','Indikator','Aksi'], [...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<tr><td>${r.tahun}</td><td>${esc(r.nama_file)}</td><td>${D.indikator.filter(i => i.rapor_id === r.id).length}</td><td>${canEdit() ? act('del-rapor','Hapus',r.id,'sm del') : '-'}</td></tr>`))}</div></div>`;
 },
@@ -4037,6 +4051,379 @@ async function buatSlideRKT() {
 }
 
 
+
+/* =====================================================================
+   UNDUH RAPOR \u2014 file Rapor Pendidikan asli diunduh kembali dengan
+   lembar "3. Lembar Kerja RKJP" dan "4. Lembar Kerja ARKAS" terisi dari
+   data RKT dan ARKAS. Isi file (.xlsx) diubah langsung di XML-nya sehingga
+   lembar lain, format, gambar, dan tautan tetap seperti aslinya.
+   ===================================================================== */
+const kolAngka = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
+const kolHuruf = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+const xmlEsc = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const xmlAtrEsc = s => xmlEsc(s).replace(/"/g, '&quot;');
+const xmlUnesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+  .replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+const atrXml = (tag, n) => { const m = tag.match(new RegExp('\\s' + n + '="([^"]*)"')); return m ? xmlUnesc(m[1]) : null; };
+const tanpaAtr = (tag, nama) => nama.reduce((t, n) => t.replace(new RegExp('\\s' + n + '="[^"]*"', 'g'), ''), tag);
+const pisahSel = ref => { const m = /^\$?([A-Z]{1,3})\$?(\d+)$/.exec(ref); return m ? [m[1], +m[2]] : null; };
+function jalurXml(dasar, target) {
+  if (target.startsWith('/')) return target.slice(1);
+  const p = dasar.split('/'); p.pop();
+  for (const s of target.split('/')) { if (s === '..') p.pop(); else if (s && s !== '.') p.push(s); }
+  return p.join('/');
+}
+const jalurRels = part => { const p = part.split('/'), f = p.pop(); return [...p, '_rels', f + '.rels'].join('/'); };
+function relasiXml(xml) {
+  const m = {};
+  for (const t of xml.match(/<Relationship\b[^>]*>/g) || []) m[atrXml(t, 'Id')] = { target: atrXml(t, 'Target'), type: atrXml(t, 'Type') || '', mode: atrXml(t, 'TargetMode') };
+  return m;
+}
+function teksBersama(xml) {
+  return (xml.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || []).map(si => (si.match(/<t\b[^>]*>[\s\S]*?<\/t>/g) || []).map(t => xmlUnesc(t.replace(/^<t\b[^>]*>|<\/t>$/g, ''))).join(''));
+}
+// Pisahkan lembar kerja: bagian sebelum baris, daftar baris, dan bagian sesudahnya.
+function pecahLembar(xml) {
+  const a = xml.indexOf('<sheetData'), b0 = xml.indexOf('>', a);
+  if (a < 0 || xml[b0 - 1] === '/') throw new Error('Lembar kerja kosong.');
+  const b = xml.indexOf('</sheetData>');
+  const baris = (xml.slice(b0 + 1, b).match(/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g) || []).map(x => {
+    const buka = x.match(/^<row\b[^>]*?\/?>/)[0];
+    const sel = (x.slice(buka.length).match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || []).map(c => { const tag = c.match(/^<c\b[^>]*?\/?>/)[0]; const [kol] = pisahSel(atrXml(tag, 'r')) || ['']; return { kol, xml: c, tag }; });
+    return { n: +atrXml(buka, 'r'), buka, sel };
+  });
+  return { kepala: xml.slice(0, b0 + 1), baris, ekor: xml.slice(b) };
+}
+function nilaiSel(c, ss) {
+  const t = atrXml(c.tag, 't');
+  if (t === 'inlineStr') return (c.xml.match(/<t\b[^>]*>[\s\S]*?<\/t>/g) || []).map(x => xmlUnesc(x.replace(/^<t\b[^>]*>|<\/t>$/g, ''))).join('');
+  const v = c.xml.match(/<v>([\s\S]*?)<\/v>/);
+  if (!v) return '';
+  return t === 's' ? (ss[+v[1]] ?? '') : xmlUnesc(v[1]);
+}
+// Isi satu sel: angka, teks (inline string), atau rumus dengan nilai tersimpan.
+function selXml(ref, s, isi) {
+  const gaya = s != null && s !== '' ? ` s="${s}"` : '';
+  if (isi && typeof isi === 'object' && 'rumus' in isi) return `<c r="${ref}"${gaya}><f>${xmlEsc(isi.rumus)}</f><v>${Number(isi.nilai) || 0}</v></c>`;
+  if (typeof isi === 'number' && isFinite(isi)) return `<c r="${ref}"${gaya}><v>${isi}</v></c>`;
+  const t = String(isi ?? '').trim();
+  return t ? `<c r="${ref}"${gaya} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(t)}</t></is></c>` : `<c r="${ref}"${gaya}/>`;
+}
+function geserRumus(f, batas, d) {
+  return f.replace(/(^|[^A-Za-z0-9_.!'"])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g, (m, pre, s1, k, s2, n) => pre + s1 + k + s2 + (+n > batas ? +n + d : n));
+}
+// Geser referensi "A1" / "A1:F9" (dipisah spasi) untuk baris sesudah batas.
+function geserRentang(daftar, mulai, batas, d) {
+  return daftar.split(/\s+/).filter(Boolean).map(rg => {
+    const [p, q = p] = rg.split(':'), a = pisahSel(p), b = pisahSel(q);
+    if (!a || !b) return rg;
+    let r1 = a[1], r2 = b[1];
+    if (r1 > batas) { r1 += d; r2 += d; }
+    else if (r2 > batas) r2 += d;
+    else if (r1 >= mulai) return null;            // berada di baris isian lama: dibuat ulang
+    const x = a[0] + r1, y = b[0] + r2;
+    return p === q ? x : x + ':' + y;
+  }).filter(Boolean).join(' ');
+}
+function lebarKolom(xml) {
+  const dasar = Number(atrXml(xml.match(/<sheetFormatPr\b[^>]*>/)?.[0] || '', 'defaultColWidth')) || 8.43, m = {};
+  for (const t of xml.match(/<col\b[^>]*>/g) || []) { const w = Number(atrXml(t, 'width')) || dasar; for (let i = +atrXml(t, 'min'); i <= Math.min(+atrXml(t, 'max'), 60); i++) m[i] = w; }
+  return k => m[kolAngka(k)] || dasar;
+}
+// Jumlah baris teks bila dibungkus per kata pada lebar cpl karakter.
+function barisBungkus(p, cpl) {
+  let n = 1, pj = 0;
+  for (const k of String(p).split(/\s+/).filter(Boolean)) {
+    if (!pj) pj = k.length; else if (pj + 1 + k.length <= cpl) pj += 1 + k.length; else { n++; pj = k.length; }
+    while (pj > cpl) { n++; pj -= cpl; }
+  }
+  return n;
+}
+// Perkiraan tinggi baris (pt) agar teks terbungkus terlihat utuh, karena Excel tidak menyesuaikan sendiri.
+function tinggiBaris(isi, kolom, lebar, minimal) {
+  let baris = 1;
+  kolom.forEach((k, i) => {
+    const t = isi[i]; if (t == null || typeof t === 'object' || typeof t === 'number') return;
+    const cpl = Math.max(4, Math.floor(lebar(k)));
+    const n = String(t).split('\n').reduce((s, p) => s + barisBungkus(p, cpl), 0);
+    baris = Math.max(baris, n);
+  });
+  return Math.min(409, Math.max(minimal, Math.round((baris * 12.75 + 5) * 4) / 4));
+}
+function tambahGaya(gayaXml, dasar, ubah) {
+  const m = gayaXml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/);
+  if (!m) return [gayaXml, dasar];
+  const xf = m[1].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
+  let x = xf[dasar] || xf[0] || '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>';
+  x = x.replace(/\snumFmtId="\d+"/, '').replace(/^<xf\b/, `<xf numFmtId="${ubah.format}"`);
+  if (!/applyNumberFormat=/.test(x)) x = x.replace(/^<xf\b/, '<xf applyNumberFormat="1"'); else x = x.replace(/applyNumberFormat="[^"]*"/, 'applyNumberFormat="1"');
+  if (/<alignment\b/.test(x)) x = x.replace(/<alignment\b([^>]*?)(\/?)>/, (t, a, tutup) => `<alignment${a.replace(/\shorizontal="[^"]*"/, '')} horizontal="${ubah.rata}"${tutup}>`);
+  else x = x.endsWith('/>') ? x.replace(/\/>$/, `><alignment horizontal="${ubah.rata}" vertical="top" wrapText="1"/></xf>`) : x.replace(/<\/xf>$/, `<alignment horizontal="${ubah.rata}" vertical="top" wrapText="1"/></xf>`);
+  if (!/applyAlignment=/.test(x)) x = x.replace(/^<xf\b/, '<xf applyAlignment="1"');
+  const sama = xf.indexOf(x); if (sama >= 0) return [gayaXml, sama];
+  const isi = m[1] + x, n = xf.length;
+  const blok = m[0].replace(m[1], () => isi).replace(/(<cellXfs\b[^>]*?)\scount="\d+"/, `$1 count="${n + 1}"`);
+  return [gayaXml.replace(m[0], () => blok), n];
+}
+// Isi tabel isian sebuah lembar. spec: { kolom, baris, minimal, label:{teks:nilai}, gaya:{kol:idx}, rumus:{kol:(n,isi)=>({rumus,nilai})} }
+function isiTabelLembar(xml, ss, spec, namaLembar) {
+  const L = pecahLembar(xml), cari = n => L.baris.find(r => r.n === n);
+  const teksA = r => { const c = r?.sel.find(x => x.kol === 'A'); return c ? nilaiSel(c, ss).trim() : ''; };
+  const kepalaTabel = L.baris.find(r => r.sel.some(c => /^no\.?$/i.test(nilaiSel(c, ss).trim())) && r.sel.some(c => /kegiatan/i.test(nilaiSel(c, ss))));
+  if (!kepalaTabel) throw new Error(`Format lembar "${namaLembar}" tidak dikenali (kepala tabel "No" tidak ditemukan).`);
+  const awal = L.baris.find(r => r.n > kepalaTabel.n && teksA(r) === '1');
+  if (!awal) throw new Error(`Format lembar "${namaLembar}" tidak dikenali (baris isian nomor 1 tidak ditemukan).`);
+  const mulai = awal.n; let slot = 0;
+  while (cari(mulai + slot) && teksA(cari(mulai + slot)) === String(slot + 1)) slot++;
+  const batas = mulai + slot - 1, T = Math.max(spec.baris.length, spec.minimal), d = T - slot;
+  const lebar = lebarKolom(L.kepala);
+  const gayaAwal = Object.fromEntries(awal.sel.map(c => [c.kol, atrXml(c.tag, 's')]));
+  const atrBaris = tanpaAtr(awal.buka.replace(/\/>$/, '>'), ['r', 'ht', 'customHeight', 'spans']).replace(/^<row/, '').replace(/>$/, '');
+  const tinggiAwal = Math.min(Number(atrXml(awal.buka, 'ht')) || 20.1, 30);
+  // Label identitas (mis. Nama Satuan, NPSN): nilai ditulis di sel sesudah label (atau sesudah gabungan sel label).
+  const gab = (L.ekor.match(/<mergeCell\b[^>]*>/g) || []).map(t => atrXml(t, 'ref')).filter(Boolean);
+  for (const [label, nilai] of Object.entries(spec.label || {})) {
+    if (!String(nilai || '').trim()) continue;
+    for (const r of L.baris) {
+      if (r.n >= mulai) break;
+      const c = r.sel.find(x => nilaiSel(x, ss).trim().toLowerCase() === label.toLowerCase());
+      if (!c) continue;
+      const g = gab.find(rg => { const [p, q] = rg.split(':'); const a = pisahSel(p), b = pisahSel(q || p); return a && b && a[1] <= r.n && b[1] >= r.n && kolAngka(a[0]) <= kolAngka(c.kol) && kolAngka(b[0]) >= kolAngka(c.kol); });
+      const kol = kolHuruf((g ? kolAngka(pisahSel(g.split(':')[1] || g)[0]) : kolAngka(c.kol)) + 1);
+      const ada = r.sel.find(x => x.kol === kol), s = ada ? atrXml(ada.tag, 's') : atrXml(c.tag, 's');
+      const baru = { kol, xml: selXml(kol + r.n, s, String(nilai)), tag: '' };
+      r.sel = ada ? r.sel.map(x => x === ada ? baru : x) : [...r.sel, baru].sort((x, y) => kolAngka(x.kol) - kolAngka(y.kol));
+      break;
+    }
+  }
+  const tulisBaris = r => r.buka.endsWith('/>') && !r.sel.length ? r.buka : r.buka.replace(/\/>$/, '>') + r.sel.map(c => c.xml).join('') + '</row>';
+  const keluar = [];
+  L.baris.filter(r => r.n < mulai).forEach(r => keluar.push(tulisBaris(r)));
+  for (let i = 0; i < T; i++) {
+    const n = mulai + i, isi = spec.baris[i], sel = [];
+    spec.kolom.forEach((k, j) => {
+      const s = spec.gaya?.[k] ?? gayaAwal[k] ?? gayaAwal.B;
+      let v = j === 0 ? i + 1 : isi ? isi[j - 1] : '';
+      if (isi && spec.rumus?.[k]) v = spec.rumus[k](n, isi);
+      sel.push(selXml(k + n, s, v));
+    });
+    const ht = isi ? tinggiBaris([null, ...isi], spec.kolom, lebar, tinggiAwal) : tinggiAwal;
+    keluar.push(`<row r="${n}"${atrBaris} ht="${ht}" customHeight="1">${sel.join('')}</row>`);
+  }
+  L.baris.filter(r => r.n > batas).forEach(r => {
+    const n = r.n + d;
+    const buka = r.buka.replace(/\sr="\d+"/, ` r="${n}"`);
+    const sel = r.sel.map(c => ({ ...c, xml: c.xml.replace(/^(<c\b[^>]*?\sr=")([A-Z]+)\d+"/, `$1$2${n}"`).replace(/<f\b([^>]*)>([\s\S]*?)<\/f>/g, (m, a, f) => `<f${a.replace(/\sref="([^"]*)"/, (x, rg) => ` ref="${geserRentang(rg, mulai, batas, d)}"`)}>${geserRumus(f, batas, d)}</f>`) }));
+    keluar.push(tulisBaris({ buka, sel }));
+  });
+  let ekor = L.ekor;
+  if (d) {
+    ekor = ekor.replace(/<mergeCell\b[^>]*>/g, t => { const v = geserRentang(atrXml(t, 'ref'), mulai, batas, d); return v ? t.replace(/\sref="[^"]*"/, ` ref="${v}"`) : ''; })
+      .replace(/<(hyperlink|conditionalFormatting|dataValidation)\b[^>]*>/g, t => t.replace(/\s(ref|sqref)="([^"]*)"/, (m, a, v) => ` ${a}="${geserRentang(v, mulai, batas, d) || v}"`))
+      .replace(/<brk\b[^>]*>/g, t => t.replace(/\sid="(\d+)"/, (m, v) => ` id="${+v > batas ? +v + d : v}"`))
+      .replace(/<formula>([\s\S]*?)<\/formula>/g, (m, f) => `<formula>${geserRumus(f, batas, d)}</formula>`);
+    ekor = ekor.replace(/(<mergeCells\b[^>]*?)\scount="\d+"/, (m, a) => `${a} count="${(ekor.match(/<mergeCell\b/g) || []).length}"`);
+  }
+  let kepala = L.kepala.replace(/<dimension\b[^>]*>/, t => t.replace(/\sref="([^"]*)"/, (m, v) => ` ref="${geserRentang(v, 0, batas, d) || v}"`));
+  return { xml: kepala + keluar.join('') + ekor, mulai, batas, d };
+}
+function geserGambar(xml, batas, d) {
+  // Nomor baris jangkar gambar dihitung dari 0; baris Excel ke-n = indeks n-1.
+  return xml.replace(/(<(?:\w+:)?(?:from|to)>[\s\S]*?<(?:\w+:)?row>)(\d+)(<\/(?:\w+:)?row>)/g, (m, a, n, b) => a + (+n >= batas ? Math.max(0, +n + d) : n) + b);
+}
+async function isiRaporXlsx(JSZip, data, isi, tipe = 'blob') {
+  const zip = await JSZip.loadAsync(data);
+  const baca = async p => { const f = zip.file(p); if (!f) throw new Error('Bagian ' + p + ' tidak ada di file.'); return f.async('string'); };
+  const wb = await baca('xl/workbook.xml'), rel = relasiXml(await baca('xl/_rels/workbook.xml.rels'));
+  const lembar = (wb.match(/<sheet\b[^>]*>/g) || []).map((t, i) => ({ i, nama: atrXml(t, 'name') || '', rid: atrXml(t, 'r:id') }));
+  const ssPath = Object.values(rel).find(r => /sharedStrings$/.test(r.type));
+  const ss = ssPath && zip.file(jalurXml('xl/workbook.xml', ssPath.target)) ? teksBersama(await baca(jalurXml('xl/workbook.xml', ssPath.target))) : [];
+  const gayaPath = jalurXml('xl/workbook.xml', (Object.values(rel).find(r => /\/styles$/.test(r.type)) || { target: 'styles.xml' }).target);
+  let gaya = zip.file(gayaPath) ? await baca(gayaPath) : null, wbBaru = wb, adaRumus = false;
+  const hasil = {};
+  for (const tugas of isi) {
+    const L = lembar.find(x => tugas.nama.test(x.nama));
+    if (!L || !rel[L.rid]) throw new Error(`Lembar "${tugas.judul}" tidak ditemukan. Pastikan file adalah Rapor PBD asli dari raporpendidikan.kemendikdasmen.go.id.`);
+    const path = jalurXml('xl/workbook.xml', rel[L.rid].target);
+    const spec = { ...tugas, gaya: {} };
+    if (gaya && tugas.angka) for (const [k, ubah] of Object.entries(tugas.angka)) {
+      const pecah = pecahLembar(await baca(path)), ref = pecah.baris.find(r => r.sel.some(c => /^no\.?$/i.test(nilaiSel(c, ss).trim())));
+      const dasar = +((ref && pecah.baris.find(r => r.n > ref.n && r.sel.find(c => c.kol === 'A' && nilaiSel(c, ss).trim() === '1'))?.sel.find(c => c.kol === 'B')?.tag.match(/\ss="(\d+)"/)?.[1]) || 0);
+      [gaya, spec.gaya[k]] = tambahGaya(gaya, dasar, ubah);
+    }
+    const r = isiTabelLembar(await baca(path), ss, spec, tugas.judul);
+    zip.file(path, r.xml);
+    if (tugas.rumus) adaRumus = true;
+    if (r.d) {
+      const sr = zip.file(jalurRels(path)) ? relasiXml(await baca(jalurRels(path))) : {};
+      for (const x of Object.values(sr)) if (/\/drawing$/.test(x.type) && x.mode !== 'External') {
+        const dp = jalurXml(path, x.target); if (zip.file(dp)) zip.file(dp, geserGambar(await baca(dp), r.batas, r.d));
+      }
+      wbBaru = wbBaru.replace(/<definedName\b[^>]*>[\s\S]*?<\/definedName>/g, t => {
+        if (atrXml(t, 'localSheetId') !== String(L.i) || !/_xlnm\.Print_Area/.test(atrXml(t, 'name') || '')) return t;
+        return t.replace(/>([\s\S]*?)</, (m, f) => '>' + f.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g, (y, k, n) => k + (+n > r.batas ? +n + r.d : n)) + '<');
+      });
+    }
+    hasil[tugas.judul] = { baris: tugas.baris.length, mulai: r.mulai, tambah: r.d };
+  }
+  if (gaya) zip.file(gayaPath, gaya);
+  if (wbBaru !== wb) zip.file('xl/workbook.xml', wbBaru);
+  // Rantai hitung lama dibuang agar Excel menyusunnya ulang (rumus Total baru tidak tercatat di sana).
+  if (adaRumus && zip.file('xl/calcChain.xml')) {
+    zip.remove('xl/calcChain.xml');
+    zip.file('xl/_rels/workbook.xml.rels', (await baca('xl/_rels/workbook.xml.rels')).replace(/<Relationship\b[^>]*calcChain[^>]*\/>/g, ''));
+    zip.file('[Content_Types].xml', (await baca('[Content_Types].xml')).replace(/<Override\b[^>]*calcChain[^>]*\/>/g, ''));
+  }
+  const berkas = await zip.generateAsync({ type: tipe, compression: 'DEFLATE', compressionOptions: { level: 6 }, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  return { berkas, hasil };
+}
+// Spesifikasi dua lembar isian rapor dari data aplikasi.
+function tugasRapor(d) {
+  return [
+    { nama: /LEMBAR\s*KERJA\s*RKJP/i, judul: '3. Lembar Kerja RKJP', kolom: ['A', 'B', 'C', 'D', 'E', 'F'], minimal: 4, baris: d.rkjp, label: { 'Nama Satuan': d.nama, 'NPSN': d.npsn } },
+    { nama: /LEMBAR\s*KERJA\s*ARKAS/i, judul: '4. Lembar Kerja ARKAS', kolom: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'], minimal: 4, baris: d.arkas,
+      angka: { G: { format: 0, rata: 'right' }, I: { format: 3, rata: 'right' }, J: { format: 3, rata: 'right' } },
+      rumus: { J: (n, x) => ({ rumus: `G${n}*I${n}`, nilai: (Number(x[5]) || 0) * (Number(x[7]) || 0) }) } }
+  ];
+}
+const JSZIP_CDN = ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'];
+let janjiZip = null;
+function muatJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return janjiZip ||= (async () => {
+    for (const src of JSZIP_CDN) { try { await muatSkrip(src); if (window.JSZip) return window.JSZip; } catch {} }
+    janjiZip = null;
+    throw new Error('Pustaka pengolah file Excel tidak bisa dimuat. Periksa koneksi internet.');
+  })();
+}
+function keBase64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function dariBase64(b) { const s = atob(b || ''), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const ukuranFile = n => n >= 1048576 ? (n / 1048576).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+// File rapor asli disimpan di tabel rapor_berkas (base64) dan hanya diambil saat diunduh.
+const BERKAS_LOKAL = new Map();   // rapor_id -> { nama, data: Uint8Array, tersimpan }
+const STATUS_BERKAS = {};         // rapor_id -> { ada, nama, ukuran, lokal, tanpaTabel, galat }
+const cekBerkasJalan = new Set();
+const tabelBerkasHilang = e => /PGRST205|42P01/.test(String(e?.code || '')) || /rapor_berkas/i.test(String(e?.message || ''));
+async function cekBerkas(r) {
+  const b = BERKAS_LOKAL.get(r.id);
+  if (b) return STATUS_BERKAS[r.id] = { ada: true, nama: b.nama, ukuran: b.data.length, lokal: !b.tersimpan };
+  if (IS_PREVIEW) return STATUS_BERKAS[r.id] = { ada: false };
+  const { data, error } = await sb.from('rapor_berkas').select('rapor_id,nama_file,ukuran').eq('rapor_id', r.id).maybeSingle();
+  if (error) { if (tabelBerkasHilang(error)) return STATUS_BERKAS[r.id] = { ada: false, tanpaTabel: true }; throw dbErr(error); }
+  return STATUS_BERKAS[r.id] = data ? { ada: true, nama: data.nama_file, ukuran: Number(data.ukuran) || 0 } : { ada: false };
+}
+async function ambilBerkasRapor(r) {
+  if (BERKAS_LOKAL.has(r.id)) return BERKAS_LOKAL.get(r.id);
+  if (IS_PREVIEW) return null;
+  const { data, error } = await sb.from('rapor_berkas').select('nama_file,isi').eq('rapor_id', r.id).maybeSingle();
+  if (error) { if (tabelBerkasHilang(error)) { STATUS_BERKAS[r.id] = { ada: false, tanpaTabel: true }; return null; } throw dbErr(error); }
+  if (!data?.isi) { STATUS_BERKAS[r.id] = { ada: false }; return null; }
+  const b = { nama: data.nama_file, data: dariBase64(data.isi), tersimpan: true };
+  BERKAS_LOKAL.set(r.id, b);
+  return b;
+}
+async function simpanBerkasRapor(r, nama, data) {
+  BERKAS_LOKAL.set(r.id, { nama, data, tersimpan: IS_PREVIEW });
+  STATUS_BERKAS[r.id] = { ada: true, nama, ukuran: data.length, lokal: !IS_PREVIEW };
+  if (IS_PREVIEW) return;
+  const { error } = await sb.from('rapor_berkas').upsert({ rapor_id: r.id, sekolah_id: r.sekolah_id || SID, nama_file: nama, ukuran: data.length, isi: keBase64(data) }, { onConflict: 'rapor_id' });
+  if (error) { if (tabelBerkasHilang(error)) STATUS_BERKAS[r.id].tanpaTabel = true; throw dbErr(error); }
+  BERKAS_LOKAL.get(r.id).tersimpan = true;
+  STATUS_BERKAS[r.id].lokal = false;
+}
+// Dipanggil saat rapor baru disimpan dari menu Upload Rapor. Kegagalan tidak membatalkan impor.
+async function simpanBerkasImpor(r, file) {
+  if (!file) return '';
+  try { await simpanBerkasRapor(r, file.name, new Uint8Array(await file.arrayBuffer())); return ''; }
+  catch (e) { console.warn(e); return tabelBerkasHilang(e) ? '. File asli belum tersimpan: jalankan ulang SQL terbaru (tabel rapor_berkas).' : '. File asli belum tersimpan: ' + pesanError(e); }
+}
+async function cekLembarRapor(data) {
+  const zip = await (await muatJSZip()).loadAsync(data);
+  const wb = await zip.file('xl/workbook.xml')?.async('string');
+  if (!wb) throw new Error('File bukan buku kerja Excel (.xlsx) yang valid.');
+  const nama = (wb.match(/<sheet\b[^>]*>/g) || []).map(t => atrXml(t, 'name') || '');
+  for (const t of tugasRapor({ rkjp: [], arkas: [] })) if (!nama.some(n => t.nama.test(n))) throw new Error(`Lembar "${t.judul}" tidak ada di file ini. Pilih file Rapor PBD asli (RAPOR-PBD-...xlsx).`);
+}
+function dataUnduhRapor() {
+  const s = sekolah(), rk = rkts(), urut = new Map(rk.map((r, i) => [r.id, i])), byId = new Map(rk.map(r => [r.id, r]));
+  const ark = arkasRows().slice().sort((a, b) => (urut.get(a.rkt_id) - urut.get(b.rkt_id)) || (BULAN.indexOf(a.bulan) - BULAN.indexOf(b.bulan)));
+  return {
+    nama: s.nama || '', npsn: s.npsn || '',
+    rkjp: rk.map(r => [r.identifikasi, r.akar, r.kegiatan, r.implementasi, r.berbiaya === 'Tidak' ? 'Tidak' : 'Ya']),
+    arkas: ark.map(a => { const r = byId.get(a.rkt_id) || {}; return [r.kegiatan, r.implementasi, a.kegiatan_arkas, a.uraian, a.bulan, Number(a.jumlah) || 0, a.satuan, Number(a.harga) || 0]; })
+  };
+}
+function namaRaporTerisi(nama, r) {
+  const s = sekolah(), cadangan = `RAPOR-PBD-${String(s.nama || 'SEKOLAH').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '')}-${s.npsn || ''}-DATA-${r.tahun}`;
+  const dasar = String(nama || '').replace(/\.xlsx$/i, '').replace(/-RKJP-ARKAS-terisi$/i, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || cadangan;
+  return dasar + '-RKJP-ARKAS-terisi.xlsx';
+}
+async function unduhRaporTerisi() {
+  const r = rapor(); if (!r) throw new Error('Belum ada rapor. Unggah dulu di menu Upload Rapor.');
+  toast('Menyiapkan file rapor...');
+  const b = await ambilBerkasRapor(r);
+  if (!b) { if (page === 'unduh') render(); throw new Error('File rapor asli belum tersimpan. Klik "Pilih file rapor asli", lalu pilih file RAPOR-PBD yang dulu diunggah.'); }
+  const JSZip = await muatJSZip();
+  const d = dataUnduhRapor();
+  const { berkas } = await isiRaporXlsx(JSZip, b.data, tugasRapor(d));
+  unduhBlob(berkas, namaRaporTerisi(b.nama || r.nama_file, r));
+  toast(`Rapor terisi diunduh: ${d.rkjp.length} kegiatan RKJP, ${d.arkas.length} baris ARKAS`);
+}
+async function pakaiBerkasAsli(file) {
+  const r = rapor(); if (!r || !file) return;
+  const ganti = STATUS_BERKAS[r.id]?.ada;
+  if (!/\.xlsx$/i.test(file.name)) throw new Error('Pilih file Excel (.xlsx) Rapor PBD asli.');
+  if (file.size > 10485760) throw new Error('File terlalu besar (maksimal 10 MB).');
+  toast('Memeriksa file...');
+  const data = new Uint8Array(await file.arrayBuffer());
+  await cekLembarRapor(data);
+  const p = await parseRapor(file);
+  if (p.tahun && Number(p.tahun) !== Number(r.tahun) && !confirm(`File ini Rapor ${p.tahun}, sedangkan rapor yang dipilih ${r.tahun}. Tetap pakai file ini?`)) return;
+  const s = sekolah(), npsn = file.name.match(/(?:^|[-_ ])(\d{8})(?=[-_ .])/)?.[1];
+  if (npsn && s.npsn && npsn !== s.npsn && !confirm(`Nama file menunjukkan NPSN ${npsn}, sedangkan sekolah ini NPSN ${s.npsn} (${s.nama}). Tetap pakai file ini?`)) return;
+  if (canEdit()) {
+    try { await simpanBerkasRapor(r, file.name, data); toast(ganti ? 'File asli diganti' : 'File asli disimpan untuk unduhan berikutnya'); }
+    catch (e) { console.warn(e); toast(tabelBerkasHilang(e) ? 'File asli hanya dipakai di sesi ini (tabel rapor_berkas belum dibuat).' : 'File asli hanya dipakai di sesi ini: ' + pesanError(e)); }
+  } else {
+    BERKAS_LOKAL.set(r.id, { nama: file.name, data, tersimpan: false });
+    STATUS_BERKAS[r.id] = { ada: true, nama: file.name, ukuran: data.length, lokal: true };
+  }
+  if (!ganti) await unduhRaporTerisi();
+}
+function pasangUnduh() {
+  const f = $('#fRaporAsli');
+  if (f) f.onchange = ev => { const file = ev.target.files[0]; ev.target.value = ''; if (file) run(() => pakaiBerkasAsli(file)); };
+}
+function pageUnduh() {
+  const r = rapor();
+  if (!r) return `<div class="card stack"><h2>Belum ada rapor</h2><p class="mut">${canEdit() ? 'Unggah file Rapor PBD (.xlsx) di menu Upload Rapor terlebih dahulu. File aslinya disimpan agar bisa diunduh kembali di sini.' : 'Operator sekolah belum mengunggah Rapor Pendidikan.'}</p>${canEdit() ? `<div>${act('go','Upload Rapor','upload','')}</div>` : ''}</div>`;
+  const st = STATUS_BERKAS[r.id];
+  if (!st && !cekBerkasJalan.has(r.id)) {
+    cekBerkasJalan.add(r.id);
+    cekBerkas(r).catch(e => { STATUS_BERKAS[r.id] = { ada: false, galat: pesanError(e) }; }).finally(() => { cekBerkasJalan.delete(r.id); if (page === 'unduh') render(); });
+  }
+  const d = dataUnduhRapor(), namaAsli = st?.nama || r.nama_file || 'RAPOR-PBD-....xlsx';
+  const berkas = !st ? `<div class="ufile"><span class="mut">Memeriksa file rapor asli...</span></div>`
+    : st.ada ? `<div class="ufile">${icon('file')}<div><b>${esc(st.nama)}</b><small>${ukuranFile(st.ukuran)} \u00b7 ${st.lokal ? 'dipakai di browser ini saja' + (canEdit() ? ' (belum tersimpan di database)' : '') : 'file asli tersimpan di aplikasi'}</small></div>${canEdit() ? '<label class="btn sm alt" for="fRaporAsli">Ganti file asli</label>' : ''}</div>`
+    : `<div class="warn">File rapor asli tahun ${r.tahun} belum tersimpan${st.tanpaTabel ? ' karena tabel <b>rapor_berkas</b> belum ada di database (jalankan ulang SQL terbaru)' : st.galat ? ' (' + esc(st.galat) + ')' : ''}. Pilih file <b>${esc(r.nama_file || 'RAPOR-PBD-....xlsx')}</b> yang dulu diunggah. ${canEdit() && !st.tanpaTabel ? 'File akan disimpan agar unduhan berikutnya langsung jadi.' : 'File hanya dipakai di browser ini.'}</div>`;
+  const tombol = st && !st.ada ? `<label class="btn" for="fRaporAsli">${icon('down')}Pilih file rapor asli lalu unduh</label>` : act('unduh-rapor', icon('down') + 'Unduh rapor terisi (.xlsx)', '', '');
+  const kurang = [!d.rkjp.length && `RKT ${tahunRKT()} belum ada, lembar RKJP akan berisi baris kosong.`, !d.arkas.length && `Belum ada belanja ARKAS ${tahunRKT()}, lembar ARKAS akan berisi baris kosong.`].filter(Boolean);
+  return `<div class="stack">
+  <div class="card stack">
+    <div><h2>Rapor Pendidikan ${r.tahun} yang sudah diisi RKJP dan ARKAS</h2>
+    <p class="mut">File rapor asli (<b>${esc(namaAsli)}</b>) diunduh kembali dengan lembar <b>3. Lembar Kerja RKJP</b> dan <b>4. Lembar Kerja ARKAS</b> terisi dari data RKT dan ARKAS di aplikasi. Lembar lain, format, dan gambar tidak berubah.</p></div>
+    <div class="g3 ustat"><div class="stat"><small>Kegiatan RKJP</small><b>${d.rkjp.length}</b></div><div class="stat"><small>Baris ARKAS</small><b>${d.arkas.length}</b></div><div class="stat"><small>Total anggaran</small><b>${rp(totalArkas())}</b></div></div>
+    ${berkas}
+    ${kurang.length ? `<div class="warn">${kurang.map(esc).join('<br>')}${canEdit() ? ` ${act('go', 'Buka RKT', 'rkt')}` : ''}</div>` : ''}
+    <div class="tools">${tombol}<input type="file" id="fRaporAsli" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-label="File rapor asli"></div>
+    <small class="mut">Nama Satuan dan NPSN ikut diisi. Baris isian ditambah otomatis bila lebih dari 4, dan kolom Total memakai rumus Jumlah \u00d7 Harga Satuan.</small>
+  </div>
+  <details class="card udet"><summary><b>Isi lembar 3. Lembar Kerja RKJP</b> <small class="mut">${d.rkjp.length} baris</small></summary>${table(['No', 'Identifikasi', 'Akar masalah', 'Kegiatan benahi', 'Biaya'], d.rkjp.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x[0])}</td><td>${esc(pendek(x[1], 90))}</td><td>${esc(pendek(x[2], 120))}</td><td>${esc(x[4])}</td></tr>`), 'Belum ada kegiatan RKT.')}</details>
+  <details class="card udet"><summary><b>Isi lembar 4. Lembar Kerja ARKAS</b> <small class="mut">${d.arkas.length} baris</small></summary>${table(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Jumlah', 'Harga', 'Total'], d.arkas.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(pendek(x[2], 80))}</td><td>${esc(pendek(x[3], 80))}</td><td>${esc(x[4])}</td><td>${fmt(x[5])} ${esc(x[6])}</td><td>${rp(x[7])}</td><td>${rp(x[5] * x[7])}</td></tr>`), 'Belum ada belanja ARKAS.')}</details>
+</div>`;
+}
+
 /* ===== HALAMAN KHUSUS ADMIN ===== */
 const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
 const namaGugusId = id => daftarGugus.find(g => g.id === id)?.nama || '';
@@ -4622,7 +5009,7 @@ function render() {
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm','unduh'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
@@ -4637,6 +5024,7 @@ function render() {
   const sel = $('#pilihRapor'); if (sel) sel.onchange = ev => { tahunRapor = ev.target.value; render(); };
   pasangCariSekolah();
   pasangKuitansi();
+  pasangUnduh();
   const qs = $('#qSek'); if (qs) qs.oninput = ev => { qSek = ev.target.value; const p = ev.target.selectionStart; render(); const n = $('#qSek'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch {} } };
   const fpg = $('#filterPengguna'); if (fpg) fpg.onchange = ev => { filterPengguna = ev.target.value; render(); };
   const fs = $('#fSekolah'); if (fs) fs.onsubmit = ev => { ev.preventDefault(); run(async () => { await saveSekolah(); toast('Data sekolah disimpan'); }); };
@@ -4653,7 +5041,7 @@ function render() {
   const frs = $('#fRefSek'); if (frs) frs.onchange = () => { const f = frs.files[0]; frs.value = ''; f && run(() => imporRefSekolah(f)); };
   const fc = $('#fPulih'); if (fc) fc.onchange = () => { const f = fc.files[0], tujuan = $('#tujuanImpor')?.value || 'baru'; fc.value = ''; f && run(() => imporCadangan(f, tujuan)); };
   const fr = $('#fRapor'); if (fr) {
-    const take = f => f && run(async () => { parsed = null; toast('Membaca file...'); parsed = await parseRapor(f); toast('File terbaca. Periksa lalu simpan.'); });
+    const take = f => f && run(async () => { parsed = null; toast('Membaca file...'); parsed = await parseRapor(f); parsed.berkas = f; toast('File terbaca. Periksa lalu simpan.'); });
     fr.onchange = ev => take(ev.target.files[0]);
     const d = $('#drop'); d.ondragover = ev => ev.preventDefault(); d.ondrop = ev => { ev.preventDefault(); take(ev.dataTransfer.files[0]); };
   }
@@ -4698,6 +5086,7 @@ root.addEventListener('click', ev => {
   if (a === 'ref-muat') { REF.galat = ''; return render(); }
   if (a === 'arkas-bawaan' && isAdmin()) return run(kembalikanKodeArkas);
   if (a === 'arkas-template' && isAdmin()) return run(templateKodeArkas, false);
+  if (a === 'unduh-rapor') { b.disabled = true; return run(async () => { try { await unduhRaporTerisi(); } finally { if (b.isConnected) b.disabled = false; } }, false); }
   if (a === 'slide') { b.disabled = true; return run(async () => { try { await buatSlideRKT(); } finally { b.disabled = false; } }, false); }
   if (a === 'word') { b.disabled = true; return run(async () => { try { await simpanWord(OPSI_WORD[page]?.()); } finally { b.disabled = false; } }, false); }
   if (a === 'sekolah-buka' && (isAdmin() || isPemantau())) return run(async () => { await muatSekolah(id); page = 'dashboard'; toast((isPemantau() ? 'Melihat: ' : 'Sekolah aktif: ') + sekolah().nama); });
@@ -4758,10 +5147,11 @@ root.addEventListener('click', ev => {
       if (lama.length && !confirm(`Rapor ${parsed.tahun} sudah ada. Ganti dengan file ini?`)) { b.disabled = false; return; }
       const r = buildImport(parsed);
       await save('rapor', [r.rapor]); await save('indikator', r.indikator); await save('rekomendasi', r.rekomendasi);
+      const pesanBerkas = await simpanBerkasImpor(r.rapor, parsed.berkas);
       await remove('rapor', lama.map(x => x.id));
       const nama = parsed.nama_sekolah;
       if (isAdmin() && ((!s.nama && nama) || (!s.npsn && npsnFile))) { try { await save('sekolah', [{ ...sekolah(), nama:s.nama || nama || '', npsn:s.npsn || npsnFile || '' }]); } catch (er) { console.warn(er); } }
-      tahunRapor = r.rapor.id; parsed = null; page = 'analisis'; toast('Rapor disimpan');
+      tahunRapor = r.rapor.id; parsed = null; page = 'analisis'; toast('Rapor disimpan' + pesanBerkas);
     });
   }
 });
