@@ -334,6 +334,68 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .sbd{justify-self:end;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #sk .sbd.up{background:#E3F6E8;color:#178237}#sk .sbd.dn{background:#FDE7E8;color:#C62F34}#sk .sbd.n{background:#EEEDF7;color:var(--mut)}
 @media(max-width:760px){#sk .sbr{grid-template-columns:minmax(0,1fr) 54px 80px;gap:6px 10px}#sk .sbn{grid-column:1/-1}}
+/* Pendaftaran akun */
+#sk .ldaftar .lform{justify-content:flex-start;padding-top:40px}
+#sk .ldaftar .lside{justify-content:flex-start;gap:22px}
+#sk .ldaftar .lart{flex:none;min-height:0;max-height:320px}
+#sk .dlangkah{list-style:none;display:grid;gap:14px;margin:0;padding:0 8px 8px 0;counter-reset:dl}
+#sk .dlangkah li{counter-increment:dl;display:grid;grid-template-columns:28px 1fr;gap:2px 10px;font-size:12.5px;line-height:1.5;color:var(--lmut)}
+#sk .dlangkah li::before{content:counter(dl);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#EDE7FE;color:var(--ungu);font-weight:700;font-size:12px}
+#sk .dlangkah b{color:var(--ink2);font-size:13px}
+#sk .ldaftar .lform h1{font-size:26px}
+#sk .ldaftar .lsub{margin:8px 0 18px}
+#sk .ldaftar label{font-size:12px;font-weight:600;color:var(--tx);margin:0 0 6px}
+#sk .ldaftar input[type=tel],#sk .ldaftar select,#sk .ldaftar textarea,#sk .ldaftar input[type=file]{background:var(--inp);border:1px solid transparent;border-radius:6px;padding:12px 14px;font-size:13.5px;color:var(--tx);margin-bottom:14px}
+#sk .ldaftar input[type=tel]:focus,#sk .ldaftar select:focus,#sk .ldaftar textarea:focus{background:#fff;border-color:#C4B5FD;box-shadow:0 0 0 3px rgba(124,58,237,.13);outline:none}
+#sk .ldaftar textarea{min-height:58px;padding:10px 14px;margin-bottom:0}
+#sk .ldaftar input[type=file]{padding:9px 10px;font-size:12px;margin-bottom:6px;background:#fff;border:1px dashed #C9BCF5}
+#sk .dperan{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#sk .dperan legend{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:6px;padding:0}
+#sk .dperan label{display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 12px;border:1px solid #E4DEF7;border-radius:8px;background:#fff;cursor:pointer;position:relative;transition:border-color .15s,background .15s}
+#sk .dperan label input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#sk .dperan label b{font-size:13px;color:var(--ink2)}
+#sk .dperan label small{font-size:11px;line-height:1.4;color:var(--lmut);font-weight:400}
+#sk .dperan label:last-of-type:nth-of-type(odd){grid-column:1/-1}
+#sk .dperan label.on{border-color:var(--ungu);background:#F5F1FF;box-shadow:0 0 0 2px rgba(91,45,191,.12)}
+#sk .dperan label:focus-within{outline:2px solid #C4B5FD;outline-offset:1px}
+#sk .dlist{display:grid;gap:4px;margin:-8px 0 10px}
+#sk .dlist button{text-align:left;padding:8px 12px;border-radius:6px;background:#fff;border:1px solid #ECE8F8;display:flex;flex-direction:column;gap:1px}
+#sk .dlist button:hover,#sk .dlist button:focus{border-color:#C4B5FD;background:#FAF8FF;outline:none}
+#sk .dlist b{font-size:12.5px;color:var(--ink2)}
+#sk .dlist small{font-size:11px;color:var(--lmut)}
+#sk .dnote{display:block;font-size:11.5px;line-height:1.5;color:var(--lmut);margin:-6px 0 14px}
+#sk .dpilih{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:#F5F1FF;border:1px solid #DCD2FB;margin-bottom:14px}
+#sk .dpilih b{display:block;font-size:13px;color:var(--ink2)}
+#sk .dpilih small{font-size:11px;color:var(--lmut)}
+#sk .dbayar{border:1px solid #E4DEF7;border-radius:10px;padding:14px;margin:4px 0 14px;background:linear-gradient(180deg,#FBFAFF,#F6F2FF)}
+#sk .dbayar p{font-size:12.5px;line-height:1.55;color:var(--tx);margin:0 0 10px}
+#sk .dbayar .dj{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+#sk .drek{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px dashed #C9BCF5;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+#sk .drek small{display:block;font-size:11px;color:var(--lmut)}
+#sk .drek b{font-size:17px;letter-spacing:.04em;color:var(--ungu)}
+#sk .dmetode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#sk .dmetode label{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid #E4DEF7;cursor:pointer;font-weight:500}
+#sk .dmetode input{width:auto;margin:0;accent-color:var(--ungu)}
+#sk #dBuktiLihat{margin:0 0 14px}
+#sk #dBuktiLihat img{display:block;max-width:100%;max-height:180px;border-radius:6px;border:1px solid #E4DEF7;margin-bottom:4px}
+#sk .errt{color:#C62F34}
+#sk .warnt{color:#B35F0C}
+#sk .dhp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+#sk .dmuat{padding:60px 0;text-align:center;color:var(--lmut)}
+#sk .dok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#E3F6E8;color:#178237;margin-bottom:14px}
+#sk .dok svg{width:28px;height:28px}
+#sk .dring{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 14px;font-size:12.5px}
+#sk .dring dt{color:var(--lmut)}
+#sk .dring dd{margin:0;color:var(--tx);font-weight:600;overflow-wrap:anywhere}
+#sk a.btn{text-decoration:none}
+#sk .nav em.nbadge{margin-left:auto;background:#F59E0B;color:#fff;border-radius:999px;font-size:10.5px;font-style:normal;font-weight:700;padding:1px 7px;line-height:1.5}
+#sk .dperiksa .dring{font-size:13px}
+#sk .dbuktiadm img{display:block;max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line)}
+#sk .dbuktib{padding:0;background:none;border:0;cursor:zoom-in;display:block;margin-bottom:4px}
+#sk .dbuktib.besar{cursor:zoom-out}
+#sk .dbuktib.besar img{max-height:none}
+@media(max-width:900px){#sk .ldaftar .lart{display:none}#sk .ldaftar .lside{order:2;padding:4px 22px 22px}#sk .ldaftar .lform{padding-top:22px}}
+@media(max-width:480px){#sk .dperan{grid-template-columns:minmax(0,1fr)}}
 /* Unduh Rapor */
 #sk .ufile{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px solid #DAD7F5;background:rgba(245,243,255,.75)}
 #sk .ufile>div{flex:1;min-width:180px}
@@ -464,12 +526,14 @@ const I = {
  tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
  sah:'M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4',
  key:'M21 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM13.3 10.7L4 20M7 17l2 2M4.5 19.5l2 2',
+ userplus:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+ cekbulat:'M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3',
  eyeoff:'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2'
 };
 const icon = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // [kunci, label, ikon, khusus admin?]
 const MENU = [['dashboard','Dashboard','dash'],['sekolah','Sekolah','school'],['upload','Upload Rapor','up'],['analisis','Hasil Analisis','chart'],['benahi','Benahi','list'],['rkjm','RKJM','flag'],['rkt','RKT (RKJP)','list'],['arkas','ARKAS','money'],['rkas','RKAS','sheet'],['sp3b','SP3B','sah'],['kuitansi','Kuitansi','kwt'],['pajak','Pajak BOS','pajak'],['laporan','Laporan','file'],['dokumen','Dokumen PBD','file'],['unduh','Unduh Rapor','down'],['tpmps','SK TPMPS','sk'],['dpm','Dokumen Penjaminan Mutu','mutu'],
-  ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
+  ['daftar','Data Sekolah','city','admin'],['pengguna','Pengguna','users','admin'],['pendaftaran','Pendaftaran Akun','userplus','admin'],['referensi','Referensi SSH','tag','admin'],['cadangan','Cadangan & Migrasi','db','admin'],
   ['binaan','Sekolah Binaan','city','pengawas']];
 const BOTTOM = ['dashboard','analisis','rkt','arkas'];
 
@@ -682,6 +746,7 @@ async function muatDaftar() {
     daftarSekolah = MEM.sekolah.filter(s => isAdmin() || (isPengawas() ? s.gugus_id === me.gugus_id
       : normKab(s.gugus_id ? MEM.gugus.find(g => g.id === s.gugus_id)?.kabupaten : s.dok?.kabupaten) === kab)).map(s => structuredClone(s)).sort(urut);
     daftarPengguna = isAdmin() ? MEM.pengguna.map(({ password, ...p }) => ({ ...p })).sort(urut) : [];
+    if (isAdmin()) await muatPendaftaran();
     if (isPemantau()) { const ids = new Set(daftarSekolah.map(s => s.id)), f = t => MEM[t].filter(r => ids.has(r.sekolah_id)); ringkasGugus = hitungRingkas(f('rapor'), f('benahi'), f('rkt'), f('arkas')); }
     return;
   }
@@ -690,6 +755,7 @@ async function muatDaftar() {
     ambilSemua(() => sb.from('gugus').select('id,nama,kecamatan,kabupaten').order('nama').order('id'))
   ]);
   daftarSekolah = s; daftarGugus = g;
+  if (isAdmin()) await muatPendaftaran();
   if (isAdmin()) daftarPengguna = await ambilSemua(() => sb.from('pengguna').select('id,sekolah_id,gugus_id,kabupaten,username,nama,peran,aktif,created_at').order('username').order('id'));
   if (isPemantau()) {
     const [rap, ben, rk, ark] = await Promise.all([
@@ -1251,6 +1317,7 @@ sekolah() { return formSekolah(); },
 benahi() { return pageBenahi(); },
 dokumen() { return pageDokumen(); },
 unduh() { return pageUnduh(); },
+pendaftaran() { return pagePendaftaran(); },
 upload() {
   return `<div class="stack">${canEdit() ? `<div class="drop" id="drop"><h2>Unggah file Rapor Pendidikan (.xlsx)</h2><p class="mut">Unduhan "Rapor PBD" satuan pendidikan. File dibaca di browser, lalu hasilnya disimpan ke database. File aslinya ikut disimpan agar bisa diunduh kembali dengan lembar RKJP dan ARKAS terisi (menu Unduh Rapor).</p><br><input type="file" id="fRapor" accept=".xlsx" aria-label="File rapor" style="max-width:320px"></div>` : ''}
   ${parsed ? `<div class="card stack"><div class="row"><div><h2>Pratinjau: ${esc(parsed.nama_file)}</h2><small>Tahun ${parsed.tahun} \u00b7 ${parsed.ind.length} indikator \u00b7 ${parsed.rek.length} rekomendasi \u00b7 ${parsed.rek.filter(r => r.prioritas).length} prioritas</small></div>${act('import','Simpan data','','')}</div>${table(['Prioritas','Skor','Akar masalah'], parsed.rek.filter(r => r.prioritas).map(r => `<tr><td>${esc(r.v[0])}</td><td>${esc(r.v[2])}</td><td>${esc(r.v[4])}</td></tr>`))}</div>` : ''}
@@ -4424,6 +4491,434 @@ function pageUnduh() {
 </div>`;
 }
 
+
+/* =====================================================================
+   PENDAFTARAN AKUN \u2014 "Belum punya akun? Klik di sini" di halaman login.
+   Calon pengguna memilih peran, sekolah/gugus/kabupaten, nama lengkap, username,
+   password, lalu membayar. Akun dibuat setelah admin menyetujui (menu Pendaftaran Akun).
+   ===================================================================== */
+const REKENING_BAWAAN = { buka: true, biaya: 0, bank: 'BRI', no_rekening: '004701010683535', atas_nama: 'Hapriawan', catatan: '' };
+// Peran yang bisa dipilih di formulir: kepala sekolah (= peran operator) dan pengawas.
+// Akun viewer dan Dinas Pendidikan tetap dibuat admin di menu Pengguna.
+const PERAN_DAFTAR = [
+  ['operator', 'Kepala sekolah', 'Mengunggah rapor dan menyusun perencanaan sekolah'],
+  ['pengawas', 'Pengawas', 'Melihat semua sekolah di gugus binaan']
+];
+const NAMA_PERAN_DAFTAR = { operator: 'Kepala sekolah', viewer: 'Viewer sekolah', pengawas: 'Pengawas', dinas: 'Dinas Pendidikan' };
+const namaPeranDaftar = p => NAMA_PERAN_DAFTAR[p] || p;
+const DFT = { info: null, peran: 'operator', pilih: null, bukti: '', q: '' };
+let daftarPendaftaran = [], pengaturanDaftar = null, pendaftaranGalat = '', filterDaftar = 'menunggu';
+const jumlahMenunggu = () => daftarPendaftaran.filter(d => d.status === 'menunggu').length;
+const tglJam = v => v ? new Date(v).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+const tabelDaftarHilang = e => /PGRST20[25]|42P01|42883/.test(String(e?.code || '')) || /pendaftaran|pengaturan|info_pendaftaran|daftar_akun/i.test(String(e?.message || ''));
+const POLA_BUKTI = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const nomorWA = hp => { let d = String(hp || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; };
+
+// Bahan formulir: pengaturan pembayaran, sekolah terdaftar + SD referensi yang belum terdaftar, gugus.
+async function muatInfoDaftar() {
+  let x;
+  if (IS_PREVIEW) {
+    const gg = new Map(MEM.gugus.map(g => [g.id, g]));
+    x = { pengaturan: MEM.pengaturan, ada_referensi: !!(MEM.ref_sekolah || []).length, referensi: MEM.ref_sekolah || [],
+      sekolah: MEM.sekolah.map(s => ({ id: s.id, npsn: s.npsn, nama: s.nama, kecamatan: s.dok?.kecamatan || '', kabupaten: gg.get(s.gugus_id)?.kabupaten || s.dok?.kabupaten || '' })),
+      gugus: MEM.gugus.map(g => ({ id: g.id, nama: g.nama, kecamatan: g.kecamatan, kabupaten: g.kabupaten })) };
+  } else {
+    await initSupabase();
+    const { data, error } = await sb.rpc('info_pendaftaran');
+    if (error) throw tabelDaftarHilang(error) ? new Error('Fitur pendaftaran belum aktif. Admin perlu menjalankan ulang SQL terbaru di Supabase.') : dbErr(error);
+    x = data || {};
+  }
+  const terdaftar = new Set((x.sekolah || []).map(s => npsnRapi(s.npsn)).filter(Boolean));
+  const ref = (x.ada_referensi ? (x.referensi || []).map(barisRef) : daftarBawaanRef()).filter(r => r.npsn && !terdaftar.has(r.npsn));
+  DFT.info = {
+    pengaturan: { ...REKENING_BAWAAN, ...(x.pengaturan || {}) },
+    gugus: x.gugus || [],
+    sekolah: [
+      ...(x.sekolah || []).map(s => ({ kunci: 's:' + s.id, id: s.id, npsn: s.npsn || '', nama: s.nama || '', kecamatan: s.kecamatan || '', kabupaten: s.kabupaten || '', terdaftar: true })),
+      ...ref.map(r => ({ kunci: 'r:' + r.npsn, id: '', npsn: r.npsn, nama: r.nama, kecamatan: r.kecamatan, kabupaten: r.kabupaten, alamat: r.alamat, desa: r.desa, provinsi: r.provinsi, terdaftar: false }))
+    ]
+  };
+  return DFT.info;
+}
+function cariSekolahDaftar(q) {
+  const norm = t => String(t || '').toLowerCase().replace(/\bsdn\b/g, 'sd negeri').replace(/\bno\.?(?=\s|\d)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  const kata = norm(q).split(' ').filter(Boolean);
+  if (!kata.length) return [];
+  // Kata yang cocok utuh di nama sekolah diberi nilai lebih tinggi daripada yang hanya cocok di NPSN/kecamatan
+  return DFT.info.sekolah.map(s => {
+    const nm = ' ' + norm(s.nama) + ' ', semua = nm + norm(s.npsn) + ' ' + norm(s.kecamatan) + ' ';
+    if (!kata.every(k => semua.includes(k))) return null;
+    return [kata.reduce((n, k) => n + (nm.includes(' ' + k + ' ') ? 3 : nm.includes(' ' + k) || String(s.npsn).startsWith(k) ? 2 : 1), 0) + (s.terdaftar ? 0.5 : 0), s];
+  }).filter(Boolean).sort((a, b) => b[0] - a[0] || a[1].nama.localeCompare(b[1].nama)).slice(0, 8).map(x => x[1]);
+}
+function kerangkaDaftar(isi) {
+  const c = DFT.info?.pengaturan || REKENING_BAWAAN;
+  return `<div class="lgn ldaftar"><i class="lring r1"></i><i class="lring r2"></i>
+  <div class="lcard">
+    <section class="lside" aria-label="Cara mendaftar">
+      <div class="lart">${ilustrasiIso()}</div>
+      <ol class="dlangkah"><li><b>Isi formulir</b><span>Pilih peran dan sekolah, lalu buat username dan password.</span></li>
+        <li><b>Bayar biaya pendaftaran</b><span>Transfer ke ${esc(c.bank)} ${esc(c.no_rekening)} a.n. ${esc(c.atas_nama)}, atau bayar langsung ke admin.</span></li>
+        <li><b>Tunggu persetujuan admin</b><span>Admin memeriksa pembayaran lalu mengaktifkan akun.</span></li>
+        <li><b>Masuk</b><span>Gunakan username dan password yang Anda buat.</span></li></ol>
+    </section>
+    <section class="lform">${isi}</section>
+  </div></div>`;
+}
+function htmlLingkup() {
+  const p = DFT.peran, info = DFT.info;
+  if (p === 'pengawas') return info.gugus.length
+    ? `<label for="dGugus">Gugus binaan</label><select id="dGugus" name="gugus_id"><option value="">Pilih gugus</option>${info.gugus.map(g => `<option value="${esc(g.id)}">${esc(g.nama)}${g.kecamatan ? ' \u00b7 Kec. ' + esc(g.kecamatan) : ''}</option>`).join('')}</select>`
+    : '<p class="dnote warnt">Admin belum membuat gugus. Hubungi admin sebelum mendaftar sebagai pengawas.</p>';
+  const s = DFT.pilih;
+  if (s) return `<label>Sekolah</label><div class="dpilih"><div><b>${esc(s.nama)}</b><small>NPSN ${esc(s.npsn || '-')}${s.kecamatan ? ' \u00b7 Kec. ' + esc(s.kecamatan) : ''}${s.terdaftar ? '' : ' \u00b7 belum terdaftar, ditambahkan saat disetujui'}</small></div><button type="button" class="llink b" data-act="dsek-ganti">Ganti</button></div>`;
+  return `<label for="dCariSek">Sekolah</label><input id="dCariSek" type="text" placeholder="Ketik nama sekolah atau NPSN" autocomplete="off" value="${esc(DFT.q)}" aria-controls="dSekList" aria-describedby="dSekInfo">
+    <div id="dSekList" class="dlist" aria-live="polite"></div><small id="dSekInfo" class="dnote">${fmt(info.sekolah.length)} sekolah tersedia. Ketik minimal 2 huruf.</small>`;
+}
+function isiDaftarSekolah() {
+  const box = $('#dSekList'); if (!box) return;
+  const q = DFT.q.trim(), hasil = q.length >= 2 ? cariSekolahDaftar(q) : [];
+  box.innerHTML = q.length < 2 ? '' : hasil.length
+    ? hasil.map(s => `<button type="button" data-act="dsek" data-id="${esc(s.kunci)}"><b>${esc(s.nama)}</b><small>NPSN ${esc(s.npsn || '-')}${s.kecamatan ? ' \u00b7 Kec. ' + esc(s.kecamatan) : ''}${s.terdaftar ? '' : ' \u00b7 belum terdaftar'}</small></button>`).join('')
+    : '<p class="dnote">Sekolah tidak ditemukan. Coba kata lain atau NPSN, atau hubungi admin.</p>';
+}
+function htmlBayar() {
+  const c = DFT.info.pengaturan;
+  return `<div class="dbayar"><b class="dj">Pembayaran</b>
+    <p>${Number(c.biaya) > 0 ? `Biaya pendaftaran <b>${rp(c.biaya)}</b>. ` : 'Besar biaya pendaftaran mengikuti informasi dari admin. '}Akun disetujui admin setelah pembayaran diterima.</p>
+    <div class="drek"><div><small>${esc(c.bank)} \u00b7 a.n. ${esc(c.atas_nama)}</small><b>${esc(c.no_rekening)}</b></div><button type="button" class="llink b" data-act="salin-rek">Salin</button></div>
+    ${c.catatan ? `<p class="dnote">${esc(c.catatan)}</p>` : ''}
+    <div class="dmetode" role="radiogroup" aria-label="Cara pembayaran"><label><input type="radio" name="metode" value="transfer" checked><span>Transfer bank</span></label><label><input type="radio" name="metode" value="tunai"><span>Bayar langsung ke admin</span></label></div>
+    <div id="dBuktiBox"><label for="dBukti">Foto bukti transfer</label><input id="dBukti" type="file" accept="image/*"><div id="dBuktiLihat" class="dnote">Foto atau tangkapan layar bukti transfer (JPG/PNG).</div></div>
+    <label for="dCatatan">Catatan untuk admin (opsional)</label><textarea id="dCatatan" name="catatan" rows="2" maxlength="500" placeholder="mis. nama pengirim transfer"></textarea>
+  </div>`;
+}
+const pvBanner = () => IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh, tidak tersimpan ke Supabase</div>' : '';
+async function tampilDaftar() {
+  clearInterval(putarLogin);
+  me = null;
+  Object.assign(DFT, { peran: 'operator', pilih: null, bukti: '', q: '' });
+  root.innerHTML = kerangkaDaftar(`${pvBanner()}<div class="dmuat"><div class="spin"></div><p>Memuat formulir pendaftaran...</p></div>`);
+  try { await muatInfoDaftar(); }
+  catch (e) {
+    console.error(e);
+    $('.lform').innerHTML = `${pvBanner()}<h1>Daftar akun SIPBD</h1><p class="err" role="alert">${esc(pesanError(e))}</p><button type="button" class="lbtn" data-act="daftar">Coba lagi</button><p class="lakun">Sudah punya akun? <button type="button" class="llink b" data-act="masuk">Masuk</button></p>`;
+    return;
+  }
+  root.innerHTML = kerangkaDaftar('');
+  const c = DFT.info.pengaturan;
+  if (!c.buka) {
+    $('.lform').innerHTML = `${pvBanner()}<h1>Pendaftaran ditutup</h1><p class="lsub">Pendaftaran akun SIPBD sedang ditutup. Hubungi admin untuk informasi lebih lanjut.</p><button type="button" class="lbtn" data-act="masuk">Kembali ke halaman masuk</button>`;
+    return;
+  }
+  $('.lform').innerHTML = `${pvBanner()}<h1>Daftar akun SIPBD</h1>
+    <p class="lsub">Isi formulir, lakukan pembayaran, lalu tunggu persetujuan admin.</p>
+    <form id="fDaftar" novalidate>
+      <fieldset class="dperan"><legend>Peran</legend>${PERAN_DAFTAR.map(([v, j, k]) => `<label class="${v === DFT.peran ? 'on' : ''}"><input type="radio" name="peran" value="${v}" ${v === DFT.peran ? 'checked' : ''}><b>${j}</b><small>${k}</small></label>`).join('')}</fieldset>
+      <div id="dLingkup" class="dlingkup">${htmlLingkup()}</div>
+      <label for="dNama">Nama lengkap</label><input id="dNama" name="nama" type="text" autocomplete="name" maxlength="100" placeholder="Nama lengkap beserta gelar">
+      <label for="dHp">Nomor HP/WhatsApp</label><input id="dHp" name="no_hp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx">
+      <label for="dUser">Username</label><input id="dUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Huruf kecil, angka, titik, atau strip">
+      <label for="dPass">Password</label><div class="lpw"><input id="dPass" name="password" type="password" autocomplete="new-password" maxlength="72" placeholder="Minimal 6 karakter"><button type="button" class="leye" data-act="dlihat" aria-label="Tampilkan password" aria-pressed="false">${icon('eye')}</button></div>
+      <label for="dPass2">Ulangi password</label><input id="dPass2" name="password2" type="password" autocomplete="new-password" maxlength="72" placeholder="Ketik ulang password">
+      ${htmlBayar()}
+      <div class="dhp" aria-hidden="true"><label for="dWeb">Situs web</label><input id="dWeb" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="err" role="alert"></p>
+      <button class="lbtn">Kirim pendaftaran</button>
+    </form>
+    <p class="lakun">Sudah punya akun? <button type="button" class="llink b" data-act="masuk">Masuk</button></p>`;
+  pasangDaftar();
+}
+function pasangCariDaftar() {
+  const inp = $('#dCariSek'); if (!inp) return;
+  inp.oninput = () => { DFT.q = inp.value; isiDaftarSekolah(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#dSekList button')?.click(); } };
+  isiDaftarSekolah();
+}
+function pasangDaftar() {
+  const f = $('#fDaftar'); if (!f) return;
+  f.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.name === 'peran') {
+      DFT.peran = t.value;
+      $$('.dperan label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+      $('#dLingkup').innerHTML = htmlLingkup(); pasangCariDaftar();
+    }
+    if (t.name === 'metode') $('#dBuktiBox').hidden = t.value !== 'transfer';
+    if (t.id === 'dBukti') pilihBukti(t);
+  });
+  pasangCariDaftar();
+  f.onsubmit = ev => { ev.preventDefault(); kirimDaftar(f); };
+}
+// Gambar bukti diperkecil di browser (sisi terpanjang <= 1400 px, JPEG) agar ringan disimpan.
+async function kompresBukti(file) {
+  if (!/^image\//.test(file.type)) throw new Error('Bukti transfer harus berupa gambar (foto atau tangkapan layar).');
+  if (file.size > 15 * 1048576) throw new Error('Ukuran gambar terlalu besar (maksimal 15 MB).');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => gagal(new Error('Gambar tidak bisa dibaca. Pilih file JPG atau PNG.')); i.src = url; });
+    for (const [maks, mutu] of [[1400, 0.82], [1100, 0.72], [900, 0.6]]) {
+      const k = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const d = c.toDataURL('image/jpeg', mutu);
+      if (d.length <= 1000000) return d;
+    }
+    throw new Error('Gambar masih terlalu besar setelah diperkecil. Potong gambarnya lalu coba lagi.');
+  } finally { URL.revokeObjectURL(url); }
+}
+async function pilihBukti(inp) {
+  const file = inp.files[0], lihat = $('#dBuktiLihat');
+  DFT.bukti = '';
+  if (!file) { lihat.textContent = 'Foto atau tangkapan layar bukti transfer (JPG/PNG).'; return; }
+  lihat.textContent = 'Memproses gambar...';
+  try {
+    DFT.bukti = await kompresBukti(file);
+    lihat.innerHTML = `<img src="${DFT.bukti}" alt="Pratinjau bukti transfer"><span>${esc(file.name)} \u00b7 ${ukuranFile(Math.round(DFT.bukti.length * 0.75))}</span>`;
+  } catch (e) { inp.value = ''; lihat.innerHTML = `<span class="errt">${esc(e.message)}</span>`; }
+}
+async function kirimDaftar(f) {
+  const v = Object.fromEntries(new FormData(f)), err = $('#fDaftar .err'), tombol = f.querySelector('.lbtn');
+  const salah = (pesan, el) => { err.textContent = pesan; el?.focus(); };
+  err.textContent = '';
+  const peran = PERAN_DAFTAR.some(x => x[0] === v.peran) ? v.peran : DFT.peran, keSekolah = ['operator', 'viewer'].includes(peran);
+  const user = String(v.username || '').trim().toLowerCase(), nama = String(v.nama || '').replace(/\s+/g, ' ').trim(), hp = String(v.no_hp || '').replace(/[^0-9+]/g, '');
+  const metode = v.metode === 'tunai' ? 'tunai' : 'transfer', s = DFT.pilih;
+  if (keSekolah && !s) return salah('Pilih sekolah dari daftar.', $('#dCariSek'));
+  if (peran === 'pengawas' && !v.gugus_id) return salah('Pilih gugus binaan.', $('#dGugus'));
+  if (nama.length < 3) return salah('Isi nama lengkap.', $('#dNama'));
+  const digit = hp.replace(/\D/g, '').length; if (digit < 9 || digit > 15) return salah('Isi nomor HP/WhatsApp yang aktif.', $('#dHp'));
+  if (!/^[a-z0-9._-]{3,40}$/.test(user)) return salah('Username 3\u201340 karakter: huruf kecil, angka, titik, garis bawah, atau strip (tanpa spasi).', $('#dUser'));
+  if (String(v.password || '').length < 6) return salah('Password minimal 6 karakter.', $('#dPass'));
+  if (v.password !== v.password2) return salah('Ulangi password belum sama.', $('#dPass2'));
+  if (metode === 'transfer' && !DFT.bukti) return salah('Unggah foto bukti transfer, atau pilih "Bayar langsung ke admin".', $('#dBukti'));
+  const p = { peran, nama, username: user, password: v.password, no_hp: hp, metode, bukti: metode === 'transfer' ? DFT.bukti : '', catatan: String(v.catatan || '').trim().slice(0, 500),
+    sekolah_id: keSekolah && s.terdaftar ? s.id : '', npsn: keSekolah ? s.npsn : '', sekolah_nama: keSekolah ? s.nama : '',
+    sekolah_info: keSekolah && !s.terdaftar ? { alamat: s.alamat || '', desa: s.desa || '', kecamatan: s.kecamatan || '', kabupaten: s.kabupaten || '', provinsi: s.provinsi || '' } : {},
+    gugus_id: peran === 'pengawas' ? v.gugus_id : '', kabupaten: '' };
+  if (v.website) return tampilDaftarSelesai(p);   // kotak tersembunyi terisi = robot: tidak dikirim
+  tombol.disabled = true; tombol.textContent = 'Mengirim...';
+  try {
+    if (IS_PREVIEW) simpanDaftarLokal(p);
+    else {
+      const { data, error } = await sb.rpc('daftar_akun', { p });
+      if (error) throw tabelDaftarHilang(error) ? new Error('Fitur pendaftaran belum aktif. Admin perlu menjalankan ulang SQL terbaru di Supabase.') : dbErr(error);
+      if (!data?.ok) throw new Error(data?.pesan || 'Pendaftaran gagal dikirim.');
+    }
+    tampilDaftarSelesai(p);
+  } catch (e) { console.error(e); err.textContent = pesanError(e); tombol.disabled = false; tombol.textContent = 'Kirim pendaftaran'; }
+}
+function simpanDaftarLokal(p) {
+  MEM.pendaftaran ||= [];
+  if (MEM.pengguna.some(u => u.username === p.username) || MEM.pendaftaran.some(d => d.username === p.username && d.status === 'menunggu')) throw new Error('Username sudah dipakai. Pilih username lain.');
+  MEM.pendaftaran.unshift({ id: uid(), peran: p.peran, sekolah_id: p.sekolah_id || null, npsn: p.npsn, sekolah_nama: p.sekolah_nama, sekolah_info: p.sekolah_info, gugus_id: p.gugus_id || null,
+    kabupaten: p.kabupaten, nama: p.nama, username: p.username, password: p.password, no_hp: p.no_hp, metode: p.metode, bukti: p.bukti, bukti_ukuran: p.bukti.length, catatan: p.catatan,
+    biaya: Number(MEM.pengaturan?.biaya) || 0, status: 'menunggu', alasan: '', pengguna_id: null, created_at: new Date().toISOString(), diputus: null });
+}
+function lingkupTeks(d, info = DFT.info) {
+  if (d.peran === 'pengawas') return (info?.gugus || daftarGugus).find(g => g.id === d.gugus_id)?.nama || 'Gugus';
+  if (d.peran === 'dinas') return 'Kab. ' + tanpaAwalanKab(d.kabupaten);
+  return (d.sekolah_nama || daftarSekolah.find(s => s.id === d.sekolah_id)?.nama || '-') + (d.npsn ? ' \u00b7 ' + d.npsn : '');
+}
+function tampilDaftarSelesai(p) {
+  const c = DFT.info.pengaturan;
+  $('.lform').innerHTML = `${pvBanner()}<div class="dok">${icon('cekbulat')}</div><h1>Pendaftaran terkirim</h1>
+    <p class="lsub">Admin akan memeriksa pembayaran Anda, lalu mengaktifkan akun.</p>
+    <dl class="dring"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>Peran</dt><dd>${esc(namaPeranDaftar(p.peran))}</dd><dt>${p.peran === 'pengawas' ? 'Gugus' : p.peran === 'dinas' ? 'Wilayah' : 'Sekolah'}</dt><dd>${esc(lingkupTeks(p))}</dd><dt>Username</dt><dd>${esc(p.username)}</dd><dt>Pembayaran</dt><dd>${p.metode === 'transfer' ? 'Transfer, bukti terlampir' : 'Bayar langsung ke admin'}</dd></dl>
+    <div class="dbayar"><p>${Number(c.biaya) > 0 ? `Biaya pendaftaran <b>${rp(c.biaya)}</b> ke ` : 'Pembayaran ke '}<b>${esc(c.bank)} ${esc(c.no_rekening)}</b> a.n. <b>${esc(c.atas_nama)}</b>.${p.metode === 'tunai' ? ' Segera bayar langsung ke admin agar pendaftaran bisa disetujui.' : ''}</p></div>
+    <p class="dnote">Setelah disetujui, masuk dengan username <b>${esc(p.username)}</b> dan password yang Anda buat. Untuk melihat status pendaftaran, masuk dengan username dan password itu kapan saja.</p>
+    <button type="button" class="lbtn" data-act="masuk" data-id="${esc(p.username)}">Ke halaman masuk</button>`;
+  root.scrollTop = 0; scrollTo?.(0, 0);
+}
+// Pesan untuk pendaftar yang mencoba masuk sebelum akunnya disetujui (atau setelah ditolak).
+async function pesanDaftar(user, pass) {
+  try {
+    let d;
+    if (IS_PREVIEW) {
+      const x = (MEM.pendaftaran || []).filter(r => r.username === String(user).trim().toLowerCase() && r.status !== 'disetujui').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+      d = x && x.password === pass ? { ada: true, ...x, dibuat: x.created_at } : { ada: false };
+    } else {
+      const { data, error } = await sb.rpc('status_pendaftaran', { p_username: user, p_password: pass });
+      if (error) return '';
+      d = data;
+    }
+    if (!d?.ada) return '';
+    if (d.status === 'ditolak') return `Pendaftaran Anda ditolak admin${d.alasan ? ': ' + d.alasan : ''}. Silakan daftar ulang atau hubungi admin.`;
+    return `Pendaftaran Anda (${tglJam(d.dibuat)}) masih menunggu persetujuan admin. Akun aktif setelah admin mengonfirmasi pembayaran.`;
+  } catch { return ''; }
+}
+// Tombol di halaman login/pendaftaran (sebelum masuk). true = sudah ditangani.
+function aksiDaftar(a, id, b) {
+  if (a === 'daftar') { tampilDaftar(); return true; }
+  if (a === 'masuk') { tampilLogin(); if (id) { const u = $('#lUser'); if (u) { u.value = id; $('#lPass')?.focus(); } } return true; }
+  if (a === 'salin-rek') {
+    const no = DFT.info?.pengaturan?.no_rekening || REKENING_BAWAAN.no_rekening;
+    (navigator.clipboard?.writeText(no) || Promise.reject()).then(() => toast('Nomor rekening disalin: ' + no), () => toast('Nomor rekening: ' + no));
+    return true;
+  }
+  if (a === 'dlihat') {
+    const buka = $('#dPass').type === 'password';
+    ['#dPass', '#dPass2'].forEach(k => { const el = $(k); if (el) el.type = buka ? 'text' : 'password'; });
+    b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password');
+    return true;
+  }
+  if (a === 'dsek') { DFT.pilih = DFT.info?.sekolah.find(s => s.kunci === id) || null; $('#dLingkup').innerHTML = htmlLingkup(); $('#dNama')?.focus(); return true; }
+  if (a === 'dsek-ganti') { DFT.pilih = null; $('#dLingkup').innerHTML = htmlLingkup(); pasangCariDaftar(); $('#dCariSek')?.focus(); return true; }
+  return false;
+}
+
+/* ----- Admin: menu Pendaftaran Akun ----- */
+const KOLOM_PENDAFTARAN = 'id,peran,sekolah_id,npsn,sekolah_nama,sekolah_info,gugus_id,kabupaten,nama,username,no_hp,metode,bukti_ukuran,catatan,biaya,status,alasan,pengguna_id,created_at,diputus';
+async function muatPendaftaran() {
+  if (!isAdmin()) return;
+  pendaftaranGalat = '';
+  if (IS_PREVIEW) {
+    daftarPendaftaran = (MEM.pendaftaran || []).map(({ password, bukti, ...d }) => ({ ...d }));
+    pengaturanDaftar = { ...REKENING_BAWAAN, ...(MEM.pengaturan || {}) };
+    return;
+  }
+  try {
+    const [d, c] = await Promise.all([
+      ambilSemua(() => sb.from('pendaftaran').select(KOLOM_PENDAFTARAN).order('created_at', { ascending: false }).order('id')),
+      sb.from('pengaturan').select('buka,biaya,bank,no_rekening,atas_nama,catatan').eq('id', 1).maybeSingle()
+    ]);
+    daftarPendaftaran = d;
+    pengaturanDaftar = { ...REKENING_BAWAAN, ...(cek(c) || {}) };
+  } catch (e) {
+    console.warn(e);
+    daftarPendaftaran = []; pengaturanDaftar = null;
+    pendaftaranGalat = tabelDaftarHilang(e) ? 'Tabel pendaftaran belum ada di database. Jalankan ulang file SQL terbaru di Supabase \u2192 SQL Editor.' : pesanError(e);
+  }
+}
+const STATUS_DAFTAR = { menunggu: ['Menunggu', 'mid'], disetujui: ['Disetujui', 'ok'], ditolak: ['Ditolak', 'bad'] };
+function pagePendaftaran() {
+  const c = pengaturanDaftar || REKENING_BAWAAN, hitung = st => daftarPendaftaran.filter(d => st === 'semua' || d.status === st).length;
+  const daftar = daftarPendaftaran.filter(d => filterDaftar === 'semua' || d.status === filterDaftar);
+  return `<div class="stack">
+  ${pendaftaranGalat ? `<div class="warn">${esc(pendaftaranGalat)}</div>` : ''}
+  <div class="card stack">
+    <div class="row"><div><h2>Pembayaran pendaftaran</h2><small class="mut">Tampil di formulir "Belum punya akun? Klik di sini" pada halaman login.</small></div>${act('dft-atur', 'Ubah pengaturan', '', 'alt')}</div>
+    <div class="g3 ustat"><div class="stat"><small>Pendaftaran</small><b>${c.buka ? 'Dibuka' : 'Ditutup'}</b></div><div class="stat"><small>Biaya</small><b>${Number(c.biaya) > 0 ? rp(c.biaya) : 'Belum diatur'}</b></div><div class="stat"><small>Rekening tujuan \u00b7 ${esc(c.bank)}</small><b>${esc(c.no_rekening)}</b><small>a.n. ${esc(c.atas_nama)}</small></div></div>
+  </div>
+  <div class="card">
+    <div class="tabs">${[['menunggu', 'Menunggu'], ['disetujui', 'Disetujui'], ['ditolak', 'Ditolak'], ['semua', 'Semua']].map(([k, l]) => `<button class="tab ${filterDaftar === k ? 'on' : ''}" data-act="dft-filter" data-id="${k}">${l} (${hitung(k)})</button>`).join('')}</div>
+    ${table(['Tanggal', 'Pendaftar', 'Peran & lingkup', 'Pembayaran', 'Status', ''], daftar.map(d => `<tr><td>${tglJam(d.created_at)}</td><td><b>${esc(d.nama)}</b><br><small class="mut">${esc(d.username)} \u00b7 ${esc(d.no_hp)}</small></td>
+      <td>${esc(namaPeranDaftar(d.peran))}<br><small class="mut">${esc(lingkupTeks(d, null))}${['operator', 'viewer'].includes(d.peran) && !d.sekolah_id ? ' (sekolah baru)' : ''}</small></td>
+      <td>${d.metode === 'transfer' ? 'Transfer' + (d.bukti_ukuran ? ' \u00b7 ada bukti' : '') : 'Bayar langsung'}${Number(d.biaya) > 0 ? `<br><small class="mut">${rp(d.biaya)}</small>` : ''}</td>
+      <td><span class="tag ${STATUS_DAFTAR[d.status]?.[1] || ''}">${STATUS_DAFTAR[d.status]?.[0] || esc(d.status)}</span>${d.alasan ? `<br><small class="mut">${esc(d.alasan)}</small>` : ''}</td>
+      <td><div class="tools">${act('dft-periksa', d.status === 'menunggu' ? 'Periksa' : 'Lihat', d.id, 'sm')}${act('dft-hapus', 'Hapus', d.id, 'sm del')}</div></td></tr>`),
+      filterDaftar === 'menunggu' ? 'Belum ada pendaftaran yang menunggu persetujuan.' : 'Belum ada data pendaftaran.')}
+  </div></div>`;
+}
+async function ambilBukti(id) {
+  if (IS_PREVIEW) return (MEM.pendaftaran || []).find(d => d.id === id)?.bukti || '';
+  const { data, error } = await sb.from('pendaftaran').select('bukti').eq('id', id).maybeSingle();
+  if (error) throw dbErr(error);
+  return data?.bukti || '';
+}
+function pesanWA(d) {
+  if (d.status === 'disetujui') return `Halo ${d.nama}, akun SIPBD Anda sudah aktif. Username: ${d.username}. Silakan masuk dengan password yang Anda buat saat mendaftar.`;
+  if (d.status === 'ditolak') return `Halo ${d.nama}, pendaftaran akun SIPBD (${d.username}) belum dapat disetujui${d.alasan ? ': ' + d.alasan : ''}.`;
+  const c = pengaturanDaftar || REKENING_BAWAAN;
+  return `Halo ${d.nama}, pendaftaran akun SIPBD Anda (${d.username}) sudah kami terima. Akun akan diaktifkan setelah pembayaran${Number(d.biaya) > 0 ? ' ' + rp(d.biaya) : ''} ke ${c.bank} ${c.no_rekening} a.n. ${c.atas_nama} kami terima.`;
+}
+async function bukaPeriksa(id) {
+  const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
+  $('.modal')?.remove();
+  const baris = [['Peran', namaPeranDaftar(d.peran)], [d.peran === 'pengawas' ? 'Gugus' : d.peran === 'dinas' ? 'Wilayah' : 'Sekolah', lingkupTeks(d, null) + (['operator', 'viewer'].includes(d.peran) && !d.sekolah_id ? ' (belum terdaftar, ditambahkan ke Data Sekolah saat disetujui)' : '')],
+    ['Username', d.username], ['HP/WhatsApp', d.no_hp], ['Dikirim', tglJam(d.created_at)], ['Pembayaran', (d.metode === 'transfer' ? 'Transfer bank' : 'Bayar langsung ke admin') + (Number(d.biaya) > 0 ? ' \u00b7 ' + rp(d.biaya) : '')],
+    ...(d.catatan ? [['Catatan', d.catatan]] : []), ['Status', (STATUS_DAFTAR[d.status]?.[0] || d.status) + (d.diputus ? ' \u00b7 ' + tglJam(d.diputus) : '') + (d.alasan ? ' \u00b7 ' + d.alasan : '')]];
+  const wa = nomorWA(d.no_hp);
+  root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack dperiksa" onsubmit="return false" aria-label="Pendaftaran ${esc(d.nama)}"><h2>${esc(d.nama)}</h2>
+    <dl class="dring">${baris.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div id="dBuktiAdmin" class="dbuktiadm">${d.metode === 'transfer' && d.bukti_ukuran ? '<p class="mut">Memuat bukti transfer...</p>' : `<p class="mut">${d.metode === 'tunai' ? 'Pendaftar memilih bayar langsung ke admin.' : 'Tidak ada bukti transfer.'}</p>`}</div>
+    ${d.status === 'menunggu' ? '<div class="info">Setujui hanya bila pembayaran sudah diterima. Akun langsung aktif dengan username dan password pilihan pendaftar.</div>' : ''}
+    <div class="row"><div class="tools">${wa.length >= 10 ? `<a class="btn alt" href="https://wa.me/${wa}?text=${encodeURIComponent(pesanWA(d))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${act('close', 'Tutup', '', 'alt')}</div>
+    <div class="tools">${d.status === 'menunggu' ? act('dft-tolak', 'Tolak', d.id, 'del') + act('dft-setuju', 'Setujui & aktifkan', d.id, '') : ''}</div></div></form></div>`);
+  if (d.metode === 'transfer' && d.bukti_ukuran) {
+    try {
+      const bukti = await ambilBukti(d.id), el = $('#dBuktiAdmin');
+      if (el) el.innerHTML = POLA_BUKTI.test(bukti) ? `<button type="button" class="dbuktib" data-act="dft-bukti" aria-label="Perbesar bukti transfer"><img src="${bukti}" alt="Bukti transfer ${esc(d.nama)}"></button><small class="mut">Klik gambar untuk memperbesar.</small>` : '<p class="mut">Bukti transfer tidak bisa ditampilkan.</p>';
+    } catch (e) { const el = $('#dBuktiAdmin'); if (el) el.innerHTML = `<p class="mut">Bukti gagal dimuat: ${esc(pesanError(e))}</p>`; }
+  }
+}
+async function setujuiDaftar(id) {
+  const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
+  const c = pengaturanDaftar || REKENING_BAWAAN;
+  if (!confirm(`Setujui ${d.nama} (${d.username}) sebagai ${namaPeranDaftar(d.peran)}?\n\nPastikan pembayaran${Number(d.biaya) > 0 ? ' ' + rp(d.biaya) : ''} sudah diterima${d.metode === 'transfer' ? ` di rekening ${c.bank} ${c.no_rekening} a.n. ${c.atas_nama}` : ''}.`)) return;
+  let h;
+  if (IS_PREVIEW) h = await setujuiLokal(id);
+  else {
+    const { data, error } = await sb.rpc('setujui_pendaftaran', { p_id: id });
+    if (error) throw dbErr(error);
+    if (!data?.ok) throw new Error(data?.pesan || 'Pendaftaran gagal disetujui.');
+    h = data;
+  }
+  await muatDaftar();
+  render(); bukaPeriksa(id);
+  toast(`Akun "${d.username}" sudah aktif${h.sekolah_baru ? '. Sekolahnya ditambahkan ke Data Sekolah' : ''}. Kabari pendaftar lewat WhatsApp.`);
+}
+async function setujuiLokal(id) {
+  const x = MEM.pendaftaran.find(r => r.id === id);
+  if (!x || x.status !== 'menunggu') throw new Error('Pendaftaran ini sudah diputuskan.');
+  if (MEM.pengguna.some(p => p.username === x.username)) throw new Error(`Username "${x.username}" sudah dipakai akun lain. Tolak pendaftaran ini dan minta pendaftar memakai username lain.`);
+  let sid = null, baru = false;
+  if (['operator', 'viewer'].includes(x.peran)) {
+    sid = MEM.sekolah.find(s => s.id === x.sekolah_id)?.id || (x.npsn && MEM.sekolah.find(s => npsnRapi(s.npsn) === npsnRapi(x.npsn))?.id) || null;
+    if (!sid) {
+      const r = (MEM.ref_sekolah?.length ? MEM.ref_sekolah.map(barisRef) : daftarBawaanRef()).find(v => v.npsn === npsnRapi(x.npsn)) || { ...x.sekolah_info, nama: x.sekolah_nama };
+      sid = await buatSekolah({ npsn: x.npsn, nama: r.nama || x.sekolah_nama, alamat: r.alamat || '', gugus_id: gugusDariRef(r), dok: dokDariRef(r) });
+      baru = true;
+    }
+  } else if (x.peran === 'pengawas' && !MEM.gugus.some(g => g.id === x.gugus_id)) throw new Error('Gugus pendaftar sudah tidak ada.');
+  MEM.pengguna.push({ id: uid(), sekolah_id: sid, gugus_id: x.peran === 'pengawas' ? x.gugus_id : null, kabupaten: x.peran === 'dinas' ? x.kabupaten : '', username: x.username, password: x.password, nama: x.nama, peran: x.peran, aktif: true });
+  Object.assign(x, { status: 'disetujui', diputus: new Date().toISOString(), sekolah_id: sid || x.sekolah_id, password: '', alasan: '' });
+  return { ok: true, sekolah_baru: baru };
+}
+async function tolakDaftar(id) {
+  const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
+  const alasan = prompt(`Alasan menolak pendaftaran ${d.nama}? Pendaftar melihat alasan ini saat mencoba masuk.`, 'Pembayaran belum diterima');
+  if (alasan === null) return;
+  if (IS_PREVIEW) {
+    const x = MEM.pendaftaran.find(r => r.id === id);
+    if (!x || x.status !== 'menunggu') throw new Error('Pendaftaran ini sudah diputuskan.');
+    Object.assign(x, { status: 'ditolak', alasan: alasan.trim().slice(0, 300), diputus: new Date().toISOString() });
+  } else {
+    const { data, error } = await sb.rpc('tolak_pendaftaran', { p_id: id, p_alasan: alasan });
+    if (error) throw dbErr(error);
+    if (!data?.ok) throw new Error(data?.pesan || 'Pendaftaran gagal ditolak.');
+  }
+  await muatPendaftaran();
+  render(); bukaPeriksa(id);
+  toast('Pendaftaran ditolak');
+}
+async function hapusDaftar(id) {
+  const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
+  if (!confirm(`Hapus data pendaftaran ${d.nama} (${d.username})?${d.status === 'disetujui' ? '\nAkun yang sudah aktif tidak ikut terhapus.' : ''}`)) return;
+  if (IS_PREVIEW) MEM.pendaftaran = MEM.pendaftaran.filter(x => x.id !== id);
+  else if (!cek(await sb.from('pendaftaran').delete().eq('id', id).select('id')).length) throw sesiErr();
+  await muatPendaftaran();
+  toast('Data pendaftaran dihapus');
+}
+function formAturDaftar() {
+  const c = pengaturanDaftar || REKENING_BAWAAN;
+  modal('Pengaturan pendaftaran', [
+    ['buka', 'Pendaftaran akun', 'select', c.buka ? 'ya' : 'tidak', [['ya', 'Dibuka'], ['tidak', 'Ditutup']]],
+    ['biaya', 'Biaya pendaftaran (Rp; 0 = tidak ditampilkan)', 'number', String(Number(c.biaya) || 0)],
+    ['bank', 'Bank', 'text', c.bank], ['no_rekening', 'Nomor rekening', 'text', c.no_rekening], ['atas_nama', 'Atas nama', 'text', c.atas_nama],
+    ['catatan', 'Catatan untuk pendaftar (opsional)', 'area', c.catatan]
+  ], async v => {
+    const row = { buka: v.buka === 'ya', biaya: Math.max(0, Math.round(Number(String(v.biaya).replace(/[^\d.]/g, '')) || 0)), bank: v.bank.trim(), no_rekening: v.no_rekening.replace(/\s+/g, ''),
+      atas_nama: v.atas_nama.trim(), catatan: v.catatan.trim().slice(0, 500), updated_at: new Date().toISOString() };
+    if (!row.bank || !/^[0-9-]{5,30}$/.test(row.no_rekening) || !row.atas_nama) throw new Error('Isi bank, nomor rekening (angka), dan atas nama.');
+    if (IS_PREVIEW) MEM.pengaturan = { ...(MEM.pengaturan || {}), ...row };
+    else if (!cek(await sb.from('pengaturan').update(row).eq('id', 1).select('id')).length) throw new Error('Pengaturan tidak tersimpan. Jalankan ulang SQL terbaru bila tabel pengaturan belum ada.');
+    pengaturanDaftar = { ...(pengaturanDaftar || REKENING_BAWAAN), ...row };
+    DFT.info = null;
+    toast('Pengaturan pendaftaran disimpan');
+  });
+}
+
 /* ===== HALAMAN KHUSUS ADMIN ===== */
 const namaSekolahId = id => daftarSekolah.find(s => s.id === id)?.nama || '(sekolah terhapus)';
 const namaGugusId = id => daftarGugus.find(g => g.id === id)?.nama || '';
@@ -4774,6 +5269,10 @@ function dataPreview() {
       { id:'pv-user-1', sekolah_id:s1, gugus_id:null, kabupaten:'', username:'operator', password:'operator123', nama:'Budi Santoso', peran:'operator', aktif:true },
       { id:'pv-user-2', sekolah_id:null, gugus_id:null, kabupaten:'Majene', username:'dinas', password:'dinas123', nama:'Dinas Pendidikan Kab. Majene', peran:'dinas', aktif:true }
     ],
+    pendaftaran: [
+      { id:'pv-daftar-1', peran:'operator', sekolah_id:s2, npsn:'20500002', sekolah_nama:'SD Negeri Contoh 2', sekolah_info:{}, gugus_id:null, kabupaten:'', nama:'Siti Rahmah, S.Pd.', username:'siti.rahmah', password:'siti12345', no_hp:'081234567890', metode:'tunai', bukti:'', bukti_ukuran:0, catatan:'Bayar langsung di kantor gugus', biaya:0, status:'menunggu', alasan:'', pengguna_id:null, created_at:new Date(Date.now() - 864e5).toISOString(), diputus:null }
+    ],
+    pengaturan: { buka:true, biaya:0, bank:'BRI', no_rekening:'004701010683535', atas_nama:'Hapriawan', catatan:'' },
     rapor: [{ id:r1, sekolah_id:s1, tahun:2025, nama_file:'Rapor-PBD-20500001-2025.xlsx' }],
     indikator: [
       { id:'pv-ind-1', sekolah_id:s1, rapor_id:r1, urut:0, kode:'A.1', nama:'Kemampuan Literasi', capaian:'Sedang (Mencapai kompetensi minimum)', skor:'58,5', skor_lalu:'61,2', perubahan:'Turun 2,7' },
@@ -4880,7 +5379,7 @@ function gantiSlide(i) {
 }
 function infoLogin(jenis) {
   const isi = jenis === 'lupa'
-    ? ['Lupa password?', '<p><b>Operator atau viewer sekolah:</b> hubungi admin SIPBD. Admin membuat password baru lewat menu Pengguna \u2192 Ubah.</p><p><b>Admin:</b> atur ulang password di dashboard Supabase, menu Authentication \u2192 Users.</p>']
+    ? ['Lupa password?', '<p><b>Operator atau viewer sekolah:</b> hubungi admin SIPBD. Admin membuat password baru lewat menu Pengguna \u2192 Ubah.</p><p><b>Admin:</b> atur ulang password di dashboard Supabase, menu Authentication \u2192 Users.</p><p><b>Baru mendaftar:</b> masuk dengan username dan password yang dibuat saat mendaftar untuk melihat status pendaftaran.</p>']
     : ['Belum punya akun?', '<p>Akun SIPBD dibuat oleh admin, tidak bisa mendaftar sendiri. Minta admin sekolah atau dinas menambahkan akun Anda di menu Pengguna, lalu masuk dengan username dan password yang diberikan.</p>'];
   $('.modal')?.remove();
   root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack linfo" onsubmit="return false"><h2>${isi[0]}</h2>${isi[1]}<div class="row"><span></span>${act('close','Mengerti','','')}</div></form></div>`);
@@ -4908,7 +5407,7 @@ function tampilLogin(pesan = '') {
         <p class="err" role="alert">${esc(pesan)}</p>
         <button class="lbtn">Masuk</button>
       </form>
-      <p class="lakun">Belum punya akun? <button type="button" class="llink b" data-act="linfo" data-id="akun">Klik di sini</button></p>
+      <p class="lakun">Belum punya akun? <button type="button" class="llink b" data-act="daftar">Klik di sini</button></p>
       <div class="lfootrow">${IS_PREVIEW ? `<div class="lquick">${act('quick','Admin','admin','lchip')}${act('quick','Operator','operator','lchip')}${act('quick','Dinas','dinas','lchip')}</div>` : '<small>Admin: email \u00b7 Sekolah: username</small>'}<span class="llogo"><span class="lmark">${icon('chart')}</span>SIPBD</span></div>
       ${IS_PREVIEW ? '<small class="lcred">admin@contoh.sch.id / admin123 \u00b7 operator / operator123 \u00b7 dinas / dinas123</small>' : ''}
     </section>
@@ -4944,14 +5443,14 @@ async function prosesLogin(jenis, user, pass, tombol) {
     let s;
     if (IS_PREVIEW) {
       const p = MEM.pengguna.find(x => x.username === user.toLowerCase());
-      if (!p || p.password !== pass) throw new Error('Username atau password salah.');
+      if (!p || p.password !== pass) throw new Error(await pesanDaftar(user, pass) || 'Username atau password salah.');
       if (!p.aktif) throw new Error('Akun ini sedang dinonaktifkan. Hubungi admin.');
       s = { ...p, sekolah_nama: MEM.sekolah.find(x => x.id === p.sekolah_id)?.nama, gugus_nama: MEM.gugus.find(g => g.id === p.gugus_id)?.nama };
     } else {
       const { data: { session } } = await sb.auth.getSession();
       if (session) await sb.auth.signOut();
       s = cek(await sb.rpc('login_pengguna', { p_username:user, p_password:pass }));
-      if (!s?.ok) throw new Error(s?.pesan || 'Login gagal');
+      if (!s?.ok) throw new Error((s?.pesan === 'Username atau password salah.' && await pesanDaftar(user, pass)) || s?.pesan || 'Login gagal');
       setToken(s.token);
     }
     await masukPengguna(s);
@@ -4970,6 +5469,7 @@ async function masukAdmin(user) {
   await muatSekolah(daftarSekolah.find(s => s.id === simpan)?.id || daftarSekolah[0]?.id || null);
   page = SID ? 'dashboard' : 'daftar';
   render();
+  if (jumlahMenunggu()) toast(`${jumlahMenunggu()} pendaftaran akun menunggu persetujuan. Buka menu Pendaftaran Akun.`);
   if (!SID) toast('Belum ada sekolah. Tambahkan sekolah pertama, atau impor cadangan SIPBD-Offline.');
 }
 async function masukPengguna(s) {
@@ -4994,7 +5494,7 @@ async function keluar(paksa = false) {
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
   REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = ''; KARKAS.siap = false;
-  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; page = 'dashboard'; parsed = null; filterPengguna = ''; qSek = '';
+  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; daftarPendaftaran = []; pengaturanDaftar = null; page = 'dashboard'; parsed = null; filterPengguna = ''; qSek = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
 
@@ -5005,11 +5505,11 @@ function render() {
   if (!menu.some(m => m[0] === page)) page = isPemantau() ? 'binaan' : 'dashboard';
   if (!SID && !MENU.find(m => m[0] === page)[3]) page = awal;
   const halAdmin = !!MENU.find(m => m[0] === page)[3];   // halaman khusus admin/pengawas (tidak butuh sekolah aktif)
-  const nav = m => `<button class="nav ${page === m[0] ? 'on' : ''}" data-act="go" data-id="${m[0]}">${icon(m[2])}<span>${namaMenu(m)}</span></button>`;
+  const nav = m => `<button class="nav ${page === m[0] ? 'on' : ''}" data-act="go" data-id="${m[0]}">${icon(m[2])}<span>${namaMenu(m)}</span>${m[0] === 'pendaftaran' && jumlahMenunggu() ? `<em class="nbadge" aria-label="${jumlahMenunggu()} menunggu">${jumlahMenunggu()}</em>` : ''}</button>`;
   const y = root.scrollTop, same = render.last === page; render.last = page;
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
-  const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm','unduh'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
+  const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm','unduh'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi','pendaftaran'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
   const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
@@ -5053,6 +5553,7 @@ root.addEventListener('click', ev => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === 'close') return $('.modal')?.remove();
   if (!me) {
+    if (aksiDaftar(a, id, b)) return;
     if (a === 'slide') return gantiSlide(Number(id));
     if (a === 'linfo') return infoLogin(id);
     if (a === 'lihat') { const pw = $('#lPass'), buka = pw.type === 'password'; pw.type = buka ? 'text' : 'password'; b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password'); return pw.focus(); }
@@ -5073,7 +5574,7 @@ root.addEventListener('click', ev => {
   }
   if (a === 'more') {
     const rest = MENU.filter(m => !BOTTOM.includes(m[0]) && bolehMenu(m));
-    return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(m => act('go',namaMenu(m),m[0],'alt')).join('')}${me?.tipe === 'pengguna' ? act('akun','Keamanan akun','','alt') : ''}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
+    return root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" onsubmit="return false"><h2>Menu lainnya</h2>${rest.map(m => act('go',namaMenu(m) + (m[0] === 'pendaftaran' && jumlahMenunggu() ? ` (${jumlahMenunggu()})` : ''),m[0],'alt')).join('')}${me?.tipe === 'pengguna' ? act('akun','Keamanan akun','','alt') : ''}${act('logout','Keluar','','del')}${act('close','Tutup','')}</form></div>`);
   }
   if (a === 'logout') { $('.modal')?.remove(); return keluar(); }
   if (a === 'akun' && me?.tipe === 'pengguna') return bukaKeamanan();
@@ -5105,6 +5606,13 @@ root.addEventListener('click', ev => {
     if (a === 'pengguna-baru') return formPengguna();
     if (a === 'pengguna-ubah') return formPengguna(daftarPengguna.find(p => p.id === id));
     if (a === 'pengguna-hapus') return run(() => hapusPengguna(id));
+    if (a === 'dft-filter') { filterDaftar = id; return render(); }
+    if (a === 'dft-atur') return formAturDaftar();
+    if (a === 'dft-periksa') return bukaPeriksa(id);
+    if (a === 'dft-setuju') return run(() => setujuiDaftar(id), false);
+    if (a === 'dft-tolak') return run(() => tolakDaftar(id), false);
+    if (a === 'dft-hapus') return run(() => hapusDaftar(id));
+    if (a === 'dft-bukti') { b.classList.toggle('besar'); b.setAttribute('aria-label', b.classList.contains('besar') ? 'Perkecil bukti transfer' : 'Perbesar bukti transfer'); return; }
     if (a === 'backup') return run(unduhCadangan, false);
     if (a === 'reset') return run(kosongkanData);
   }
