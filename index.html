@@ -396,6 +396,8 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .dbuktib.besar img{max-height:none}
 @media(max-width:900px){#sk .ldaftar .lart{display:none}#sk .ldaftar .lside{order:2;padding:4px 22px 22px}#sk .ldaftar .lform{padding-top:22px}}
 @media(max-width:480px){#sk .dperan{grid-template-columns:minmax(0,1fr)}}
+/* Gugus */
+#sk tr.ganda td{background:#FFF7ED}
 /* Unduh Rapor */
 #sk .ufile{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px solid #DAD7F5;background:rgba(245,243,255,.75)}
 #sk .ufile>div{flex:1;min-width:180px}
@@ -5011,7 +5013,8 @@ Object.assign(PAGES, {
     ${daftarSekolah.length ? kotakSaringSekolah() : ''}
     ${table(['NPSN','Nama sekolah','Gugus','Kepala sekolah','Pengguna','Aksi'], tampilSek.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}${s.dok?.kabupaten ? ' \u00b7 ' + esc(s.dok.kabupaten) : ''}</small></td><td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), daftarSekolah.length ? kosongSaring(daftarSekolah) : 'Belum ada sekolah. Tekan "Ambil dari Data Referensi" untuk memilih SD atau SMP resmi dari Data Referensi Pendidikan Kemendikdasmen, tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div>
     <div class="card stack"><div class="row"><h2>Gugus (${daftarGugus.length})</h2><small>Wilayah binaan pengawas. Pengawas melihat sekolah di gugusnya; akun Dinas melihat semua gugus yang Kabupaten/Kota-nya sama.</small></div>
-    ${table(['Nama gugus','Kecamatan','Kabupaten/Kota','Sekolah','Pengawas','Aksi'], daftarGugus.map(g => `<tr><td><b>${esc(g.nama)}</b></td><td>${esc(g.kecamatan) || '-'}</td><td>${esc(g.kabupaten) || '-'}</td><td>${daftarSekolah.filter(s => s.gugus_id === g.id).length}</td><td>${pengawasGugus(g.id) || '<span class="mut">Belum ada</span>'}</td><td><div class="tools">${act('gugus-ubah','Ubah',g.id)}${act('gugus-hapus','Hapus',g.id,'sm del')}</div></td></tr>`), 'Belum ada gugus. Tekan "Tambah gugus", lalu pilih gugusnya saat mengubah data sekolah.')}</div></div>`;
+    ${daftarGugusGanda().length ? `<div class="warn">Ada nama gugus ganda: ${daftarGugusGanda().map(x => `<b>${esc(x[0].nama)}</b> (${x.length})`).join(', ')}. Tekan <b>Hapus</b> pada salah satunya, lalu pindahkan sekolah dan pengawasnya ke gugus yang dipertahankan.</div>` : ''}
+    ${table(['Nama gugus','Kecamatan','Kabupaten/Kota','Sekolah','Pengawas','Aksi'], daftarGugus.map(g => `<tr class="${gugusKembar(g.nama, g.id) ? 'ganda' : ''}"><td><b>${esc(g.nama)}</b>${gugusKembar(g.nama, g.id) ? ' <span class="tag bad">Nama ganda</span>' : ''}</td><td>${esc(g.kecamatan) || '-'}</td><td>${esc(g.kabupaten) || '-'}</td><td>${daftarSekolah.filter(s => s.gugus_id === g.id).length}</td><td>${pengawasGugus(g.id) || '<span class="mut">Belum ada</span>'}</td><td><div class="tools">${act('gugus-ubah','Ubah',g.id)}${act('gugus-hapus','Hapus',g.id,'sm del')}</div></td></tr>`), 'Belum ada gugus. Tekan "Tambah gugus", lalu pilih gugusnya saat mengubah data sekolah.')}</div></div>`;
   },
   pengguna() {
     const list = penggunaTampil();
@@ -5085,10 +5088,16 @@ function formSekolahAdmin(x = {}) {
   });
   pasangIsiNPSN();
 }
+// Nama gugus dibandingkan tanpa membedakan huruf besar/kecil dan spasi berlebih
+const normGugus = t => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const gugusKembar = (nama, kecuali) => daftarGugus.find(g => g.id !== kecuali && normGugus(g.nama) === normGugus(nama));
+const daftarGugusGanda = () => { const m = new Map(); daftarGugus.forEach(g => { const k = normGugus(g.nama); m.set(k, [...(m.get(k) || []), g]); }); return [...m.values()].filter(x => x.length > 1); };
 function formGugus(x = {}) {
   modal(x.id ? 'Ubah gugus' : 'Tambah gugus', [['nama','Nama gugus (mis. Gugus 1 Banggae)','text',x.nama],['kecamatan','Kecamatan','text',x.kecamatan],['kabupaten','Kabupaten/Kota','text',x.kabupaten]], async v => {
-    const row = { nama:v.nama.trim(), kecamatan:v.kecamatan.trim(), kabupaten:v.kabupaten.trim() };
+    const row = { nama:v.nama.replace(/\s+/g, ' ').trim(), kecamatan:v.kecamatan.trim(), kabupaten:v.kabupaten.trim() };
     if (!row.nama) throw new Error('Nama gugus wajib diisi.');
+    const kembar = (!x.id || normGugus(row.nama) !== normGugus(x.nama)) && gugusKembar(row.nama, x.id);
+    if (kembar) throw new Error(`Nama gugus "${kembar.nama}" sudah ada${kembar.kecamatan ? ' (Kec. ' + kembar.kecamatan + ')' : ''}. Pakai gugus yang sudah ada atau beri nama lain.`);
     if (IS_PREVIEW) pasangLokal(MEM, 'gugus', { ...(MEM.gugus.find(g => g.id === x.id) || { id: uid() }), ...row });
     else if (x.id) { if (!cek(await sb.from('gugus').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
     else cek(await sb.from('gugus').insert({ id: uid(), ...row }));
@@ -5096,14 +5105,49 @@ function formGugus(x = {}) {
     toast(x.id ? 'Gugus disimpan' : 'Gugus ditambahkan. Pilih gugus ini di data sekolah, lalu buat akun pengawasnya di menu Pengguna.');
   });
 }
-async function hapusGugus(id) {
+function formHapusGugus(id) {
   const g = daftarGugus.find(x => x.id === id); if (!g) return;
-  const n = daftarSekolah.filter(s => s.gugus_id === id).length, p = daftarPengguna.filter(u => u.peran === 'pengawas' && u.gugus_id === id).length;
-  if (!confirm(`Hapus "${g.nama}"?\n${n} sekolah di dalamnya menjadi tanpa gugus (datanya tetap aman).${p ? `\n${p} akun pengawas gugus ini ikut terhapus.` : ''}`)) return;
-  if (IS_PREVIEW) { MEM.gugus = MEM.gugus.filter(x => x.id !== id); MEM.sekolah.forEach(s => { if (s.gugus_id === id) s.gugus_id = null; }); MEM.pengguna = MEM.pengguna.filter(u => u.gugus_id !== id); D.sekolah.forEach(s => { if (s.gugus_id === id) s.gugus_id = null; }); }
-  else { if (!cek(await sb.from('gugus').delete().eq('id', id).select('id')).length) throw sesiErr(); if (D.sekolah[0]?.gugus_id === id) D.sekolah[0].gugus_id = null; }
+  const sek = daftarSekolah.filter(x => x.gugus_id === id), pgw = daftarPengguna.filter(u => u.peran === 'pengawas' && u.gugus_id === id);
+  const lain = daftarGugus.filter(x => x.id !== id), kembar = lain.find(x => normGugus(x.nama) === normGugus(g.nama));
+  $('.modal')?.remove();
+  root.insertAdjacentHTML('beforeend', `<div class="modal"><form class="stack" id="fHapusGugus" aria-label="Hapus gugus ${esc(g.nama)}"><h2>Hapus ${esc(g.nama)}</h2>
+    <dl class="dring"><dt>Kecamatan</dt><dd>${esc(g.kecamatan) || '-'}</dd><dt>Sekolah</dt><dd>${sek.length ? esc(sek.map(x => x.nama).join(', ')) : 'Tidak ada'}</dd><dt>Pengawas</dt><dd>${pgw.length ? esc(pgw.map(u => u.nama || u.username).join(', ')) : 'Tidak ada'}</dd></dl>
+    ${kembar ? `<div class="info">Nama gugus ini sama dengan <b>${esc(kembar.nama)}</b>. Pindahkan sekolah dan pengawasnya ke sana agar tidak ada yang hilang.</div>` : ''}
+    ${lain.length && (sek.length || pgw.length) ? `<div><label for="hgKe">Pindahkan sekolah dan pengawasnya ke</label><select id="hgKe"><option value="">Tidak dipindahkan</option>${lain.map(x => `<option value="${esc(x.id)}" ${x === kembar ? 'selected' : ''}>${esc(x.nama)}${x.kecamatan ? ' \u00b7 Kec. ' + esc(normKec(x.kecamatan) ? x.kecamatan.replace(/^kec(amatan)?\.?\s*/i, '') : '') : ''}${x === kembar ? ' (nama sama)' : ''}</option>`).join('')}</select></div>` : ''}
+    <div id="hgInfo"></div>
+    <div class="row"><div class="tools">${act('close', 'Batal', '', 'alt')}</div><div class="tools"><button class="btn del" type="submit">Hapus gugus</button></div></div></form></div>`);
+  const info = () => {
+    const ke = $('#hgKe')?.value || '', el = $('#hgInfo');
+    el.className = !ke && pgw.length ? 'warn' : 'info';
+    el.innerHTML = ke ? `${sek.length} sekolah${pgw.length ? ` dan ${pgw.length} akun pengawas` : ''} dipindahkan ke <b>${esc(namaGugusId(ke))}</b>, lalu gugus ini dihapus.`
+      : `${sek.length ? `${sek.length} sekolah menjadi tanpa gugus (datanya tetap aman).` : 'Gugus ini kosong.'}${pgw.length ? ` <b>${pgw.length} akun pengawas gugus ini ikut terhapus.</b>` : ''}`;
+  };
+  $('#hgKe')?.addEventListener('change', info); info();
+  $('#fHapusGugus').onsubmit = ev => { ev.preventDefault(); run(() => hapusGugus(id, $('#hgKe')?.value || null)); };
+}
+async function hapusGugus(id, ke = null) {
+  const g = daftarGugus.find(x => x.id === id); if (!g) return;
+  const sek = daftarSekolah.filter(x => x.gugus_id === id).length, pgw = daftarPengguna.filter(u => u.peran === 'pengawas' && u.gugus_id === id);
+  if (!ke && pgw.length && !confirm(`Akun pengawas ${pgw.map(u => u.nama || u.username).join(', ')} ikut terhapus karena gugusnya dihapus.\nPilih gugus tujuan bila akun itu ingin dipertahankan.\n\nTetap hapus?`)) return;
+  if (IS_PREVIEW) {
+    [...MEM.sekolah, ...D.sekolah].forEach(x => { if (x.gugus_id === id) x.gugus_id = ke; });
+    if (ke) MEM.pengguna.forEach(u => { if (u.gugus_id === id) u.gugus_id = ke; }); else MEM.pengguna = MEM.pengguna.filter(u => u.gugus_id !== id);
+    (MEM.pendaftaran || []).forEach(d => { if (d.gugus_id === id) d.gugus_id = ke; });
+    MEM.gugus = MEM.gugus.filter(x => x.id !== id);
+  } else {
+    const { data, error } = await sb.rpc('hapus_gugus', { p_id: id, p_ke: ke });
+    if (error && /PGRST202|42883/.test(String(error.code || ''))) {   // SQL lama tanpa fungsi hapus_gugus: langkah satu per satu
+      if (ke) { cek(await sb.from('sekolah').update({ gugus_id: ke }).eq('gugus_id', id)); cek(await sb.from('pengguna').update({ gugus_id: ke }).eq('gugus_id', id)); }
+      if (!cek(await sb.from('gugus').delete().eq('id', id).select('id')).length) throw sesiErr();
+    } else {
+      if (error) throw dbErr(error);
+      if (!data?.ok) throw new Error(data?.pesan || 'Gugus gagal dihapus.');
+    }
+    if (D.sekolah[0]?.gugus_id === id) D.sekolah[0].gugus_id = ke;
+  }
+  const tujuan = ke ? namaGugusId(ke) : '';
   await muatDaftar();
-  toast('Gugus dihapus');
+  toast(ke ? `"${g.nama}" dihapus. ${sek} sekolah${pgw.length ? ` dan ${pgw.length} pengawas` : ''} dipindahkan ke ${tujuan}.` : `"${g.nama}" dihapus.`);
 }
 async function hapusSekolahDB(id) {
   if (IS_PREVIEW) {
@@ -5595,7 +5639,7 @@ root.addEventListener('click', ev => {
   if (isAdmin()) {
     if (a === 'gugus-baru') return formGugus();
     if (a === 'gugus-ubah') return formGugus(daftarGugus.find(g => g.id === id));
-    if (a === 'gugus-hapus') return run(() => hapusGugus(id));
+    if (a === 'gugus-hapus') return formHapusGugus(id);
     if (a === 'refsek-buka') return run(bukaRefSekolah, false);
     if (a === 'refsek-template') return run(templateRefSekolah, false);
     if (a === 'refsek-bawaan') return run(kembalikanRefSekolah);
