@@ -364,6 +364,13 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .dlist b{font-size:12.5px;color:var(--ink2)}
 #sk .dlist small{font-size:11px;color:var(--lmut)}
 #sk .dnote{display:block;font-size:11.5px;line-height:1.5;color:var(--lmut);margin:-6px 0 14px}
+#sk .dchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#sk .dchip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:8px;background:#F5F1FF;border:1px solid #DCD2FB;max-width:100%}
+#sk .dchip>span{display:flex;flex-direction:column;min-width:0}
+#sk .dchip b{font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+#sk .dchip small{font-size:10.5px;color:var(--lmut)}
+#sk .dchip button{width:24px;height:24px;border-radius:6px;border:0;background:#fff;color:#7C3AED;font-size:16px;line-height:1;cursor:pointer;flex:none}
+#sk .dchip button:hover,#sk .dchip button:focus{background:#EDE7FE;outline:none}
 #sk .dpilih{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:#F5F1FF;border:1px solid #DCD2FB;margin-bottom:14px}
 #sk .dpilih b{display:block;font-size:13px;color:var(--ink2)}
 #sk .dpilih small{font-size:11px;color:var(--lmut)}
@@ -396,6 +403,17 @@ body.printdoc #pdoc .pg.land{page:lanskap}
 #sk .dbuktib.besar img{max-height:none}
 @media(max-width:900px){#sk .ldaftar .lart{display:none}#sk .ldaftar .lside{order:2;padding:4px 22px 22px}#sk .ldaftar .lform{padding-top:22px}}
 @media(max-width:480px){#sk .dperan{grid-template-columns:minmax(0,1fr)}}
+/* Sekolah binaan pengawas (form pengguna) */
+#sk .binbox{display:flex;flex-direction:column;gap:6px}
+#sk .bintop{display:flex;gap:8px;flex-wrap:wrap}
+#sk .bintop input{flex:1;min-width:160px}
+#sk .bintop select{flex:1;min-width:160px}
+#sk .binlist{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff}
+#sk .binitem{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;margin:0;font-weight:400}
+#sk .binitem:hover{background:#F6F4FF}
+#sk .binitem input{width:auto;margin-top:3px;accent-color:var(--ungu,#5B2DBF)}
+#sk .binitem b{display:block;font-size:13px}
+#sk .binitem small{font-size:11.5px;color:var(--mut)}
 /* Gugus */
 #sk tr.ganda td{background:#FFF7ED}
 /* Unduh Rapor */
@@ -563,6 +581,7 @@ let MEM = null;                 // penyimpanan memori (hanya Mode Preview)
 let me = null;                  // pengguna yang sedang login
 let SID = null;                 // id sekolah aktif
 let daftarSekolah = [], daftarPengguna = [], daftarGugus = [], ringkasGugus = {};
+let daftarBinaan = [], binaanGalat = '';   // admin: sekolah binaan tiap pengawas [{pengguna_id, sekolah_id}]
 let urutSkor = 'kode', kwTabel = '', page = 'dashboard', tahunRapor = null, q = '', qSek = '', filter = '', tabLap = 'analisis', parsed = null, filterPengguna = '';
 let sb = null, TOKEN = '';
 const KTOKEN = 'sipbd-token', KSEKOLAH = 'sipbd-sekolah-aktif';
@@ -742,12 +761,15 @@ async function muatDaftar() {
   if (!isAdmin() && !isPemantau()) return;
   const urut = (a, b) => String(a.nama || a.username).localeCompare(String(b.nama || b.username));
   if (IS_PREVIEW) {
-    // Lingkup sama dengan RLS: pengawas = gugusnya; dinas = semua gugus kabupatennya (+ sekolah tanpa gugus di kabupaten itu)
-    const kab = normKab(me.kabupaten), gugusKu = g => isAdmin() || g.id === me.gugus_id || (isDinas() && normKab(g.kabupaten) === kab);
-    daftarGugus = MEM.gugus.filter(gugusKu).map(g => structuredClone(g)).sort(urut);
-    daftarSekolah = MEM.sekolah.filter(s => isAdmin() || (isPengawas() ? s.gugus_id === me.gugus_id
+    // Lingkup sama dengan RLS: pengawas = sekolah binaannya; dinas = semua gugus kabupatennya (+ sekolah tanpa gugus di kabupaten itu)
+    const kab = normKab(me.kabupaten), binaanKu = new Set((MEM.pengawas_sekolah || []).filter(b => b.pengguna_id === me.id).map(b => b.sekolah_id));
+    daftarSekolah = MEM.sekolah.filter(s => isAdmin() || (isPengawas() ? binaanKu.has(s.id) || (!!me.gugus_id && s.gugus_id === me.gugus_id)
       : normKab(s.gugus_id ? MEM.gugus.find(g => g.id === s.gugus_id)?.kabupaten : s.dok?.kabupaten) === kab)).map(s => structuredClone(s)).sort(urut);
+    const gugusSek = new Set(daftarSekolah.map(s => s.gugus_id).filter(Boolean));
+    const gugusKu = g => isAdmin() || (isPengawas() && gugusSek.has(g.id)) || (isDinas() && normKab(g.kabupaten) === kab);
+    daftarGugus = MEM.gugus.filter(gugusKu).map(g => structuredClone(g)).sort(urut);
     daftarPengguna = isAdmin() ? MEM.pengguna.map(({ password, ...p }) => ({ ...p })).sort(urut) : [];
+    daftarBinaan = isAdmin() ? structuredClone(MEM.pengawas_sekolah || []) : [];
     if (isAdmin()) await muatPendaftaran();
     if (isPemantau()) { const ids = new Set(daftarSekolah.map(s => s.id)), f = t => MEM[t].filter(r => ids.has(r.sekolah_id)); ringkasGugus = hitungRingkas(f('rapor'), f('benahi'), f('rkt'), f('arkas')); }
     return;
@@ -759,6 +781,10 @@ async function muatDaftar() {
   daftarSekolah = s; daftarGugus = g;
   if (isAdmin()) await muatPendaftaran();
   if (isAdmin()) daftarPengguna = await ambilSemua(() => sb.from('pengguna').select('id,sekolah_id,gugus_id,kabupaten,username,nama,peran,aktif,created_at').order('username').order('id'));
+  if (isAdmin()) {
+    try { daftarBinaan = await ambilSemua(() => sb.from('pengawas_sekolah').select('pengguna_id,sekolah_id').order('pengguna_id').order('sekolah_id')); binaanGalat = ''; }
+    catch (e) { console.warn(e); daftarBinaan = []; binaanGalat = 'Tabel sekolah binaan (pengawas_sekolah) belum ada. Jalankan ulang file SQL terbaru di Supabase \u2192 SQL Editor.'; }
+  }
   if (isPemantau()) {
     const [rap, ben, rk, ark] = await Promise.all([
       ambilSemua(() => sb.from('rapor').select('id,sekolah_id,tahun').order('id')),
@@ -1558,7 +1584,7 @@ function exportData() {
       bagian('Rekap Pajak Masa ' + namaMasa(m), rk.grup.map(g => ({ 'Jenis Pajak':g.jenis, Transaksi:g.n, 'Dasar Pengenaan (Rp)':g.dpp, 'Pajak (Rp)':g.pajak, 'Batas Setor':tgl(g.jenis === 'PPN' ? b.ppn : b.setorPPh), 'Batas Lapor':tgl(g.jenis === 'PPN' ? b.ppn : b.laporPPh) }))),
       bagian('Rincian Pemotongan dan Pemungutan', rk.detail.map(z => ({ Tanggal:tgl(z.r.tanggal), Nomor:z.r.nomor, 'Penyedia/Penerima':z.r.penyedia, 'NPWP/NIK':z.r.info?.npwp || '', 'Jenis Pajak':z.jenis, Tarif:z.tarif, 'Dasar (Rp)':Number(z.r.dpp), 'Pajak (Rp)':z.pajak })))]; }
     case 'daftar': return [bagian('Data Sekolah', daftarSekolah.map((x,n) => ({ No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, Gugus:namaGugusId(x.gugus_id), 'Kabupaten/Kota':x.dok?.kabupaten || '', Alamat:x.alamat, 'Kepala Sekolah':x.kepala, 'Jumlah Pengguna':daftarPengguna.filter(p => p.sekolah_id === x.id).length }))),
-      bagian('Gugus', daftarGugus.map((g,n) => ({ No:n+1, Gugus:g.nama, Kecamatan:g.kecamatan, 'Kabupaten/Kota':g.kabupaten, 'Jumlah Sekolah':daftarSekolah.filter(x => x.gugus_id === g.id).length, Pengawas:daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === g.id).map(p => p.nama || p.username).join(', ') })))];
+      bagian('Gugus', daftarGugus.map((g,n) => ({ No:n+1, Gugus:g.nama, Kecamatan:g.kecamatan, 'Kabupaten/Kota':g.kabupaten, 'Jumlah Sekolah':daftarSekolah.filter(x => x.gugus_id === g.id).length, Pengawas:pengawasDiGugus(g.id).map(p => p.nama || p.username).join(', ') })))];
     case 'binaan': return [bagian(judul(), daftarSekolah.filter(x => !isDinas() || !filter || (filter === '-' ? !x.gugus_id : x.gugus_id === filter)).map((x,n) => { const r = ringkasGugus[x.id] || {}; return { No:n+1, NPSN:x.npsn, 'Nama Sekolah':x.nama, Gugus:namaGugusId(x.gugus_id), Kecamatan:daftarGugus.find(g => g.id === x.gugus_id)?.kecamatan || x.dok?.kecamatan || '', 'Kepala Sekolah':x.kepala, 'Rapor Terakhir':r.tahun || '-', 'Benahi':r.benahi ?? 0, 'RKT':r.rkt ?? 0, 'Anggaran ARKAS (Rp)':r.anggaran ?? 0, Status:r.status?.[0] || '' }; }))];
     case 'pengguna': return [bagian('Pengguna', penggunaTampil().map((p,n) => ({ No:n+1, Username:p.username, Nama:p.nama, 'Sekolah / Gugus':lingkupPengguna(p), Peran:PERAN[p.peran] || p.peran, Status:p.aktif ? 'Aktif' : 'Nonaktif' })))];
   }
@@ -4504,11 +4530,11 @@ const REKENING_BAWAAN = { buka: true, biaya: 0, bank: 'BRI', no_rekening: '00470
 // Akun viewer dan Dinas Pendidikan tetap dibuat admin di menu Pengguna.
 const PERAN_DAFTAR = [
   ['operator', 'Kepala sekolah', 'Mengunggah rapor dan menyusun perencanaan sekolah'],
-  ['pengawas', 'Pengawas', 'Melihat semua sekolah di gugus binaan']
+  ['pengawas', 'Pengawas', 'Melihat semua sekolah binaannya (SD/SMP)']
 ];
 const NAMA_PERAN_DAFTAR = { operator: 'Kepala sekolah', viewer: 'Viewer sekolah', pengawas: 'Pengawas', dinas: 'Dinas Pendidikan' };
 const namaPeranDaftar = p => NAMA_PERAN_DAFTAR[p] || p;
-const DFT = { info: null, peran: 'operator', pilih: null, bukti: '', q: '' };
+const DFT = { info: null, peran: 'operator', pilih: null, binaan: [], bukti: '', q: '' };
 let daftarPendaftaran = [], pengaturanDaftar = null, pendaftaranGalat = '', filterDaftar = 'menunggu';
 const jumlahMenunggu = () => daftarPendaftaran.filter(d => d.status === 'menunggu').length;
 const tglJam = v => v ? new Date(v).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
@@ -4542,12 +4568,12 @@ async function muatInfoDaftar() {
   };
   return DFT.info;
 }
-function cariSekolahDaftar(q) {
+function cariSekolahDaftar(q, kecuali = new Set()) {
   const norm = t => String(t || '').toLowerCase().replace(/\bsdn\b/g, 'sd negeri').replace(/\bno\.?(?=\s|\d)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
   const kata = norm(q).split(' ').filter(Boolean);
   if (!kata.length) return [];
   // Kata yang cocok utuh di nama sekolah diberi nilai lebih tinggi daripada yang hanya cocok di NPSN/kecamatan
-  return DFT.info.sekolah.map(s => {
+  return DFT.info.sekolah.filter(s => !kecuali.has(s.kunci)).map(s => {
     const nm = ' ' + norm(s.nama) + ' ', semua = nm + norm(s.npsn) + ' ' + norm(s.kecamatan) + ' ';
     if (!kata.every(k => semua.includes(k))) return null;
     return [kata.reduce((n, k) => n + (nm.includes(' ' + k + ' ') ? 3 : nm.includes(' ' + k) || String(s.npsn).startsWith(k) ? 2 : 1), 0) + (s.terdaftar ? 0.5 : 0), s];
@@ -4569,9 +4595,13 @@ function kerangkaDaftar(isi) {
 }
 function htmlLingkup() {
   const p = DFT.peran, info = DFT.info;
-  if (p === 'pengawas') return info.gugus.length
-    ? `<label for="dGugus">Gugus binaan</label><select id="dGugus" name="gugus_id"><option value="">Pilih gugus</option>${info.gugus.map(g => `<option value="${esc(g.id)}">${esc(g.nama)}${g.kecamatan ? ' \u00b7 Kec. ' + esc(g.kecamatan) : ''}</option>`).join('')}</select>`
-    : '<p class="dnote warnt">Admin belum membuat gugus. Hubungi admin sebelum mendaftar sebagai pengawas.</p>';
+  if (p === 'pengawas') {
+    const pil = DFT.binaan;
+    return `<label for="dCariSek">Sekolah binaan</label>
+    ${pil.length ? `<div class="dchips">${pil.map(x => `<span class="dchip"><span><b>${esc(x.nama)}</b><small>NPSN ${esc(x.npsn || '-')}${x.terdaftar ? '' : ' \u00b7 belum terdaftar'}</small></span><button type="button" data-act="dbin-hapus" data-id="${esc(x.kunci)}" aria-label="Hapus ${esc(x.nama)} dari sekolah binaan">\u00d7</button></span>`).join('')}</div>` : ''}
+    <input id="dCariSek" type="text" placeholder="Ketik nama sekolah atau NPSN, lalu pilih" autocomplete="off" value="${esc(DFT.q)}" aria-controls="dSekList" aria-describedby="dSekInfo">
+    <div id="dSekList" class="dlist" aria-live="polite"></div><small id="dSekInfo" class="dnote">${pil.length ? `<b>${pil.length} sekolah dipilih.</b> ` : ''}Pilih semua sekolah binaan Anda (SD atau SMP) satu per satu.</small>`;
+  }
   const s = DFT.pilih;
   if (s) return `<label>Sekolah</label><div class="dpilih"><div><b>${esc(s.nama)}</b><small>NPSN ${esc(s.npsn || '-')}${s.kecamatan ? ' \u00b7 Kec. ' + esc(s.kecamatan) : ''}${s.terdaftar ? '' : ' \u00b7 belum terdaftar, ditambahkan saat disetujui'}</small></div><button type="button" class="llink b" data-act="dsek-ganti">Ganti</button></div>`;
   return `<label for="dCariSek">Sekolah</label><input id="dCariSek" type="text" placeholder="Ketik nama sekolah atau NPSN" autocomplete="off" value="${esc(DFT.q)}" aria-controls="dSekList" aria-describedby="dSekInfo">
@@ -4579,7 +4609,8 @@ function htmlLingkup() {
 }
 function isiDaftarSekolah() {
   const box = $('#dSekList'); if (!box) return;
-  const q = DFT.q.trim(), hasil = q.length >= 2 ? cariSekolahDaftar(q) : [];
+  const dipilih = new Set(DFT.peran === 'pengawas' ? DFT.binaan.map(x => x.kunci) : []);
+  const q = DFT.q.trim(), hasil = q.length >= 2 ? cariSekolahDaftar(q, dipilih) : [];
   box.innerHTML = q.length < 2 ? '' : hasil.length
     ? hasil.map(s => `<button type="button" data-act="dsek" data-id="${esc(s.kunci)}"><b>${esc(s.nama)}</b><small>NPSN ${esc(s.npsn || '-')}${s.kecamatan ? ' \u00b7 Kec. ' + esc(s.kecamatan) : ''}${s.terdaftar ? '' : ' \u00b7 belum terdaftar'}</small></button>`).join('')
     : '<p class="dnote">Sekolah tidak ditemukan. Coba kata lain atau NPSN, atau hubungi admin.</p>';
@@ -4599,7 +4630,7 @@ const pvBanner = () => IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview
 async function tampilDaftar() {
   clearInterval(putarLogin);
   me = null;
-  Object.assign(DFT, { peran: 'operator', pilih: null, bukti: '', q: '' });
+  Object.assign(DFT, { peran: 'operator', pilih: null, binaan: [], bukti: '', q: '' });
   root.innerHTML = kerangkaDaftar(`${pvBanner()}<div class="dmuat"><div class="spin"></div><p>Memuat formulir pendaftaran...</p></div>`);
   try { await muatInfoDaftar(); }
   catch (e) {
@@ -4687,7 +4718,7 @@ async function kirimDaftar(f) {
   const user = String(v.username || '').trim().toLowerCase(), nama = String(v.nama || '').replace(/\s+/g, ' ').trim(), hp = String(v.no_hp || '').replace(/[^0-9+]/g, '');
   const metode = v.metode === 'tunai' ? 'tunai' : 'transfer', s = DFT.pilih;
   if (keSekolah && !s) return salah('Pilih sekolah dari daftar.', $('#dCariSek'));
-  if (peran === 'pengawas' && !v.gugus_id) return salah('Pilih gugus binaan.', $('#dGugus'));
+  if (peran === 'pengawas' && !DFT.binaan.length) return salah('Pilih minimal satu sekolah binaan.', $('#dCariSek'));
   if (nama.length < 3) return salah('Isi nama lengkap.', $('#dNama'));
   const digit = hp.replace(/\D/g, '').length; if (digit < 9 || digit > 15) return salah('Isi nomor HP/WhatsApp yang aktif.', $('#dHp'));
   if (!/^[a-z0-9._-]{3,40}$/.test(user)) return salah('Username 3\u201340 karakter: huruf kecil, angka, titik, garis bawah, atau strip (tanpa spasi).', $('#dUser'));
@@ -4697,7 +4728,9 @@ async function kirimDaftar(f) {
   const p = { peran, nama, username: user, password: v.password, no_hp: hp, metode, bukti: metode === 'transfer' ? DFT.bukti : '', catatan: String(v.catatan || '').trim().slice(0, 500),
     sekolah_id: keSekolah && s.terdaftar ? s.id : '', npsn: keSekolah ? s.npsn : '', sekolah_nama: keSekolah ? s.nama : '',
     sekolah_info: keSekolah && !s.terdaftar ? { alamat: s.alamat || '', desa: s.desa || '', kecamatan: s.kecamatan || '', kabupaten: s.kabupaten || '', provinsi: s.provinsi || '' } : {},
-    gugus_id: peran === 'pengawas' ? v.gugus_id : '', kabupaten: '' };
+    gugus_id: '', kabupaten: '',
+    sekolah_binaan: peran === 'pengawas' ? DFT.binaan.map(x => ({ id: x.terdaftar ? x.id : '', npsn: x.npsn, nama: x.nama,
+      info: x.terdaftar ? {} : { alamat: x.alamat || '', desa: x.desa || '', kecamatan: x.kecamatan || '', kabupaten: x.kabupaten || '', provinsi: x.provinsi || '' } })) : [] };
   if (v.website) return tampilDaftarSelesai(p);   // kotak tersembunyi terisi = robot: tidak dikirim
   tombol.disabled = true; tombol.textContent = 'Mengirim...';
   try {
@@ -4715,10 +4748,15 @@ function simpanDaftarLokal(p) {
   if (MEM.pengguna.some(u => u.username === p.username) || MEM.pendaftaran.some(d => d.username === p.username && d.status === 'menunggu')) throw new Error('Username sudah dipakai. Pilih username lain.');
   MEM.pendaftaran.unshift({ id: uid(), peran: p.peran, sekolah_id: p.sekolah_id || null, npsn: p.npsn, sekolah_nama: p.sekolah_nama, sekolah_info: p.sekolah_info, gugus_id: p.gugus_id || null,
     kabupaten: p.kabupaten, nama: p.nama, username: p.username, password: p.password, no_hp: p.no_hp, metode: p.metode, bukti: p.bukti, bukti_ukuran: p.bukti.length, catatan: p.catatan,
-    biaya: Number(MEM.pengaturan?.biaya) || 0, status: 'menunggu', alasan: '', pengguna_id: null, created_at: new Date().toISOString(), diputus: null });
+    sekolah_binaan: p.sekolah_binaan || [], biaya: Number(MEM.pengaturan?.biaya) || 0, status: 'menunggu', alasan: '', pengguna_id: null, created_at: new Date().toISOString(), diputus: null });
 }
+const ringkasNama = (list, n = 3) => list.slice(0, n).join(', ') + (list.length > n ? `, dan ${list.length - n} lainnya` : '');
 function lingkupTeks(d, info = DFT.info) {
-  if (d.peran === 'pengawas') return (info?.gugus || daftarGugus).find(g => g.id === d.gugus_id)?.nama || 'Gugus';
+  if (d.peran === 'pengawas') {
+    const b = d.sekolah_binaan || [];
+    if (b.length) return `${b.length} sekolah binaan: ${ringkasNama(b.map(x => x.nama))}`;
+    return 'Gugus ' + ((info?.gugus || daftarGugus).find(g => g.id === d.gugus_id)?.nama || '-');
+  }
   if (d.peran === 'dinas') return 'Kab. ' + tanpaAwalanKab(d.kabupaten);
   return (d.sekolah_nama || daftarSekolah.find(s => s.id === d.sekolah_id)?.nama || '-') + (d.npsn ? ' \u00b7 ' + d.npsn : '');
 }
@@ -4726,7 +4764,7 @@ function tampilDaftarSelesai(p) {
   const c = DFT.info.pengaturan;
   $('.lform').innerHTML = `${pvBanner()}<div class="dok">${icon('cekbulat')}</div><h1>Pendaftaran terkirim</h1>
     <p class="lsub">Admin akan memeriksa pembayaran Anda, lalu mengaktifkan akun.</p>
-    <dl class="dring"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>Peran</dt><dd>${esc(namaPeranDaftar(p.peran))}</dd><dt>${p.peran === 'pengawas' ? 'Gugus' : p.peran === 'dinas' ? 'Wilayah' : 'Sekolah'}</dt><dd>${esc(lingkupTeks(p))}</dd><dt>Username</dt><dd>${esc(p.username)}</dd><dt>Pembayaran</dt><dd>${p.metode === 'transfer' ? 'Transfer, bukti terlampir' : 'Bayar langsung ke admin'}</dd></dl>
+    <dl class="dring"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>Peran</dt><dd>${esc(namaPeranDaftar(p.peran))}</dd><dt>${p.peran === 'pengawas' ? 'Sekolah binaan' : p.peran === 'dinas' ? 'Wilayah' : 'Sekolah'}</dt><dd>${esc(p.peran === 'pengawas' ? p.sekolah_binaan.map(x => x.nama).join(', ') : lingkupTeks(p))}</dd><dt>Username</dt><dd>${esc(p.username)}</dd><dt>Pembayaran</dt><dd>${p.metode === 'transfer' ? 'Transfer, bukti terlampir' : 'Bayar langsung ke admin'}</dd></dl>
     <div class="dbayar"><p>${Number(c.biaya) > 0 ? `Biaya pendaftaran <b>${rp(c.biaya)}</b> ke ` : 'Pembayaran ke '}<b>${esc(c.bank)} ${esc(c.no_rekening)}</b> a.n. <b>${esc(c.atas_nama)}</b>.${p.metode === 'tunai' ? ' Segera bayar langsung ke admin agar pendaftaran bisa disetujui.' : ''}</p></div>
     <p class="dnote">Setelah disetujui, masuk dengan username <b>${esc(p.username)}</b> dan password yang Anda buat. Untuk melihat status pendaftaran, masuk dengan username dan password itu kapan saja.</p>
     <button type="button" class="lbtn" data-act="masuk" data-id="${esc(p.username)}">Ke halaman masuk</button>`;
@@ -4764,13 +4802,19 @@ function aksiDaftar(a, id, b) {
     b.innerHTML = icon(buka ? 'eyeoff' : 'eye'); b.setAttribute('aria-pressed', String(buka)); b.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password');
     return true;
   }
+  if (a === 'dsek' && DFT.peran === 'pengawas') {
+    const x = DFT.info?.sekolah.find(s => s.kunci === id);
+    if (x && !DFT.binaan.some(y => y.kunci === x.kunci)) { if (DFT.binaan.length >= 60) { toast('Sekolah binaan paling banyak 60.'); return true; } DFT.binaan.push(x); }
+    DFT.q = ''; $('#dLingkup').innerHTML = htmlLingkup(); pasangCariDaftar(); $('#dCariSek')?.focus(); return true;
+  }
+  if (a === 'dbin-hapus') { DFT.binaan = DFT.binaan.filter(y => y.kunci !== id); $('#dLingkup').innerHTML = htmlLingkup(); pasangCariDaftar(); $('#dCariSek')?.focus(); return true; }
   if (a === 'dsek') { DFT.pilih = DFT.info?.sekolah.find(s => s.kunci === id) || null; $('#dLingkup').innerHTML = htmlLingkup(); $('#dNama')?.focus(); return true; }
   if (a === 'dsek-ganti') { DFT.pilih = null; $('#dLingkup').innerHTML = htmlLingkup(); pasangCariDaftar(); $('#dCariSek')?.focus(); return true; }
   return false;
 }
 
 /* ----- Admin: menu Pendaftaran Akun ----- */
-const KOLOM_PENDAFTARAN = 'id,peran,sekolah_id,npsn,sekolah_nama,sekolah_info,gugus_id,kabupaten,nama,username,no_hp,metode,bukti_ukuran,catatan,biaya,status,alasan,pengguna_id,created_at,diputus';
+const KOLOM_PENDAFTARAN = 'id,peran,sekolah_id,npsn,sekolah_nama,sekolah_info,gugus_id,kabupaten,nama,username,no_hp,metode,bukti_ukuran,sekolah_binaan,catatan,biaya,status,alasan,pengguna_id,created_at,diputus';
 async function muatPendaftaran() {
   if (!isAdmin()) return;
   pendaftaranGalat = '';
@@ -4827,7 +4871,9 @@ function pesanWA(d) {
 async function bukaPeriksa(id) {
   const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
   $('.modal')?.remove();
-  const baris = [['Peran', namaPeranDaftar(d.peran)], [d.peran === 'pengawas' ? 'Gugus' : d.peran === 'dinas' ? 'Wilayah' : 'Sekolah', lingkupTeks(d, null) + (['operator', 'viewer'].includes(d.peran) && !d.sekolah_id ? ' (belum terdaftar, ditambahkan ke Data Sekolah saat disetujui)' : '')],
+  const bin = d.sekolah_binaan || [];
+  const baris = [['Peran', namaPeranDaftar(d.peran)], d.peran === 'pengawas' && bin.length ? [`Sekolah binaan (${bin.length})`, bin.map(x => x.nama + (x.id ? '' : ' (belum terdaftar)')).join(', ') + (bin.some(x => !x.id) ? '. Sekolah yang belum terdaftar ditambahkan ke Data Sekolah saat disetujui.' : '')]
+    : [d.peran === 'pengawas' ? 'Gugus' : d.peran === 'dinas' ? 'Wilayah' : 'Sekolah', lingkupTeks(d, null) + (['operator', 'viewer'].includes(d.peran) && !d.sekolah_id ? ' (belum terdaftar, ditambahkan ke Data Sekolah saat disetujui)' : '')],
     ['Username', d.username], ['HP/WhatsApp', d.no_hp], ['Dikirim', tglJam(d.created_at)], ['Pembayaran', (d.metode === 'transfer' ? 'Transfer bank' : 'Bayar langsung ke admin') + (Number(d.biaya) > 0 ? ' \u00b7 ' + rp(d.biaya) : '')],
     ...(d.catatan ? [['Catatan', d.catatan]] : []), ['Status', (STATUS_DAFTAR[d.status]?.[0] || d.status) + (d.diputus ? ' \u00b7 ' + tglJam(d.diputus) : '') + (d.alasan ? ' \u00b7 ' + d.alasan : '')]];
   const wa = nomorWA(d.no_hp);
@@ -4858,24 +4904,39 @@ async function setujuiDaftar(id) {
   }
   await muatDaftar();
   render(); bukaPeriksa(id);
-  toast(`Akun "${d.username}" sudah aktif${h.sekolah_baru ? '. Sekolahnya ditambahkan ke Data Sekolah' : ''}. Kabari pendaftar lewat WhatsApp.`);
+  toast(`Akun "${d.username}" sudah aktif${h.jumlah_binaan ? ` dengan ${h.jumlah_binaan} sekolah binaan` : ''}${h.sekolah_baru ? `. ${h.jumlah_sekolah_baru > 1 ? h.jumlah_sekolah_baru + ' sekolah' : 'Sekolahnya'} ditambahkan ke Data Sekolah` : ''}. Kabari pendaftar lewat WhatsApp.`);
+}
+// Sekolah pendaftar di Mode Preview: cari di Data Sekolah, atau tambahkan dari Data Referensi
+async function sekolahLokal(id, npsn, nama, info = {}) {
+  const ada = MEM.sekolah.find(s => id && s.id === id) || (npsn && MEM.sekolah.find(s => npsnRapi(s.npsn) === npsnRapi(npsn)));
+  if (ada) return { id: ada.id, baru: false };
+  if (!npsn || !nama) return { id: null, baru: false };
+  const r = (MEM.ref_sekolah?.length ? MEM.ref_sekolah.map(barisRef) : daftarBawaanRef()).find(v => v.npsn === npsnRapi(npsn)) || barisRef({ ...info, npsn, nama });
+  return { id: await buatSekolah({ npsn: npsnRapi(npsn), nama: r.nama || nama, alamat: r.alamat || '', gugus_id: gugusDariRef(r), dok: dokDariRef(r) }), baru: true };
 }
 async function setujuiLokal(id) {
   const x = MEM.pendaftaran.find(r => r.id === id);
   if (!x || x.status !== 'menunggu') throw new Error('Pendaftaran ini sudah diputuskan.');
   if (MEM.pengguna.some(p => p.username === x.username)) throw new Error(`Username "${x.username}" sudah dipakai akun lain. Tolak pendaftaran ini dan minta pendaftar memakai username lain.`);
-  let sid = null, baru = false;
+  const bin = x.sekolah_binaan || [];
+  let sid = null, baru = 0;
   if (['operator', 'viewer'].includes(x.peran)) {
-    sid = MEM.sekolah.find(s => s.id === x.sekolah_id)?.id || (x.npsn && MEM.sekolah.find(s => npsnRapi(s.npsn) === npsnRapi(x.npsn))?.id) || null;
-    if (!sid) {
-      const r = (MEM.ref_sekolah?.length ? MEM.ref_sekolah.map(barisRef) : daftarBawaanRef()).find(v => v.npsn === npsnRapi(x.npsn)) || { ...x.sekolah_info, nama: x.sekolah_nama };
-      sid = await buatSekolah({ npsn: x.npsn, nama: r.nama || x.sekolah_nama, alamat: r.alamat || '', gugus_id: gugusDariRef(r), dok: dokDariRef(r) });
-      baru = true;
-    }
-  } else if (x.peran === 'pengawas' && !MEM.gugus.some(g => g.id === x.gugus_id)) throw new Error('Gugus pendaftar sudah tidak ada.');
-  MEM.pengguna.push({ id: uid(), sekolah_id: sid, gugus_id: x.peran === 'pengawas' ? x.gugus_id : null, kabupaten: x.peran === 'dinas' ? x.kabupaten : '', username: x.username, password: x.password, nama: x.nama, peran: x.peran, aktif: true });
+    const h = await sekolahLokal(x.sekolah_id, x.npsn, x.sekolah_nama, x.sekolah_info);
+    if (!h.id) throw new Error('Sekolah pendaftar sudah tidak ada di Data Sekolah.');
+    sid = h.id; baru += h.baru ? 1 : 0;
+  } else if (x.peran === 'pengawas' && !bin.length && !MEM.gugus.some(g => g.id === x.gugus_id)) throw new Error('Pendaftar belum memilih sekolah binaan.');
+  const idBaru = uid();
+  MEM.pengguna.push({ id: idBaru, sekolah_id: sid, gugus_id: null, kabupaten: x.peran === 'dinas' ? x.kabupaten : '', username: x.username, password: x.password, nama: x.nama, peran: x.peran, aktif: true });
+  let jumlah = 0;
+  if (x.peran === 'pengawas') {
+    MEM.pengawas_sekolah ||= [];
+    const tambah = sekolah_id => { if (sekolah_id && !MEM.pengawas_sekolah.some(b => b.pengguna_id === idBaru && b.sekolah_id === sekolah_id)) MEM.pengawas_sekolah.push({ pengguna_id: idBaru, sekolah_id }); };
+    for (const b of bin) { const h = await sekolahLokal(b.id, b.npsn, b.nama, b.info); tambah(h.id); baru += h.baru ? 1 : 0; }
+    if (!bin.length) MEM.sekolah.filter(s => s.gugus_id === x.gugus_id).forEach(s => tambah(s.id));
+    jumlah = MEM.pengawas_sekolah.filter(b => b.pengguna_id === idBaru).length;
+  }
   Object.assign(x, { status: 'disetujui', diputus: new Date().toISOString(), sekolah_id: sid || x.sekolah_id, password: '', alasan: '' });
-  return { ok: true, sekolah_baru: baru };
+  return { ok: true, sekolah_baru: baru > 0, jumlah_sekolah_baru: baru, jumlah_binaan: jumlah };
 }
 async function tolakDaftar(id) {
   const d = daftarPendaftaran.find(x => x.id === id); if (!d) return;
@@ -5000,26 +5061,35 @@ document.addEventListener('keydown', ev => {
   if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || $('.modal') || (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) return;
   const c = $('#cariSekolah'); if (c) { ev.preventDefault(); c.focus(); }
 });
-const lingkupPengguna = p => p.peran === 'pengawas' ? 'Gugus: ' + (namaGugusId(p.gugus_id) || '(gugus terhapus)')
-  : p.peran === 'dinas' ? `Kabupaten: ${tanpaAwalanKab(p.kabupaten)} (${sekolahSeKab(p.kabupaten).length} sekolah)` : namaSekolahId(p.sekolah_id);
+// Sekolah binaan pengawas (akun versi lama yang masih terikat gugus: semua sekolah gugus itu)
+const binaanPengguna = p => {
+  const ids = new Set(daftarBinaan.filter(b => b.pengguna_id === p.id).map(b => b.sekolah_id));
+  if (!ids.size && p.gugus_id) daftarSekolah.filter(s => s.gugus_id === p.gugus_id).forEach(s => ids.add(s.id));
+  return daftarSekolah.filter(s => ids.has(s.id));
+};
+const pengawasDiGugus = gid => daftarPengguna.filter(p => p.peran === 'pengawas' && binaanPengguna(p).some(s => s.gugus_id === gid));
+const lingkupPengguna = p => {
+  if (p.peran === 'pengawas') { const l = binaanPengguna(p); return l.length ? `Sekolah binaan (${l.length}): ${l.slice(0, 3).map(s => s.nama).join(', ')}${l.length > 3 ? `, dan ${l.length - 3} lainnya` : ''}` : 'Belum ada sekolah binaan'; }
+  return p.peran === 'dinas' ? `Kabupaten: ${tanpaAwalanKab(p.kabupaten)} (${sekolahSeKab(p.kabupaten).length} sekolah)` : namaSekolahId(p.sekolah_id);
+};
 const penggunaTampil = () => daftarPengguna.filter(p => { if (!filterPengguna || p.sekolah_id === filterPengguna) return true; const s = daftarSekolah.find(x => x.id === filterPengguna);
-  return !!s && ((p.peran === 'pengawas' && p.gugus_id && s.gugus_id === p.gugus_id) || (p.peran === 'dinas' && normKab(kabSekolah(s)) === normKab(p.kabupaten))); });
+  return !!s && ((p.peran === 'pengawas' && binaanPengguna(p).some(x => x.id === s.id)) || (p.peran === 'dinas' && normKab(kabSekolah(s)) === normKab(p.kabupaten))); });
 Object.assign(PAGES, {
   daftar() {
-    const pengawasGugus = id => daftarPengguna.filter(p => p.peran === 'pengawas' && p.gugus_id === id).map(p => esc(p.nama || p.username)).join(', ');
+    const pengawasGugus = id => pengawasDiGugus(id).map(p => esc(p.nama || p.username)).join(', ');
     const tampilSek = cariSekolah(daftarSekolah, qSek);
     return `<div class="stack"><div class="tools noprint">${act('refsek-buka','Ambil dari Data Referensi','','')}${act('sekolah-baru','Tambah sekolah','','alt')}${act('gugus-baru','Tambah gugus','','alt')}</div>
     <div class="card stack"><div class="row"><h2>Sekolah terdaftar (${jumlahSaring(tampilSek, daftarSekolah)})</h2><small>Tekan "Buka" untuk mengelola data sekolah tersebut.</small></div>
     ${daftarSekolah.length ? kotakSaringSekolah() : ''}
     ${table(['NPSN','Nama sekolah','Gugus','Kepala sekolah','Pengguna','Aksi'], tampilSek.map(s => `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Aktif</span>' : ''}<br><small>${esc(s.alamat)}${s.dok?.kabupaten ? ' \u00b7 ' + esc(s.dok.kabupaten) : ''}</small></td><td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td><td>${esc(s.kepala) || '-'}</td><td>${daftarPengguna.filter(p => p.sekolah_id === s.id).length}</td><td><div class="tools">${s.id === SID ? '' : act('sekolah-buka','Buka',s.id,'sm')}${act('sekolah-ubah','Ubah',s.id)}${act('sekolah-hapus','Hapus',s.id,'sm del')}</div></td></tr>`), daftarSekolah.length ? kosongSaring(daftarSekolah) : 'Belum ada sekolah. Tekan "Ambil dari Data Referensi" untuk memilih SD atau SMP resmi dari Data Referensi Pendidikan Kemendikdasmen, tekan "Tambah sekolah", atau impor file cadangan SIPBD-Offline di menu Cadangan & Migrasi.')}</div>
-    <div class="card stack"><div class="row"><h2>Gugus (${daftarGugus.length})</h2><small>Wilayah binaan pengawas. Pengawas melihat sekolah di gugusnya; akun Dinas melihat semua gugus yang Kabupaten/Kota-nya sama.</small></div>
+    <div class="card stack"><div class="row"><h2>Gugus (${daftarGugus.length})</h2><small>Kelompok sekolah SD per wilayah (SMP tidak memakai gugus). Akun Dinas melihat semua gugus yang Kabupaten/Kota-nya sama.</small></div>
     ${daftarGugusGanda().length ? `<div class="warn">Ada nama gugus ganda: ${daftarGugusGanda().map(x => `<b>${esc(x[0].nama)}</b> (${x.length})`).join(', ')}. Tekan <b>Hapus</b> pada salah satunya, lalu pindahkan sekolah dan pengawasnya ke gugus yang dipertahankan.</div>` : ''}
     ${table(['Nama gugus','Kecamatan','Kabupaten/Kota','Sekolah','Pengawas','Aksi'], daftarGugus.map(g => `<tr class="${gugusKembar(g.nama, g.id) ? 'ganda' : ''}"><td><b>${esc(g.nama)}</b>${gugusKembar(g.nama, g.id) ? ' <span class="tag bad">Nama ganda</span>' : ''}</td><td>${esc(g.kecamatan) || '-'}</td><td>${esc(g.kabupaten) || '-'}</td><td>${daftarSekolah.filter(s => s.gugus_id === g.id).length}</td><td>${pengawasGugus(g.id) || '<span class="mut">Belum ada</span>'}</td><td><div class="tools">${act('gugus-ubah','Ubah',g.id)}${act('gugus-hapus','Hapus',g.id,'sm del')}</div></td></tr>`), 'Belum ada gugus. Tekan "Tambah gugus", lalu pilih gugusnya saat mengubah data sekolah.')}</div></div>`;
   },
   pengguna() {
     const list = penggunaTampil();
     return `<div class="stack"><div class="tools noprint">${act('pengguna-baru','Tambah pengguna','','')}<select id="filterPengguna" aria-label="Saring sekolah"><option value="">Semua sekolah</option>${daftarSekolah.map(s => `<option value="${esc(s.id)}" ${filterPengguna === s.id ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}</select></div>
-    <div class="info">Operator boleh mengunggah rapor dan mengubah data perencanaan sekolahnya. Viewer hanya melihat, mencetak, dan mengunduh. Pengawas hanya melihat semua sekolah dalam gugus binaannya. Dinas Pendidikan hanya melihat semua sekolah di semua gugus satu kabupaten (dicocokkan dengan kolom Kabupaten/Kota gugus). Password disimpan terenkripsi; bila pengguna lupa, isi password baru di tombol "Ubah".</div>
+    ${binaanGalat ? `<div class="warn">${esc(binaanGalat)}</div>` : ''}<div class="info">Operator boleh mengunggah rapor dan mengubah data perencanaan sekolahnya. Viewer hanya melihat, mencetak, dan mengunduh. Pengawas hanya melihat sekolah binaan yang dipilih di akunnya (SD dan/atau SMP, tidak perlu gugus). Dinas Pendidikan hanya melihat semua sekolah di semua gugus satu kabupaten (dicocokkan dengan kolom Kabupaten/Kota gugus). Password disimpan terenkripsi; bila pengguna lupa, isi password baru di tombol "Ubah".</div>
     <div class="card stack"><h2>Akun pengguna (${list.length})</h2>${table(['Username','Nama','Sekolah / Gugus','Peran','Status','Aksi'], list.map(p => `<tr><td><b>${esc(p.username)}</b></td><td>${esc(p.nama) || '-'}</td><td>${esc(lingkupPengguna(p))}</td><td><span class="tag ${p.peran === 'operator' ? 'mid' : ['pengawas','dinas'].includes(p.peran) ? 'ok' : ''}">${esc(PERAN[p.peran] || p.peran)}</span></td><td><span class="tag ${p.aktif ? 'ok' : 'bad'}">${p.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td><div class="tools">${act('pengguna-ubah','Ubah',p.id)}${act('pengguna-hapus','Hapus',p.id,'sm del')}</div></td></tr>`), 'Belum ada pengguna. Tekan "Tambah pengguna".')}</div></div>`;
   },
   binaan() {
@@ -5032,7 +5102,7 @@ Object.assign(PAGES, {
     const lingkup = dinas && filter ? (grup.find(x => x.id === filter)?.list || []) : daftarSekolah, tampil = cariSekolah(lingkup, qSek);
     const kec = new Set(daftarGugus.map(x => x.kecamatan).filter(Boolean)).size;
     const kartu1 = dinas ? `<div class="stat"><small>Kabupaten ${esc(tanpaAwalanKab(me.kabupaten))}</small><b>${daftarSekolah.length} sekolah</b><small>${daftarGugus.length} gugus${kec ? ' \u00b7 ' + kec + ' kecamatan' : ''}</small></div>`
-      : `<div class="stat"><small>${esc(g.nama || 'Gugus binaan')}</small><b>${daftarSekolah.length} sekolah</b><small>${g.kecamatan ? 'Kec. ' + esc(g.kecamatan) : ''}${g.kabupaten ? ' \u00b7 ' + esc(g.kabupaten) : ''}</small></div>`;
+      : `<div class="stat"><small>Sekolah binaan</small><b>${daftarSekolah.length} sekolah</b><small>${esc((k => k.length > 2 ? k.length + ' kecamatan' : k.length ? 'Kec. ' + k.join(', ') : '')([...new Set(daftarSekolah.map(s => daftarGugus.find(x => x.id === s.gugus_id)?.kecamatan || s.dok?.kecamatan).filter(Boolean))]))}</small></div>`;
     const rekap = dinas ? `<div class="card stack"><div class="row"><h2>Rekap per gugus</h2><small>Tekan "Saring" untuk menampilkan sekolah satu gugus saja.</small></div>
       ${table(['Gugus','Kecamatan','Sekolah','Lengkap','Belum rapor','Anggaran ARKAS','Aksi'], grup.map(x => `<tr class="${filter === x.id ? 'aktif' : ''}"><td><b>${esc(x.nama)}</b></td><td>${esc(x.kec) || '-'}</td><td class="num">${x.list.length}</td><td class="num">${lengkapDi(x.list)}</td><td class="num">${belumDi(x.list)}</td><td class="num">${anggaranDi(x.list) ? rp(anggaranDi(x.list)) : '-'}</td><td>${filter === x.id ? act('saring-gugus','Semua gugus','','sm') : act('saring-gugus','Saring',x.id,'sm')}</td></tr>`), 'Belum ada gugus di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.')}</div>` : '';
     const judulDaftar = dinas ? (filter ? 'Sekolah \u00b7 ' + esc(grup.find(x => x.id === filter)?.nama || '') : 'Semua sekolah') : 'Sekolah binaan';
@@ -5040,7 +5110,7 @@ Object.assign(PAGES, {
     ${rekap}<div class="card stack"><div class="row"><h2>${judulDaftar} (${jumlahSaring(tampil, lingkup)})</h2><small>Tekan "Lihat" untuk membuka data sekolah (hanya baca).</small></div>
     ${lingkup.length ? kotakSaringSekolah() : ''}
     ${table(['NPSN','Nama sekolah', ...(dinas ? ['Gugus'] : []),'Kepala sekolah','Rapor','Benahi','RKT','Anggaran ARKAS','Status','Aksi'], tampil.map(s => { const r = rk(s.id); return `<tr class="${s.id === SID ? 'aktif' : ''}"><td>${esc(s.npsn) || '-'}</td><td><b>${esc(s.nama)}</b>${s.id === SID ? ' <span class="tag ok">Dibuka</span>' : ''}</td>${dinas ? `<td>${esc(namaGugusId(s.gugus_id)) || '<span class="mut">-</span>'}</td>` : ''}<td>${esc(s.kepala) || '-'}</td><td>${r.tahun || '-'}</td><td class="num">${r.benahi ?? 0}</td><td class="num">${r.rkt ?? 0}</td><td class="num">${r.anggaran ? rp(r.anggaran) : '-'}</td><td><span class="tag ${r.status?.[1] || ''}">${esc(r.status?.[0] || '-')}</span></td><td>${s.id === SID ? act('go','Dashboard','dashboard') : act('sekolah-buka','Lihat',s.id,'sm')}</td></tr>`; }),
-      lingkup.length ? kosongSaring(lingkup) : dinas ? 'Belum ada sekolah di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.' : 'Belum ada sekolah di gugus ini. Minta admin memasukkan sekolah ke gugus binaan Anda.')}</div></div>`;
+      lingkup.length ? kosongSaring(lingkup) : dinas ? 'Belum ada sekolah di kabupaten ini. Minta admin mengisi Kabupaten/Kota pada data gugus.' : 'Belum ada sekolah binaan. Minta admin memilih sekolah binaan untuk akun Anda.')}</div></div>`;
   },
   cadangan() {
     const t = SID ? bacaLokal('sipbd-cadang-' + SID) : '';
@@ -5102,7 +5172,7 @@ function formGugus(x = {}) {
     else if (x.id) { if (!cek(await sb.from('gugus').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
     else cek(await sb.from('gugus').insert({ id: uid(), ...row }));
     await muatDaftar();
-    toast(x.id ? 'Gugus disimpan' : 'Gugus ditambahkan. Pilih gugus ini di data sekolah, lalu buat akun pengawasnya di menu Pengguna.');
+    toast(x.id ? 'Gugus disimpan' : 'Gugus ditambahkan. Pilih gugus ini saat mengubah data sekolah.');
   });
 }
 function formHapusGugus(id) {
@@ -5167,11 +5237,13 @@ async function hapusSekolah(id) {
   toast('Sekolah dihapus');
 }
 function formPengguna(x = {}) {
-  if (!daftarSekolah.length && !daftarGugus.length) return toast('Tambahkan sekolah atau gugus dulu di menu Data Sekolah');
+  if (!daftarSekolah.length) return toast('Tambahkan sekolah dulu di menu Data Sekolah');
+  const binaan = new Set(x.id ? binaanPengguna(x).map(s => s.id) : []);
+  const adaBinaanLama = daftarBinaan.some(b => b.pengguna_id === x.id);
+  let cariBinaan = '';
   modal(x.id ? 'Ubah pengguna' : 'Tambah pengguna', [
-    ['peran','Peran','select',x.peran || 'operator',[['operator','Operator (boleh mengubah data sekolahnya)'],['viewer','Viewer (baca, cetak, unduh saja)'],['pengawas','Pengawas (baca semua sekolah di gugusnya)'],['dinas','Dinas Pendidikan (baca semua gugus se-kabupaten)']]],
+    ['peran','Peran','select',x.peran || 'operator',[['operator','Operator (boleh mengubah data sekolahnya)'],['viewer','Viewer (baca, cetak, unduh saja)'],['pengawas','Pengawas (baca sekolah binaannya)'],['dinas','Dinas Pendidikan (baca semua gugus se-kabupaten)']]],
     ['sekolah_id','Sekolah','select', x.sekolah_id || filterPengguna || SID || daftarSekolah[0]?.id || '', daftarSekolah.map(s => [s.id, s.nama + (s.npsn ? ' \u00b7 ' + s.npsn : '')])],
-    ['gugus_id','Gugus binaan','select', x.gugus_id || daftarSekolah.find(s => s.id === SID)?.gugus_id || daftarGugus[0]?.id || '', daftarGugus.map(g => [g.id, g.nama + (g.kecamatan ? ' \u00b7 Kec. ' + g.kecamatan : '')])],
     ['kabupaten','Kabupaten/Kota wilayah Dinas','text', x.kabupaten || daftarGugus.find(g => g.kabupaten)?.kabupaten || ''],
     ['username','Username (huruf kecil, angka, titik, strip)','text',x.username],
     ['nama','Nama lengkap','text',x.nama],
@@ -5181,20 +5253,30 @@ function formPengguna(x = {}) {
     const username = v.username.trim().toLowerCase(), peran = ['viewer','pengawas','dinas'].includes(v.peran) ? v.peran : 'operator', kab = tanpaAwalanKab(v.kabupaten), keSekolah = ['operator','viewer'].includes(peran);
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error('Username 3\u201340 karakter: huruf kecil, angka, titik, garis bawah, atau strip.');
     if ((!x.id || v.password) && v.password.length < 6) throw new Error('Password minimal 6 karakter.');
-    if (peran === 'pengawas' && !daftarGugus.some(g => g.id === v.gugus_id)) throw new Error('Pilih gugus binaan. Buat gugus dulu di menu Data Sekolah bila belum ada.');
+    const daftarB = peran === 'pengawas' ? [...binaan].filter(sid => daftarSekolah.some(s => s.id === sid)) : [];
+    if (peran === 'pengawas' && !daftarB.length) throw new Error('Centang minimal satu sekolah binaan untuk akun pengawas.');
     if (keSekolah && !daftarSekolah.some(s => s.id === v.sekolah_id)) throw new Error('Pilih sekolah.');
     if (peran === 'dinas' && !kab) throw new Error('Isi Kabupaten/Kota wilayah Dinas, mis. Majene.');
     if (peran === 'dinas' && !sekolahSeKab(kab).length && !confirm(`Belum ada gugus atau sekolah dengan Kabupaten/Kota "${kab}". Akun ini belum akan melihat sekolah apa pun sampai admin mengisi kabupaten tersebut pada data gugus. Tetap simpan?`)) return;
-    const row = { sekolah_id: keSekolah ? v.sekolah_id : null, gugus_id: peran === 'pengawas' ? v.gugus_id : null, kabupaten: peran === 'dinas' ? kab : '', username, nama:v.nama.trim(), peran, aktif:v.aktif === 'ya' };
+    const id = x.id || uid();
+    const row = { sekolah_id: keSekolah ? v.sekolah_id : null, gugus_id: null, kabupaten: peran === 'dinas' ? kab : '', username, nama:v.nama.trim(), peran, aktif:v.aktif === 'ya' };
     if (v.password) row.password_hash = v.password;   // di-hash bcrypt oleh trigger database
     if (IS_PREVIEW) {
       if (MEM.pengguna.some(p => p.username === username && p.id !== x.id)) throw new Error('Username sudah dipakai.');
       const { password_hash, ...r } = row, lama = MEM.pengguna.find(p => p.id === x.id);
-      pasangLokal(MEM, 'pengguna', { ...(lama || { id: uid() }), ...r, ...(password_hash ? { password: password_hash } : {}) });
-    } else if (x.id) { if (!cek(await sb.from('pengguna').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
-    else cek(await sb.from('pengguna').insert(row));
+      pasangLokal(MEM, 'pengguna', { ...(lama || { id }), ...r, ...(password_hash ? { password: password_hash } : {}) });
+      MEM.pengawas_sekolah = (MEM.pengawas_sekolah || []).filter(b => b.pengguna_id !== id).concat(daftarB.map(sekolah_id => ({ pengguna_id: id, sekolah_id })));
+    } else {
+      if (x.id) { if (!cek(await sb.from('pengguna').update(row).eq('id', x.id).select('id')).length) throw sesiErr(); }
+      else cek(await sb.from('pengguna').insert({ id, ...row }));
+      if (peran === 'pengawas' || adaBinaanLama) {
+        const { data, error } = await sb.rpc('atur_binaan', { p_pengguna: id, p_sekolah: daftarB });
+        if (error) { await muatDaftar(); throw /PGRST202|42883|pengawas_sekolah/.test(String(error.code || '') + ' ' + String(error.message || '')) ? new Error('Akun tersimpan, tetapi sekolah binaan belum bisa disimpan. Jalankan ulang SQL terbaru di Supabase, lalu ubah akun ini lagi.') : dbErr(error); }
+        if (!data?.ok) { await muatDaftar(); throw new Error(data?.pesan || 'Sekolah binaan gagal disimpan.'); }
+      }
+    }
     await muatDaftar();
-    toast(x.id ? 'Pengguna diperbarui' + (v.password ? '; sesi lamanya ditutup' : '') : `Pengguna "${username}" ditambahkan`);
+    toast((x.id ? 'Pengguna diperbarui' + (v.password ? '; sesi lamanya ditutup' : '') : `Pengguna "${username}" ditambahkan`) + (peran === 'pengawas' ? ` \u00b7 ${daftarB.length} sekolah binaan` : ''));
   });
   // Pilihan kabupaten diambil dari data gugus dan sekolah; di bawahnya tampil jumlah gugus dan sekolah yang akan terlihat
   const kabIn = $('#f_kabupaten'), kabList = [...new Map([...daftarGugus.map(g => g.kabupaten), ...daftarSekolah.map(s => s.dok?.kabupaten)].filter(Boolean).map(k => [normKab(k), k])).values()];
@@ -5202,8 +5284,24 @@ function formPengguna(x = {}) {
   const infoKab = () => { const k = kabIn.value.trim(), n = sekolahSeKab(k).length, gg = daftarGugus.filter(g => normKab(g.kabupaten) === normKab(k)).length;
     $('#f_kab_info').textContent = k ? `Akun ini akan melihat ${gg} gugus dan ${n} sekolah di ${k} (hanya baca).` : 'Contoh: Majene. Dicocokkan dengan kolom Kabupaten/Kota pada data gugus.'; };
   kabIn.oninput = infoKab; infoKab();
-  // Tampilkan pilihan Sekolah, Gugus, atau Kabupaten sesuai peran
-  const atur = () => { const p = $('#f_peran').value; $('#f_sekolah_id').parentElement.hidden = !['operator','viewer'].includes(p); $('#f_gugus_id').parentElement.hidden = p !== 'pengawas'; kabIn.parentElement.hidden = p !== 'dinas'; };
+  // Sekolah binaan pengawas: centang satu per satu (SD dan SMP, boleh lintas gugus), atau sekaligus satu gugus
+  $('#f_sekolah_id').parentElement.insertAdjacentHTML('afterend', `<div id="f_binaan_box" class="binbox"><label for="f_binaan_cari">Sekolah binaan</label>
+    <div class="bintop"><input id="f_binaan_cari" type="search" placeholder="Cari nama sekolah atau NPSN" autocomplete="off">${daftarGugus.length ? `<select id="f_binaan_gugus" aria-label="Centang semua sekolah satu gugus"><option value="">+ Centang semua sekolah satu gugus</option>${daftarGugus.map(g => `<option value="${esc(g.id)}">${esc(g.nama)}</option>`).join('')}</select>` : ''}</div>
+    <div id="f_binaan_list" class="binlist" role="group" aria-label="Pilih sekolah binaan"></div><small id="f_binaan_info" class="mut"></small></div>`);
+  const infoBinaan = () => { $('#f_binaan_info').textContent = binaan.size ? `${binaan.size} sekolah dipilih. Pengawas hanya melihat sekolah yang dicentang.` : 'Belum ada sekolah dipilih.'; };
+  const gambarBinaan = () => {
+    const list = cariSekolah(daftarSekolah, cariBinaan, true), urut = [...list.filter(s => binaan.has(s.id)), ...list.filter(s => !binaan.has(s.id))];
+    $('#f_binaan_list').innerHTML = urut.length ? urut.map(s => `<label class="binitem"><input type="checkbox" value="${esc(s.id)}" ${binaan.has(s.id) ? 'checked' : ''}><span><b>${esc(s.nama)}</b><small>NPSN ${esc(s.npsn || '-')}${namaGugusId(s.gugus_id) ? ' \u00b7 ' + esc(namaGugusId(s.gugus_id)) : ''}</small></span></label>`).join('') : '<p class="mut">Sekolah tidak ditemukan.</p>';
+    infoBinaan();
+  };
+  $('#f_binaan_list').onchange = ev => { const c = ev.target; if (c.type !== 'checkbox') return; if (c.checked) binaan.add(c.value); else binaan.delete(c.value); infoBinaan(); };
+  $('#f_binaan_cari').oninput = ev => { cariBinaan = ev.target.value; gambarBinaan(); };
+  $('#f_binaan_cari').onkeydown = ev => { if (ev.key === 'Enter') ev.preventDefault(); };
+  const pilihGugus = $('#f_binaan_gugus');
+  if (pilihGugus) pilihGugus.onchange = () => { const n = binaan.size; daftarSekolah.filter(s => s.gugus_id === pilihGugus.value).forEach(s => binaan.add(s.id)); toast(`${binaan.size - n} sekolah ditambahkan ke sekolah binaan`); pilihGugus.value = ''; gambarBinaan(); };
+  gambarBinaan();
+  // Tampilkan pilihan Sekolah, Sekolah binaan, atau Kabupaten sesuai peran
+  const atur = () => { const p = $('#f_peran').value; $('#f_sekolah_id').parentElement.hidden = !['operator','viewer'].includes(p); $('#f_binaan_box').hidden = p !== 'pengawas'; kabIn.parentElement.hidden = p !== 'dinas'; };
   $('#f_peran').onchange = atur; atur();
 }
 async function hapusPengguna(id) {
@@ -5317,6 +5415,7 @@ function dataPreview() {
       { id:'pv-daftar-1', peran:'operator', sekolah_id:s2, npsn:'20500002', sekolah_nama:'SD Negeri Contoh 2', sekolah_info:{}, gugus_id:null, kabupaten:'', nama:'Siti Rahmah, S.Pd.', username:'siti.rahmah', password:'siti12345', no_hp:'081234567890', metode:'tunai', bukti:'', bukti_ukuran:0, catatan:'Bayar langsung di kantor gugus', biaya:0, status:'menunggu', alasan:'', pengguna_id:null, created_at:new Date(Date.now() - 864e5).toISOString(), diputus:null }
     ],
     pengaturan: { buka:true, biaya:0, bank:'BRI', no_rekening:'004701010683535', atas_nama:'Hapriawan', catatan:'' },
+    pengawas_sekolah: [],
     rapor: [{ id:r1, sekolah_id:s1, tahun:2025, nama_file:'Rapor-PBD-20500001-2025.xlsx' }],
     indikator: [
       { id:'pv-ind-1', sekolah_id:s1, rapor_id:r1, urut:0, kode:'A.1', nama:'Kemampuan Literasi', capaian:'Sedang (Mencapai kompetensi minimum)', skor:'58,5', skor_lalu:'61,2', perubahan:'Turun 2,7' },
@@ -5518,9 +5617,9 @@ async function masukAdmin(user) {
 }
 async function masukPengguna(s) {
   const peran = ['viewer','pengawas','dinas'].includes(s.peran) ? s.peran : 'operator';
-  me = { tipe:'pengguna', peran, nama:s.nama || s.username, username:s.username, sekolah_id:s.sekolah_id, gugus_id:s.gugus_id, gugus_nama:s.gugus_nama, kabupaten:s.kabupaten || '' };
+  me = { tipe:'pengguna', id:s.id, peran, nama:s.nama || s.username, username:s.username, sekolah_id:s.sekolah_id, gugus_id:s.gugus_id, gugus_nama:s.gugus_nama, kabupaten:s.kabupaten || '' };
   if (peran === 'pengawas' || peran === 'dinas') {
-    tampilMemuat(peran === 'dinas' ? 'Memuat sekolah se-Kabupaten ' + tanpaAwalanKab(s.kabupaten) + '...' : 'Memuat sekolah binaan ' + (s.gugus_nama || '') + '...');
+    tampilMemuat(peran === 'dinas' ? 'Memuat sekolah se-Kabupaten ' + tanpaAwalanKab(s.kabupaten) + '...' : 'Memuat sekolah binaan...');
     await muatDaftar();
     const simpan = bacaLokal(KSEKOLAH);
     await muatSekolah(daftarSekolah.find(x => x.id === simpan)?.id || daftarSekolah[0]?.id || null);
@@ -5538,7 +5637,7 @@ async function keluar(paksa = false) {
   tampilMemuat('Keluar...');
   if (!IS_PREVIEW && sb) { try { if (tipe === 'admin') await sb.auth.signOut(); else if (TOKEN) await sb.rpc('logout_pengguna'); } catch {} }
   REF.siap = false; REF.info = null; REF.rek = new Map(); REF.janji = null; REF.galat = ''; KARKAS.siap = false;
-  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; daftarPendaftaran = []; pengaturanDaftar = null; page = 'dashboard'; parsed = null; filterPengguna = ''; qSek = '';
+  setToken(''); SID = null; D = kosongkan(); daftarSekolah = []; daftarPengguna = []; daftarGugus = []; ringkasGugus = {}; daftarBinaan = []; daftarPendaftaran = []; pengaturanDaftar = null; page = 'dashboard'; parsed = null; filterPengguna = ''; qSek = '';
   tampilLogin(paksa === true ? 'Sesi berakhir. Silakan masuk lagi.' : '');
 }
 
@@ -5554,11 +5653,11 @@ function render() {
   const toastAktif = $('.toast');   // pertahankan notifikasi yang sedang tampil saat halaman digambar ulang
   const s = sekolah();
   const tombol = page === 'rkt' ? act('slide','Slide (.pptx)','','') + act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : ['tpmps','dpm','unduh'].includes(page) ? '' : page === 'dokumen' ? act('excel','Excel','','alt') : !['cadangan','referensi','pendaftaran'].includes(page) ? act('print','Cetak PDF','','alt') + act('excel','Excel','','alt') : '';
-  const subjudul = halAdmin ? (isPengawas() ? esc(me.gugus_nama || 'Gugus binaan') + ' \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
+  const subjudul = halAdmin ? (isPengawas() ? 'Sekolah binaan \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca'
     : isDinas() ? 'Dinas Pendidikan \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) + ' \u00b7 ' + daftarGugus.length + ' gugus \u00b7 ' + daftarSekolah.length + ' sekolah \u00b7 hanya baca' : 'Kelola seluruh sekolah dan akun') : esc(s.nama || 'Lengkapi profil di menu Sekolah') + (s.npsn ? ' \u00b7 NPSN ' + esc(s.npsn) : '');
   root.innerHTML = `<aside class="side"><div class="brand"><i>${logoImg() || icon('chart')}</i><div>SIPBD<small>Perencanaan Berbasis Data</small></div></div>
     ${isPemantau() ? menu.filter(m => m[3]).map(nav).join('') + '<div class="navsep">Sekolah dibuka</div>' : ''}${menu.filter(m => !m[3]).map(m => (m[0] === 'tpmps' ? '<div class="navsep">SPMI</div>' : '') + nav(m)).join('')}${isAdmin() ? `<div class="navsep">Admin</div>${menu.filter(m => m[3]).map(nav).join('')}` : ''}
-    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + esc(me.gugus_nama || '') : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${me.tipe === 'pengguna' ? act('akun', icon('key') + 'Keamanan akun', '', 'sm') : ''}${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
+    <div class="me"><b>${esc(me.nama)}</b><small>${esc(PERAN[me.peran])}${isPengawas() ? ' \u00b7 ' + daftarSekolah.length + ' sekolah binaan' : isDinas() ? ' \u00b7 Kab. ' + esc(tanpaAwalanKab(me.kabupaten)) : me.tipe === 'pengguna' ? ' \u00b7 ' + esc(s.nama) : ''}</small>${me.tipe === 'pengguna' ? act('akun', icon('key') + 'Keamanan akun', '', 'sm') : ''}${act('logout', icon('out') + 'Keluar', '', 'sm')}</div></aside>
   <main class="main">${IS_PREVIEW ? '<div class="pv"><b>PREVIEW</b> Mode Preview Aktif \u00b7 data contoh di memori browser, tidak tersimpan ke Supabase dan hilang saat halaman dimuat ulang</div>' : ''}
   <div class="top"><div><h1>${namaMenu(MENU.find(m => m[0] === page))}</h1><small>${subjudul}</small></div><div class="tools">${tombol}${page === 'analisis' ? `<input id="cari" type="search" placeholder="Cari indikator atau akar masalah" aria-label="Cari" value="${esc(q)}">` : ''}${!halAdmin && D.rapor.length ? `<select id="pilihRapor" aria-label="Tahun rapor">${[...D.rapor].sort((a,b) => b.tahun - a.tahun).map(r => `<option value="${esc(r.id)}" ${r.id === rapor().id ? 'selected' : ''}>Rapor ${r.tahun}</option>`).join('')}</select>` : ''}${htmlCariSekolah()}</div></div>${PAGES[page]()}</main>
   <nav class="bottom">${BOTTOM.map(k => MENU.find(m => m[0] === k)).map(([k,l,i]) => `<button class="${page === k ? 'on' : ''}" data-act="go" data-id="${k}">${icon(i)}${l.split(' ')[0] === 'Hasil' ? 'Analisis' : l.split(' ')[0]}</button>`).join('')}<button class="${BOTTOM.includes(page) ? '' : 'on'}" data-act="more">${icon('more')}Lainnya</button></nav>`;
@@ -5611,7 +5710,7 @@ root.addEventListener('click', ev => {
   }
   if (a === 'go') {
     $('.modal')?.remove();
-    if (!SID && !MENU.find(m => m[0] === id)?.[3]) return toast(isPengawas() ? 'Belum ada sekolah di gugus binaan Anda' : isDinas() ? 'Belum ada sekolah di kabupaten Anda' : 'Pilih atau tambahkan sekolah dulu di menu Data Sekolah');
+    if (!SID && !MENU.find(m => m[0] === id)?.[3]) return toast(isPengawas() ? 'Belum ada sekolah binaan untuk akun Anda. Hubungi admin.' : isDinas() ? 'Belum ada sekolah di kabupaten Anda' : 'Pilih atau tambahkan sekolah dulu di menu Data Sekolah');
     filter = ''; q = '';
     if (id === 'binaan') return run(async () => { await muatDaftar(); page = id; });
     page = id; return render();
@@ -5821,6 +5920,7 @@ function dokDariRef(r, lama = {}, samakan = false) {
 }
 // Gugus untuk sekolah baru: hanya bila tepat satu gugus di kecamatan (dan kabupaten) yang sama
 function gugusDariRef(r) {
+  if (String(r.bentuk || '').toUpperCase() === 'SMP' || /^SMP\b/i.test(r.nama || '')) return null;   // jenjang SMP tidak memakai gugus
   const cocok = daftarGugus.filter(g => normKec(g.kecamatan) && normKec(g.kecamatan) === normKec(r.kecamatan) && (!g.kabupaten || !r.kabupaten || normKab(g.kabupaten) === normKab(r.kabupaten)));
   return cocok.length === 1 ? cocok[0].id : null;
 }
